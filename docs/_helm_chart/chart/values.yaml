@@ -161,6 +161,7 @@ secret:
 # Sensitive information passed as environment vars
 secretEnv:
   managed: true
+  # Required, one per release: echo "base64:$(openssl rand -base64 32)"
   key: ""
   smtp:
     password: ""

@@ -58,7 +58,7 @@ entrypoint.sh (phase 2 : --init-only)
 ├── APP_KEY
 │   ├── Lecture depuis la variable d'environnement APP_KEY
 │   ├── ou depuis le fichier .env
-│   └── Génération automatique si absente (key:generate)
+│   └── Arrêt si absente ou égale à l'ancienne clé publique de l'image
 │
 ├── Attente de la base de données (MySQL/MariaDB uniquement)
 │   └── Boucle jusqu'à ce que le serveur réponde
@@ -131,6 +131,7 @@ services:
       - ./docs:/var/www/mercator/storage/docs
       - ./app:/var/www/mercator/storage/app
     environment:
+      APP_KEY: ${APP_KEY}   # obligatoire, une clé par instance
       APP_ENV: production
       APP_URL: https://mercator.yourdomain.com
       DB_CONNECTION: mariadb
@@ -146,6 +147,21 @@ services:
 volumes:
   mercator_db_data:
 ```
+
+### Clé de chiffrement (APP_KEY)
+
+`APP_KEY` est **obligatoire** : le conteneur refuse de démarrer sans elle.
+Générez une clé distincte pour chaque instance, une seule fois, et conservez-la :
+
+```bash
+echo "APP_KEY=base64:$(openssl rand -base64 32)" >> .env   # lu par docker compose
+```
+
+> ⚠️ Les images jusqu'à la version 2026.11.26 embarquaient une clé publique
+> (`base64:8G7TpThygUJf…`). Toute instance qui ne fixait pas `APP_KEY`
+> l'utilisait : le conteneur refuse désormais de démarrer avec elle.
+> Après changement de clé, les sessions et les liens d'export signés sont
+> invalidés, et le mot de passe MONARC doit être ressaisi dans la configuration.
 
 ### Démarrage
 
@@ -167,7 +183,7 @@ docker logs -f mercator-app
 |-------------------|-------------------|-------------------------------------------------------------------------------|
 | `APP_ENV`         | `production`      | Environnement Laravel (`production`, `local`)                                 |
 | `APP_URL`         | —                 | URL publique de l'application                                                 |
-| `APP_KEY`         | auto-généré       | Clé de chiffrement Laravel (base64, 32 octets)                                |
+| `APP_KEY`         | **obligatoire**   | Clé de chiffrement Laravel, une par instance : `echo "base64:$(openssl rand -base64 32)"` |
 | `APP_DEBUG`       | `false`           | Activer les messages d'erreur détaillés                                       |
 | `APP_FORCE_HTTPS` | `false`           | Forcer les redirections HTTPS                                                 |
 | `DB_CONNECTION`   | `sqlite`          | Driver base de données (`mariadb`, `mysql`, `pgsql`, `sqlite`)                |
