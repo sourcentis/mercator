@@ -39,6 +39,8 @@ services:
     networks:
       - mercator_net
     environment:
+      # Required, one per instance: echo "base64:$(openssl rand -base64 32)"
+      APP_KEY: ${APP_KEY:?APP_KEY must be set - see docker/README.md}
       APP_ENV: production
       APP_FORCE_HTTPS: false
       APP_DEBUG: false

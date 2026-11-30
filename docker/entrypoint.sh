@@ -27,18 +27,38 @@ if [ "$1" = "--init-only" ]; then
 
   export LOG_CHANNEL=${LOG_CHANNEL:-single}
 
-  # APP_KEY: s'assurer que la ligne APP_KEY= existe dans .env avant key:generate
+  # APP_KEY : doit être fournie par instance (environnement ou .env monté).
+  # Pas de génération automatique : une clé créée dans le conteneur serait
+  # perdue à sa recréation (sessions, liens signés et secrets chiffrés cassés).
   APP_KEY_VALUE="${APP_KEY:-$(sed -n 's/^APP_KEY=//p' "${APP_DIR}/.env" 2>/dev/null | head -n1)}"
-  if [ -z "${APP_KEY_VALUE}" ]; then
-    echo "⚠️  APP_KEY not set — generating a new one..."
-    if ! grep -q '^APP_KEY=' "${APP_DIR}/.env" 2>/dev/null; then
-      echo "APP_KEY=" >> "${APP_DIR}/.env"
+  APP_KEY_VALUE="${APP_KEY_VALUE%\"}"
+  APP_KEY_VALUE="${APP_KEY_VALUE#\"}"
+
+  # Clé publiée par erreur dans .env.sqlite (images <= 2026.11.26) : connue de tous.
+  LEAKED_APP_KEY="base64:8G7TpThygUJfQe6zFaijVOYW7+Wk5faxHpu5V4DiUP0="
+
+  if [ -z "${APP_KEY_VALUE}" ] || [ "${APP_KEY_VALUE}" = "${LEAKED_APP_KEY}" ]; then
+    if [ -n "${APP_KEY_VALUE}" ]; then
+      echo "❌ APP_KEY is the publicly known key shipped in older Mercator images."
+      echo "   It allows forging sessions and signed URLs. Rotate it now."
+    else
+      echo "❌ APP_KEY is not set."
     fi
-    php artisan key:generate --force
-    APP_KEY_VALUE=$(sed -n 's/^APP_KEY=//p' "${APP_DIR}/.env" | head -n1)
+    echo "   Generate one key per instance and pass it in the environment:"
+    echo "     echo \"base64:\$(openssl rand -base64 32)\""
+    echo "   then set APP_KEY=<value> (docker-compose 'environment:' or --env-file)."
+    echo "   Note: changing the key invalidates sessions, export links and the"
+    echo "   stored MONARC password (re-enter it in Configuration)."
+    exit 1
   fi
+
+  case "${APP_KEY_VALUE}" in
+    base64:*) ;;
+    *) echo "⚠️  APP_KEY does not start with 'base64:' — make sure it is a valid 32-byte key." ;;
+  esac
+
   export APP_KEY="${APP_KEY_VALUE}"
-  echo "✅ APP_KEY loaded: ${APP_KEY:0:20}..."
+  echo "✅ APP_KEY loaded"
 
   # Database: wait only for MySQL/MariaDB
   if [ "${DB_CONNECTION}" = "mysql" ] || [ "${DB_CONNECTION}" = "mariadb" ]; then
