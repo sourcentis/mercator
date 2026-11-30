@@ -58,8 +58,7 @@
                         <tr data-entry-id="{{ $bay->id }}"
                             @if(
                                 ($bay->description===null)||
-                                ($bay->site_id===null)||
-                                ($bay->building_id===null)
+                                ($bay->site_id===null)
                                 )
                                 class="table-warning"
                                 @endif
