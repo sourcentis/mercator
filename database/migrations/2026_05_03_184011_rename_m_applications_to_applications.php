@@ -13,18 +13,15 @@ return new class extends Migration
      * FK names that don't always match what's actually in the database (some were
      * created via ->index() and never became the real constraint name, others were
      * renamed outside of migrations), so we look the real name up instead of
-     * assuming it.
+     * assuming it. Uses Laravel's schema introspection so it works on every
+     * driver (MySQL, MariaDB, PostgreSQL).
      */
     private function dropForeignKeysOnColumn(string $table, string $column): void
     {
-        $constraints = DB::select(
-            'SELECT CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? AND REFERENCED_TABLE_NAME IS NOT NULL',
-            [$table, $column]
-        );
-
-        foreach ($constraints as $constraint) {
-            Schema::table($table, fn (Blueprint $t) => $t->dropForeign($constraint->CONSTRAINT_NAME));
+        foreach (Schema::getForeignKeys($table) as $fk) {
+            if (in_array($column, $fk['columns'], true)) {
+                Schema::table($table, fn (Blueprint $t) => $t->dropForeign($fk['name']));
+            }
         }
     }
 
