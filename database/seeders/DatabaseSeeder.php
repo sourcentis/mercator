@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -106,6 +107,41 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoDataProcessingApplicationTableSeeder::class);
             $this->call(DemoDataProcessingProcessTableSeeder::class);
             $this->call(DemoClustersTableSeeder::class);
+        }
+
+        $this->resetPostgresSequences();
+    }
+
+    /**
+     * Les seeders insèrent des id explicites (périmètre par défaut, rôles,
+     * permissions, données de démo). Sous PostgreSQL, cela ne fait pas avancer
+     * la séquence associée : le nextval() suivant renverrait un id déjà pris
+     * (duplicate key sur *_pkey). MySQL/MariaDB/SQLite recalent leur
+     * auto-increment d'eux-mêmes, d'où la restriction à pgsql.
+     */
+    private function resetPostgresSequences(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        $tables = DB::select(
+            "SELECT table_name FROM information_schema.columns
+             WHERE table_schema = current_schema() AND column_name = 'id'
+               AND data_type IN ('smallint', 'integer', 'bigint')"
+        );
+
+        foreach ($tables as $row) {
+            $table = '"'.str_replace('"', '""', $row->table_name).'"';
+            $sequence = DB::selectOne('SELECT pg_get_serial_sequence(?, ?) AS seq', [$table, 'id'])?->seq;
+            if ($sequence === null) {
+                continue;
+            }
+            // Table vide : prochain id = 1 ; sinon prochain id = MAX(id) + 1.
+            DB::statement(
+                "SELECT setval(?, COALESCE((SELECT MAX(id) FROM {$table}), 1), (SELECT MAX(id) FROM {$table}) IS NOT NULL)",
+                [$sequence]
+            );
         }
     }
 }
