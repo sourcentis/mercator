@@ -2,8 +2,34 @@ apiVersion: v1
 entries:
   mercator:
   - apiVersion: v2
+    appVersion: 2026.12.02
+    created: "2026-12-02T20:53:02.825056855+01:00"
+    dependencies:
+    - condition: redis.enabled
+      name: redis
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 20.x.x
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 16.x.x
+    description: Mercator is a powerful and versatile open-source web application
+      designed to facilitate the mapping of information systems, as outlined in the
+      Mapping The Information System Guide by ANSSI.
+    digest: 0867930fd66d791c7f94e005dad0c83a98de161e9f65038a1ad4044ff8cca629
+    home: https://github.com/sourcentis/mercator
+    icon: https://raw.githubusercontent.com/sourcentis/mercator/refs/heads/master/public/images/mercator.png
+    maintainers:
+    - name: Mercator
+      url: https://github.com/sourcentis/mercator
+    name: mercator
+    type: application
+    urls:
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.12.02.tgz
+    version: 2026.12.02
+  - apiVersion: v2
     appVersion: 2026.11.30
-    created: "2026-11-30T20:23:09.475521309+01:00"
+    created: "2026-12-02T20:53:02.812544202+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -25,11 +51,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.30.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.30.tgz
     version: 2026.11.30
   - apiVersion: v2
     appVersion: 2026.11.26
-    created: "2026-11-30T20:23:09.462371808+01:00"
+    created: "2026-12-02T20:53:02.79928211+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -51,11 +77,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.26.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.26.tgz
     version: 2026.11.26
   - apiVersion: v2
     appVersion: 2026.11.15
-    created: "2026-11-30T20:23:09.449094382+01:00"
+    created: "2026-12-02T20:53:02.785961567+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -77,11 +103,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.15.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.15.tgz
     version: 2026.11.15
   - apiVersion: v2
     appVersion: 2026.11.12
-    created: "2026-11-30T20:23:09.43661006+01:00"
+    created: "2026-12-02T20:53:02.773516878+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -103,11 +129,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.12.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.12.tgz
     version: 2026.11.12
   - apiVersion: v2
     appVersion: 2026.11.10
-    created: "2026-11-30T20:23:09.423384036+01:00"
+    created: "2026-12-02T20:53:02.761426945+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -129,11 +155,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.10.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.10.tgz
     version: 2026.11.10
   - apiVersion: v2
     appVersion: 2026.11.07
-    created: "2026-11-30T20:23:09.410364948+01:00"
+    created: "2026-12-02T20:53:02.748209175+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -155,11 +181,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.07.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.07.tgz
     version: 2026.11.07
   - apiVersion: v2
     appVersion: 2026.11.03
-    created: "2026-11-30T20:23:09.397329991+01:00"
+    created: "2026-12-02T20:53:02.735004216+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -181,11 +207,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.11.03.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.11.03.tgz
     version: 2026.11.03
   - apiVersion: v2
     appVersion: 2026.10.22
-    created: "2026-11-30T20:23:09.382930198+01:00"
+    created: "2026-12-02T20:53:02.722116198+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -207,11 +233,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.22.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.22.tgz
     version: 2026.10.22
   - apiVersion: v2
     appVersion: 2026.10.11
-    created: "2026-11-30T20:23:09.370253373+01:00"
+    created: "2026-12-02T20:53:02.709474957+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -233,11 +259,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.11.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.11.tgz
     version: 2026.10.11
   - apiVersion: v2
     appVersion: 2026.10.10
-    created: "2026-11-30T20:23:09.357376965+01:00"
+    created: "2026-12-02T20:53:02.696263095+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -259,11 +285,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.10.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.10.tgz
     version: 2026.10.10
   - apiVersion: v2
     appVersion: 2026.10.09
-    created: "2026-11-30T20:23:09.343994748+01:00"
+    created: "2026-12-02T20:53:02.683021481+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -285,11 +311,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.09.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.09.tgz
     version: 2026.10.09
   - apiVersion: v2
     appVersion: 2026.10.05
-    created: "2026-11-30T20:23:09.331295396+01:00"
+    created: "2026-12-02T20:53:02.670696424+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -311,11 +337,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.05.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.05.tgz
     version: 2026.10.05
   - apiVersion: v2
     appVersion: 2026.10.03
-    created: "2026-11-30T20:23:09.318242289+01:00"
+    created: "2026-12-02T20:53:02.657501436+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -337,11 +363,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.10.03.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.10.03.tgz
     version: 2026.10.03
   - apiVersion: v2
     appVersion: 2026.09.17
-    created: "2026-11-30T20:23:09.304576846+01:00"
+    created: "2026-12-02T20:53:02.645340927+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -363,11 +389,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.09.17.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.09.17.tgz
     version: 2026.09.17
   - apiVersion: v2
     appVersion: 2026.08.28
-    created: "2026-11-30T20:23:09.292341747+01:00"
+    created: "2026-12-02T20:53:02.631731584+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -389,11 +415,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.08.28.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.08.28.tgz
     version: 2026.08.28
   - apiVersion: v2
     appVersion: 2026.08.18
-    created: "2026-11-30T20:23:09.280427909+01:00"
+    created: "2026-12-02T20:53:02.617349202+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -415,11 +441,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.08.18.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.08.18.tgz
     version: 2026.08.18
   - apiVersion: v2
     appVersion: 2026.08.16
-    created: "2026-11-30T20:23:09.267970915+01:00"
+    created: "2026-12-02T20:53:02.603553189+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -441,11 +467,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.08.16.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.08.16.tgz
     version: 2026.08.16
   - apiVersion: v2
     appVersion: 2026.08.14
-    created: "2026-11-30T20:23:09.254991526+01:00"
+    created: "2026-12-02T20:53:02.591763424+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -467,11 +493,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.08.14.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.08.14.tgz
     version: 2026.08.14
   - apiVersion: v2
     appVersion: 2026.06.28
-    created: "2026-11-30T20:23:09.242046733+01:00"
+    created: "2026-12-02T20:53:02.578976134+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -493,11 +519,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.06.28.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.06.28.tgz
     version: 2026.06.28
   - apiVersion: v2
     appVersion: 2026.06.19
-    created: "2026-11-30T20:23:09.230196562+01:00"
+    created: "2026-12-02T20:53:02.566051755+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -519,11 +545,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.06.19.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.06.19.tgz
     version: 2026.06.19
   - apiVersion: v2
     appVersion: 2026.06.11
-    created: "2026-11-30T20:23:09.216675318+01:00"
+    created: "2026-12-02T20:53:02.553298985+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -545,11 +571,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.06.11.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.06.11.tgz
     version: 2026.06.11
   - apiVersion: v2
     appVersion: 2026.06.05
-    created: "2026-11-30T20:23:09.203510913+01:00"
+    created: "2026-12-02T20:53:02.540828714+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -571,11 +597,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.06.05.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.06.05.tgz
     version: 2026.06.05
   - apiVersion: v2
     appVersion: 2026.05.30
-    created: "2026-11-30T20:23:09.190935893+01:00"
+    created: "2026-12-02T20:53:02.528195523+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -597,11 +623,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.05.30.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.05.30.tgz
     version: 2026.05.30
   - apiVersion: v2
     appVersion: 2026.05.25
-    created: "2026-11-30T20:23:09.177986728+01:00"
+    created: "2026-12-02T20:53:02.515610217+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -623,11 +649,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.05.25.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.05.25.tgz
     version: 2026.05.25
   - apiVersion: v2
     appVersion: 2026.05.19
-    created: "2026-11-30T20:23:09.165823459+01:00"
+    created: "2026-12-02T20:53:02.503682268+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -649,11 +675,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.05.19.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.05.19.tgz
     version: 2026.05.19
   - apiVersion: v2
     appVersion: 2026.05.12
-    created: "2026-11-30T20:23:09.153398727+01:00"
+    created: "2026-12-02T20:53:02.490761112+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -675,11 +701,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.05.12.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.05.12.tgz
     version: 2026.05.12
   - apiVersion: v2
     appVersion: 2026.05.09
-    created: "2026-11-30T20:23:09.138971893+01:00"
+    created: "2026-12-02T20:53:02.47723443+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -701,11 +727,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.05.09.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.05.09.tgz
     version: 2026.05.09
   - apiVersion: v2
     appVersion: 2026.04.27
-    created: "2026-11-30T20:23:09.126847495+01:00"
+    created: "2026-12-02T20:53:02.465128406+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -727,11 +753,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.04.27.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.04.27.tgz
     version: 2026.04.27
   - apiVersion: v2
     appVersion: 2026.04.23
-    created: "2026-11-30T20:23:09.113872211+01:00"
+    created: "2026-12-02T20:53:02.452450335+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -753,11 +779,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2026.04.23.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2026.04.23.tgz
     version: 2026.04.23
   - apiVersion: v2
     appVersion: 2026.04.23
-    created: "2026-11-30T20:23:09.102181319+01:00"
+    created: "2026-12-02T20:53:02.440381422+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -779,11 +805,11 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-2.1.2.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-2.1.2.tgz
     version: 2.1.2
   - apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-11-30T20:23:09.090105303+01:00"
+    created: "2026-12-02T20:53:02.427668973+01:00"
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -802,6 +828,6 @@ entries:
     name: mercator
     type: application
     urls:
-    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.11.30/mercator-0.1.0.tgz
+    - https://github.com/sourcentis/mercator/releases/download/mercator-2026.12.02/mercator-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-30T20:23:09.07743254+01:00"
+generated: "2026-12-02T20:53:02.413607638+01:00"

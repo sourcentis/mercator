@@ -75,7 +75,7 @@ class Router extends Model implements HasIconContract, HasPrefix, HasUniqueIdent
     /** @return BelongsToMany<Cluster, $this> */
     public function clusters(): BelongsToMany
     {
-        return $this->BelongsToMany(Cluster::class, 'cluster_id');
+        return $this->belongsToMany(Cluster::class, 'cluster_router')->orderBy('name');
     }
 
     /** @param Builder<static> $query */
