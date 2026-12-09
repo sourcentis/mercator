@@ -30,7 +30,7 @@ class UpdatePhysicalSecurityDeviceRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('physical_security_devices')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('physical_security_device')->id ?? $this->id)

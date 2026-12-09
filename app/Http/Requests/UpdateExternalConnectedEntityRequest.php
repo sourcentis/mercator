@@ -21,7 +21,7 @@ class UpdateExternalConnectedEntityRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('external_connected_entities')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('external_connected_entity')->id ?? $this->id)

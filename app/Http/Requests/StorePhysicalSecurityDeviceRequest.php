@@ -34,7 +34,7 @@ class StorePhysicalSecurityDeviceRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('physical_security_devices')->where('perimeter_id', $perimeterId)->whereNull('deleted_at'),
             ],

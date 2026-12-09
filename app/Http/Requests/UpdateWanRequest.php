@@ -21,7 +21,7 @@ class UpdateWanRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 Rule::unique('wans')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('wan')->id ?? $this->id)
                     ->whereNull('deleted_at'),

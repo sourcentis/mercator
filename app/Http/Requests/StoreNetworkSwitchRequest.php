@@ -25,7 +25,7 @@ class StoreNetworkSwitchRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:2',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('network_switches')->where('perimeter_id', $perimeterId)->whereNull('deleted_at'),
             ],

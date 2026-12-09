@@ -27,7 +27,7 @@ class UpdateBuildingRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:2',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('buildings')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('building')->id ?? $this->id)

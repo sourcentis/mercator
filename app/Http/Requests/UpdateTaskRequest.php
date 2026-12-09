@@ -21,7 +21,7 @@ class UpdateTaskRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('tasks')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('task')->id ?? $this->id)

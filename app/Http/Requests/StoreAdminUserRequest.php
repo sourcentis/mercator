@@ -23,7 +23,7 @@ class StoreAdminUserRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'user_id' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('admin_users')->whereNull('deleted_at'),
             ],
