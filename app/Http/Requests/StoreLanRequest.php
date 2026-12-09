@@ -25,7 +25,7 @@ class StoreLanRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('lans')->where('perimeter_id', $perimeterId)->whereNull('deleted_at'),
             ],

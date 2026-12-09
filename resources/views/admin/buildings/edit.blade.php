@@ -39,7 +39,7 @@
                             <label class="label-required" for="name">{{ trans('cruds.building.fields.name') }}</label>
                             <input class="form-control {{ $errors->has('name') ? 'is-invalid' : '' }}" type="text"
                                    name="name" id="name" value="{{ old('name', $building->name) }}" required
-                                   maxlength="32" autofocus/>
+                                   maxlength="64" autofocus/>
                             @if($errors->has('name'))
                                 <div class="invalid-feedback">
                                     {{ $errors->first('name') }}
@@ -54,7 +54,7 @@
                             <label class="label-required" for="name">{{ trans('cruds.building.fields.name') }}</label>
                             <input class="form-control {{ $errors->has('name') ? 'is-invalid' : '' }}" type="text"
                                    name="name" id="name" value="{{ old('name', $building->name) }}" required
-                                   maxlength="32" autofocus/>
+                                   maxlength="64" autofocus/>
                             @if($errors->has('name'))
                                 <div class="invalid-feedback">
                                     {{ $errors->first('name') }}

@@ -21,7 +21,7 @@ class UpdateNetworkSwitchRequest extends BaseFormRequest
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',
-                'max:32',
+                'max:64',
                 'required',
                 Rule::unique('network_switches')->where('perimeter_id', $perimeterId)
                     ->ignore($this->route('network_switch')->id ?? $this->id)

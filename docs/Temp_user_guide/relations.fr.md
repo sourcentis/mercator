@@ -26,7 +26,7 @@ Cette décomposition est souhaitable afin d’aider à la prise de décision con
 
 | Champs interface graphique | Données proposées | Contraintes de saisie |
 | :--- | :---: | :--- |
-| Nom | Saisie libre | Unicité parmi les relations, 32 caractères au plus |
+| Nom | Saisie libre | Unicité parmi les relations, 64 caractères au plus |
 | Nature | Saisie libre + liste déroulante | 0 à 1 nature de relation, 255 caractères par type au plus |
 | Attributs | Saisie libre + liste déroulante | 0 à n attributs, jusqu’à 255 caractères tout compris (espaces de séparation inclus, hors attribut du bouton « Actif »). L’espace indique la fin d’un attribut et la saisie d’un nouveau. |
 | Référence | Saisie libre | 255 caractères au plus |
@@ -54,7 +54,7 @@ Les champs obligatoires pour créer une relation sont :
 
 La création d’une relation implique de créer au préalable les entités associées.
 
-Si le nom dépasse 32 caractères (copier / coller par exemple), la création sera refusée avec un message d’erreur.
+Si le nom dépasse 64 caractères (copier / coller par exemple), la création sera refusée avec un message d’erreur.
 
 Les noms des relations doivent être fonctionnels et non technique et décrire le bien ou le service acheté afin de rendre compte de son utilisation dans l’entreprise. Ce choix découle de la volonté de disposer d’un outil de communication avec le reste de l’entreprise.
 
