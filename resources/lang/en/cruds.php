@@ -683,7 +683,7 @@ return [
             'responsible_helper' => '',
             'security_need' => 'Security needs',
             'security_need_helper' => 'Database security requirements',
-            'type' => 'Type of technology',
+            'type' => 'Type',
             'type_helper' => 'ex: mySQL, Oracle, SQL Server',
             'attributes' => 'Attributes',
             'attributes_helper' => 'Attributes (space-separated keywords)',

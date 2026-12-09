@@ -689,7 +689,7 @@ return [
             'responsible_helper' => '',
             'security_need' => 'Besoins de sécurité',
             'security_need_helper' => 'Besoins de sécurité de la base de données',
-            'type' => 'Type de technologie',
+            'type' => 'Type',
             'type_helper' => 'ex: mySQL, Oracle, SQL Server',
             'attributes' => 'Attributs',
             'attributes_helper' => 'Attributs (mots-clés séparés par un espace)',
