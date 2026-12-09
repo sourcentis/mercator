@@ -47,14 +47,6 @@
                 {!! $applicationBlock->description !!}
             </td>
         </tr>
-        <tr>
-            <th>
-                {{ trans('cruds.applicationBlock.fields.responsible') }}
-            </th>
-            <td colspan="5">
-                {{ $applicationBlock->responsible }}
-            </td>
-        </tr>
         @canAccess(App\Models\Application::class)
         <tr>
             <th>
@@ -76,3 +68,4 @@
         @endcanAccess
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $applicationBlock])

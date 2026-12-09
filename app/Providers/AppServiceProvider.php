@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Cartographer;
+use App\Models\Entity;
 use App\Models\Graph;
 use App\Observers\CartographerActivityObserver;
 use App\Observers\PerimeterAssignmentObserver;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use LdapRecord\Container;
 use PhpOffice\PhpWord\Settings as PhpWordSettings;
@@ -48,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
         PerimeterSettings::resetCache();
         PerimeterPermissions::resetCache();
         Graph::resetBpmnIndex();
+
+        // Entities offered as owner / responsible in the forms (perimeter-scoped: the same
+        // entities VisibleEntity accepts).
+        View::composer('partials.ownership-fields', function ($view) {
+            $view->with('ownershipEntities', Entity::query()->orderBy('name')->pluck('name', 'id'));
+        });
 
         // Get version from file
         $versionFile = base_path('version.txt');

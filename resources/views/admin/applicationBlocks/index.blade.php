@@ -57,7 +57,7 @@
                     @foreach($applicationBlocks as $applicationBlock)
                         <tr data-entry-id="{{ $applicationBlock->id }}"
                         @if (($applicationBlock->description==null)||
-                            ($applicationBlock->responsible==null)||
+                            ($applicationBlock->responsible_id===null)||
                             ($applicationBlock->applications->count()==0)
                             )
                            class="table-warning"
@@ -93,7 +93,9 @@
                                 @endforeach
                             </td>
                             <td>
-                                {{ $applicationBlock->responsible ?? '' }}
+                                @if ($applicationBlock->responsibleEntity !== null)
+                                <x-show-link :model="$applicationBlock->responsibleEntity" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('application_block_show')

@@ -165,47 +165,7 @@
                     </div>
 
 
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label class="label-maturity-1"
-                                   for="entity_resp_id">{{ trans('cruds.database.fields.entity_resp') }}</label>
-                            <select class="form-control select2 {{ $errors->has('entity_resp') ? 'is-invalid' : '' }}"
-                                    name="entity_resp_id" id="entity_resp_id">
-                                @foreach($entity_resps as $id => $name)
-                                    <option value="{{ $id }}" {{ ($database->entityResp ? $database->entityResp->id : old('entity_resp_id')) == $id ? 'selected' : '' }}>{{ $name }}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('entity_resp'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('entity_resp') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.database.fields.entity_resp_helper') }}</span>
-                        </div>
 
-                    </div>
-
-                    <div class="col-sm-4">
-                        <div class="form-group">
-                            <label class="label-maturity-1"
-                                   for="responsible">{{ trans('cruds.database.fields.responsible') }}</label>
-                            <select class="form-control select2-free {{ $errors->has('responsible') ? 'is-invalid' : '' }}"
-                                    name="responsible" id="responsible">
-                                @if (!$responsible_list->contains(old('responsible')))
-                                    <option>{{ old('responsible') }}</option>
-                                @endif
-                                @foreach($responsible_list as $t)
-                                    <option {{ (old('responsible') ? old('responsible') : $database->responsible) == $t ? 'selected' : '' }}>{{$t}}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('responsible'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('responsible') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.database.fields.responsible_helper') }}</span>
-                        </div>
-                    </div>
                 </div>
             </div>
             <!------------------------------------------------------------------------------------------------------------->
@@ -442,6 +402,7 @@
 
             </div>
         @include('partials.lifecycle-fields', ['object' => $database, 'fields' => ['install_date']])
+        @include('partials.ownership-fields', ['object' => $database, 'maturity' => ['responsible_id' => 'label-maturity-1']])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.databases.index') }}">

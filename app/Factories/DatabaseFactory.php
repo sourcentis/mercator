@@ -18,7 +18,6 @@ class DatabaseFactory extends Factory
             'name' => $this->faker->regexify(FakerPatterns::SYSTEM_NAME),
             'type' => $this->faker->word(),
             'description' => $this->faker->text(),
-            'responsible' => $this->faker->word(),
             'external' => $this->faker->word(),
             'security_need_c' => $this->faker->optional()->numberBetween(0, 4),
             'security_need_i' => $this->faker->optional()->numberBetween(0, 4),
@@ -29,7 +28,7 @@ class DatabaseFactory extends Factory
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
 
-            'entity_resp_id' => Entity::factory(),
+            'responsible_id' => Entity::factory(),
         ];
     }
 }

@@ -48,11 +48,11 @@
                         <th>
                             {{ trans('cruds.network.fields.security_need') }}
                         </th>
-                        <th data-column="responsible">
-                            {{ trans('cruds.network.fields.responsible') }}
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
                         </th>
-                        <th data-column="responsible_sec">
-                            {{ trans('cruds.network.fields.responsible_sec') }}
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
                         </th>
                         <th>
                             &nbsp;
@@ -64,8 +64,8 @@
                         <tr data-entry-id="{{ $network->id }}"
                             @if (
                                 ($network->description===null)||
-                                ($network->responsible===null)||
-                                ($network->responsible_sec===null)
+                                ($network->owner_id===null)||
+                                ($network->responsible_id===null)
                                 )
                                 class="table-warning"
                                 @endif
@@ -161,10 +161,14 @@
                                 @endif
                             </td>
                             <td>
-                                {{ $network->responsible }}
+                                @if ($network->owner !== null)
+                                <x-show-link :model="$network->owner" />
+                                @endif
                             </td>
                             <td>
-                                {{ $network->responsible_sec }}
+                                @if ($network->responsibleEntity !== null)
+                                <x-show-link :model="$network->responsibleEntity" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('network_show')
@@ -212,7 +216,7 @@
             'URL' => route('admin.networks.massDestroy'),
             'canDelete' => auth()->user()->can('network_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'responsible', 'responsible_sec'],
+    'hiddenColumns' => ['perimeter', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
 use App\Rules\IPList;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateClusterRequest extends BaseFormRequest
@@ -22,6 +23,7 @@ class UpdateClusterRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('cluster')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',

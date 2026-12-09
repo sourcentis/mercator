@@ -2299,6 +2299,18 @@ return [
         'restored' => 'L\'objet « :name » a été restauré.',
         'name_taken' => 'Impossible de restaurer « :name » : un objet de même nom existe déjà.',
     ],
+    'ownership' => [
+        'title' => 'Propriétaire et responsable',
+        'owned_objects' => 'Objets possédés',
+        'administered_objects' => 'Objets administrés',
+        'none' => 'Aucun',
+        'fields' => [
+            'owner' => 'Propriétaire',
+            'owner_helper' => "Entité propriétaire ou bénéficiaire de l'objet (client, filiale, service)",
+            'responsible' => 'Responsable',
+            'responsible_helper' => "Entité responsable de l'administration de l'objet",
+        ],
+    ],
     'lifecycle' => [
         'title' => 'Cycle de vie',
         'fields' => [

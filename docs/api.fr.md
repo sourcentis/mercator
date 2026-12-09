@@ -56,6 +56,29 @@ Retourne la **Resource** complète correspondant à l’ID fourni.
 - Pour obtenir la représentation complète d’un objet, utiliser son endpoint individuel.  
 - Pour visualiser le modèle de données associé à une API, cliquer sur son nom dans l’interface.
 
+#### Entités propriétaire et responsable
+
+Les sites, bâtiments, baies, serveurs physiques, commutateurs, routeurs, équipements de
+sécurité, infrastructures de stockage, bornes WiFi, périphériques, téléphones, postes de
+travail, liens physiques, clusters, serveurs logiques, sous-réseaux, VLAN, réseaux, WAN,
+MAN, LAN, applications, bases de données et blocs applicatifs portent deux références vers
+des entités :
+
+| Champ | Signification |
+|---|---|
+| `owner_id` | Entité propriétaire ou bénéficiaire de l'objet (client, filiale, service ; *tenant* NetBox) |
+| `responsible_id` | Entité responsable de l'administration de l'objet (*owner* NetBox) |
+
+Les deux champs sont des entiers facultatifs. L'entité doit exister, ne pas être supprimée
+et être visible par l'utilisateur de l'API (mêmes règles de périmètre que dans
+l'interface) : sinon la requête est rejetée avec un code `422`. Les entités sont chargées
+avec `include=owner,responsibleEntity`.
+
+Ces champs remplacent `workstations.entity_id`, `applications.entity_resp_id`,
+`databases.entity_resp_id` et les champs texte `responsible`, `responsible_exp` et
+`responsible_sec` des objets ci-dessus, qui ne sont plus acceptés (voir le CHANGELOG pour
+la table de correspondance).
+
 ### Les points de terminaison du RGPD
 
 - [<img src="/mercator/images/get.png" width="30"> /api/data-processings](./model.fr.md#registre)

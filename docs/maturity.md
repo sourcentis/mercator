@@ -71,12 +71,12 @@ The calculation of conformity levels for each mapping object is based on the pre
 | Information                 | 1     | Description, owner, administrator, storage                                                        |
 | Information                 | 2     | Security Requirements, Sensitivity                                                                |
 | **Information system**      |       |                                                                                                   |
-| Application block           | 2     | Description, responsible, applications                                                            |
+| Application block           | 2     | Description, responsible entity, applications                                                            |
 | Applications                | 1     | Description, technology, type, users, process                                                     |
-| Applications                | 2     | Responsible, responsible entity, security levels                                                  |
+| Applications                | 2     | Responsible entity, security levels                                                               |
 | Application Services        | 2     | Description, applications                                                                         |
 | Application Modules         | 2     | Description                                                                                       |
-| Database                    | 1     | Description, type, responsible entity, responsible person                                         |
+| Database                    | 1     | Description, type, responsible entity                                                             |
 | Database                    | 2     | Security requirements                                                                             |
 | Flows                       | 1     | Description, source, destination                                                                  |
 | **Administration**          |       |                                                                                                   |
@@ -86,8 +86,8 @@ The calculation of conformity levels for each mapping object is based on the pre
 | Forest                      | 1     | Description, administration area                                                                  |
 | Domains                     | 1     | Description, domain controller, number of users, number of machines, inter-domain relationship    |
 | **Logical**                 |       |                                                                                                   |
-| Networks                    | 1     | Description, manager, security manager, security requirements                                     |
-| Subnets                     | 1     | Description, address, default gateway, IP allocation type, DMZ, WiFi, VLAN                        |
+| Networks                    | 1     | Description, owner entity, responsible entity, security requirements                                     |
+| Subnets                     | 1     | Description, address, default gateway, IP allocation type, responsible entity, DMZ, WiFi, VLAN                        |
 | Gateways                    | 1     | Description, authentication, IP range                                                             |
 | Connected external devices  | 2     | Type, contacts                                                                                    |
 | Switches                    | 1     | Description                                                                                       |
@@ -101,11 +101,11 @@ The calculation of conformity levels for each mapping object is based on the pre
 | Sites                       | 1     | Description                                                                                       |
 | Buildings                   | 1     | Description, site                                                                                 |
 | Bays                        | 1     | Description, site, building                                                                       |
-| Physical servers            | 1     | Description, configuration, site, responsible                                                     |
+| Physical servers            | 1     | Description, configuration, site, responsible entity                                                   |
 | Workstations                | 1     | Description, site                                                                                 |
 | Telephones                  | 1     | Description, site                                                                                 |
 | Storage                     | 1     | Description, site                                                                                 |
-| Peripherals                 | 1     | Description, site, responsible                                                                    |
+| Peripherals                 | 1     | Description, site, responsible entity                                                                  |
 | Physical switches           | 1     | Description, type, site                                                                           |
 | Physical routers            | 1     | Description, type, site                                                                           |
 | WiFi terminals              | 1     | Description, type, site                                                                           |

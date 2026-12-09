@@ -139,7 +139,7 @@
                 <div class="row">
                     <div class="col-sm-6">
                         <label class="recommended"
-                               for="entity_resp_id">{{ trans('cruds.externalConnectedEntity.fields.entity') }}</label>
+                               for="entity_id">{{ trans('cruds.externalConnectedEntity.fields.entity') }}</label>
                         <select class="form-control select2 {{ $errors->has('entity') ? 'is-invalid' : '' }}"
                                 name="entity_id" id="entity_id">
                             <option></option>

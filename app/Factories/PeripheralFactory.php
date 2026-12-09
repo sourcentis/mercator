@@ -26,7 +26,7 @@ class PeripheralFactory extends Factory
             'vendor' => $this->faker->word(),
             'product' => $this->faker->word(),
             'version' => $this->faker->regexify(FakerPatterns::SEMVER),
-            'responsible' => $this->faker->word(),
+            'responsible_id' => Entity::factory(),
             'address_ip' => $this->faker->ipv4(),
             'install_date' => $this->faker->dateTimeBetween('-8 years', '-1 year')->format('Y-m-d'),
             'warranty_end_date' => $this->faker->dateTimeBetween('-1 year', '+4 years')->format('Y-m-d'),

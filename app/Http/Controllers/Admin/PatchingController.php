@@ -50,7 +50,7 @@ class PatchingController extends Controller
             'perimeter_id'
         )
             ->where('active', '=', '1')
-            ->with('applications:applications.id,applications.name,applications.responsible,applications.perimeter_id');
+            ->with('applications:applications.id,applications.name,applications.responsible_id,applications.perimeter_id', 'applications.responsibleEntity:id,name');
 
         $applications = Application::select(
             DB::raw("'APP' as type"),
@@ -59,7 +59,7 @@ class PatchingController extends Controller
             'vendor',
             'product',
             'version',
-            'responsible',
+            DB::raw('(select entities.name from entities where entities.id = applications.responsible_id) as responsible'),
             'attributes',
             'update_date',
             'next_update',
@@ -222,7 +222,7 @@ class PatchingController extends Controller
             'vendor',
             'product',
             'version',
-            'responsible',
+            DB::raw('(select entities.name from entities where entities.id = applications.responsible_id) as responsible'),
             'attributes',
             'update_date',
             'next_update'

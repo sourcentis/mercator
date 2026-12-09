@@ -169,3 +169,4 @@
     @endcanAccessAny
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $bay])

@@ -23,14 +23,13 @@ class LogicalServers extends Controller
         abort_if(Gate::denies('reports_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $logicalServers = LogicalServer::All()->sortBy('name');
-        $logicalServers->load('applications', 'applications.applicationBlock');
+        $logicalServers->load('applications', 'applications.responsibleEntity', 'applications.applicationBlock.responsibleEntity');
 
         $header = [
             trans('cruds.logicalServer.title_singular'),
             trans('cruds.logicalServer.fields.type'),
             trans('cruds.application.title_singular'),
             trans('cruds.application.fields.entities'),
-            trans('cruds.application.fields.entity_resp'),
             trans('cruds.application.fields.responsible'),
             trans('cruds.applicationBlock.title_singular'),
             trans('cruds.applicationBlock.fields.responsible'),
@@ -51,7 +50,6 @@ class LogicalServers extends Controller
         $sheet->getColumnDimension('E')->setAutoSize(true);
         $sheet->getColumnDimension('F')->setAutoSize(true);
         $sheet->getColumnDimension('G')->setAutoSize(true);
-        $sheet->getColumnDimension('H')->setAutoSize(true);
 
         // converter
         // $html = new \PhpOffice\PhpSpreadsheet\Helper\Html();
@@ -75,14 +73,9 @@ class LogicalServers extends Controller
                 }
                 $sheet->setCellValue("D{$row}", $l);
 
-                $l = $application->entityResp()->get();
-                if ($l->count() > 0) {
-                    $sheet->setCellValue("E{$row}", $l[0]->name);
-                }
-
-                $sheet->setCellValue("F{$row}", $application->responsible);
-                $sheet->setCellValue("G{$row}", $application->application_block->name ?? '');
-                $sheet->setCellValue("H{$row}", $application->application_block->responsible ?? '');
+                $sheet->setCellValue("E{$row}", $application->responsibleEntity->name ?? '');
+                $sheet->setCellValue("F{$row}", $application->applicationBlock->name ?? '');
+                $sheet->setCellValue("G{$row}", $application->applicationBlock->responsibleEntity->name ?? '');
 
                 $row++;
             }

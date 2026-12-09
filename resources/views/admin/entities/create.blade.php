@@ -207,15 +207,15 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="applications">{{ trans('cruds.entity.fields.applications_resp') }}</label>
-                            <select class="form-control select2 {{ $errors->has('respApplications') ? 'is-invalid' : '' }}"
-                                    name="respApplications[]" id="respApplications" multiple>
+                            <select class="form-control select2 {{ $errors->has('responsibleApplications') ? 'is-invalid' : '' }}"
+                                    name="responsibleApplications[]" id="responsibleApplications" multiple>
                                 @foreach($applications as $id => $name)
-                                    <option value="{{ $id }}" {{ in_array($id, old('respApplications', [])) ? 'selected' : '' }}>{{ $name }}</option>
+                                    <option value="{{ $id }}" {{ in_array($id, old('responsibleApplications', [])) ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
-                            @if($errors->has('respApplications'))
+                            @if($errors->has('responsibleApplications'))
                                 <div class="invalid-feedback">
-                                    {{ $errors->first('respApplications') }}
+                                    {{ $errors->first('responsibleApplications') }}
                                 </div>
                             @endif
                             <span class="help-block">{{ trans('cruds.entity.fields.applications_resp_helper') }}</span>
@@ -223,16 +223,16 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="databases">{{ trans('cruds.entity.fields.databases_resp') }}</label>
-                            <select class="form-control select2 {{ $errors->has('databases') ? 'is-invalid' : '' }}"
-                                    name="databases[]" id="databases" multiple>
+                            <label for="responsibleDatabases">{{ trans('cruds.entity.fields.databases_resp') }}</label>
+                            <select class="form-control select2 {{ $errors->has('responsibleDatabases') ? 'is-invalid' : '' }}"
+                                    name="responsibleDatabases[]" id="responsibleDatabases" multiple>
                                 @foreach($databases as $id => $name)
-                                    <option value="{{ $id }}" {{ in_array($id, old('databases', [])) ? 'selected' : '' }}>{{ $name }}</option>
+                                    <option value="{{ $id }}" {{ in_array($id, old('responsibleDatabases', [])) ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
-                            @if($errors->has('databases'))
+                            @if($errors->has('responsibleDatabases'))
                                 <div class="invalid-feedback">
-                                    {{ $errors->first('databases') }}
+                                    {{ $errors->first('responsibleDatabases') }}
                                 </div>
                             @endif
                             <span class="help-block">{{ trans('cruds.entity.fields.databases_resp_helper') }}</span>

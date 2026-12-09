@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,6 +38,7 @@ class Site extends Model implements HasIconContract, HasPrefix, HasUniqueIdentif
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'sites';
@@ -46,6 +48,8 @@ class Site extends Model implements HasIconContract, HasPrefix, HasUniqueIdentif
     public static string $icon = '/images/site.png';
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',

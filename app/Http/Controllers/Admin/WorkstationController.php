@@ -38,6 +38,7 @@ class WorkstationController extends Controller
             })
             ->orderBy('name')
 
+            ->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when($allowedIds !== null, fn ($q) => $q->whereIn('id', $allowedIds))->paginate($this->resolvePerPage());
 
         return view('admin.workstations.index', compact('workstations'));
@@ -50,7 +51,6 @@ class WorkstationController extends Controller
         $sites = DB::table('sites')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildings = DB::table('buildings')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildingSiteMap = Building::pluck('site_id', 'id');
-        $entities = DB::table('entities')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $domains = DB::table('domains')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $users = DB::table('admin_users')->select('id', 'user_id')->whereNull('deleted_at')->orderBy('user_id')->pluck('user_id', 'id')->prepend(trans('global.pleaseSelect'), '');
         $networks = DB::table('networks')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
@@ -130,7 +130,6 @@ class WorkstationController extends Controller
                 'operating_system_list',
                 'cpu_list',
                 'application_list',
-                'entities',
                 'domains',
                 'users',
                 'networks',
@@ -164,7 +163,6 @@ class WorkstationController extends Controller
         $sites = DB::table('sites')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildings = DB::table('buildings')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildingSiteMap = Building::pluck('site_id', 'id');
-        $entities = DB::table('entities')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $domains = DB::table('domains')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $users = DB::table('admin_users')->select('id', 'user_id')->whereNull('deleted_at')->orderBy('user_id')->pluck('user_id', 'id')->prepend(trans('global.pleaseSelect'), '');
         $networks = DB::table('networks')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
@@ -230,7 +228,6 @@ class WorkstationController extends Controller
                 'operating_system_list',
                 'cpu_list',
                 'application_list',
-                'entities',
                 'domains',
                 'users',
                 'networks',
@@ -247,7 +244,6 @@ class WorkstationController extends Controller
         $sites = DB::table('sites')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildings = DB::table('buildings')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $buildingSiteMap = Building::pluck('site_id', 'id');
-        $entities = DB::table('entities')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $domains = DB::table('domains')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $users = DB::table('admin_users')->select('id', 'user_id')->whereNull('deleted_at')->orderBy('user_id')->pluck('user_id', 'id')->prepend(trans('global.pleaseSelect'), '');
         $networks = DB::table('networks')->select('id', 'name')->whereNull('deleted_at')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
@@ -316,7 +312,6 @@ class WorkstationController extends Controller
                 'operating_system_list',
                 'cpu_list',
                 'application_list',
-                'entities',
                 'domains',
                 'users',
                 'networks',

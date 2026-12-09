@@ -55,17 +55,17 @@ class PhysicalInfrastructureSection implements ReportSection
         $zones = Cartographer::scopedQuery(Zone::query())->with(['parentZones', 'childZones', 'buildings', 'adminUsers'])->get()
             ->sortBy(fn (Zone $item) => mb_strtolower((string) $item->name));
         $physicalServers = Cartographer::scopedQuery(PhysicalServer::query())
-            ->with(['applications', 'clusters', 'logicalServers', 'site', 'building', 'bay'])
+            ->with(['applications', 'clusters', 'logicalServers', 'site', 'building', 'bay', 'owner', 'responsibleEntity'])
             ->get()
             ->sortBy(fn (PhysicalServer $item) => mb_strtolower((string) $item->name));
         $workstations = Cartographer::scopedQuery(Workstation::query())
-            ->with(['entity', 'domain', 'user', 'applications', 'network', 'site', 'building'])
+            ->with(['owner', 'responsibleEntity', 'domain', 'user', 'applications', 'network', 'site', 'building'])
             ->get()
             ->sortBy(fn (Workstation $item) => mb_strtolower((string) $item->name));
         $storageDevices = Cartographer::scopedQuery(StorageDevice::query())->with(['site', 'building', 'bay'])->get()
             ->sortBy(fn (StorageDevice $item) => mb_strtolower((string) $item->name));
         $peripherals = Cartographer::scopedQuery(Peripheral::query())
-            ->with(['domain', 'provider', 'applications', 'site', 'building', 'bay'])
+            ->with(['domain', 'provider', 'applications', 'site', 'building', 'bay', 'owner', 'responsibleEntity'])
             ->get()
             ->sortBy(fn (Peripheral $item) => mb_strtolower((string) $item->name));
         $phones = Cartographer::scopedQuery(Phone::query())->with(['site', 'building'])->get()
@@ -521,7 +521,8 @@ class PhysicalInfrastructureSection implements ReportSection
             $helper->addTextRow($table, trans('cruds.lifecycle.fields.install_date'), $physicalServer->install_date);
             $helper->addTextRow($table, trans('cruds.physicalServer.fields.update_date'), $physicalServer->update_date);
             $helper->addTextRow($table, trans('cruds.physicalServer.fields.address_ip'), $physicalServer->address_ip);
-            $helper->addTextRow($table, trans('cruds.physicalServer.fields.responsible'), $physicalServer->responsible);
+            $helper->addEntityRow($table, trans('cruds.physicalServer.fields.responsible'), $physicalServer->responsibleEntity, $selectedVues);
+            $helper->addOwnerRow($table, $physicalServer, $selectedVues);
 
             if ($physicalServer->clusters->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.physicalServer.fields.clusters'), $physicalServer->clusters, $selectedVues);
@@ -575,9 +576,11 @@ class PhysicalInfrastructureSection implements ReportSection
             $helper->addTextRow($table, trans('cruds.workstation.fields.disk'), (string) $workstation->disk);
             $helper->addTextRow($table, trans('cruds.workstation.fields.operating_system'), $workstation->operating_system);
 
-            if ($workstation->entity !== null) {
-                $run = $helper->addTextRunRow($table, trans('cruds.workstation.fields.entity'));
-                $helper->linkOrText($run, $workstation->entity, $selectedVues);
+            if ($workstation->owner !== null) {
+                $helper->addEntityRow($table, trans('cruds.workstation.fields.entity'), $workstation->owner, $selectedVues);
+            }
+            if ($workstation->responsibleEntity !== null) {
+                $helper->addEntityRow($table, trans('cruds.ownership.fields.responsible'), $workstation->responsibleEntity, $selectedVues);
             }
 
             if ($workstation->domain !== null) {
@@ -683,7 +686,8 @@ class PhysicalInfrastructureSection implements ReportSection
                 $helper->linkOrText($run, $peripheral->provider, $selectedVues);
             }
 
-            $helper->addTextRow($table, trans('cruds.peripheral.fields.responsible'), $peripheral->responsible);
+            $helper->addEntityRow($table, trans('cruds.peripheral.fields.responsible'), $peripheral->responsibleEntity, $selectedVues);
+            $helper->addOwnerRow($table, $peripheral, $selectedVues);
 
             if ($peripheral->applications->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.peripheral.fields.applications'), $peripheral->applications, $selectedVues);

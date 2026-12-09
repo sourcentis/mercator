@@ -190,6 +190,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => $phone, 'fields' => ['manufacturer', 'model', 'serial_number', 'install_date', 'warranty_end_date', 'end_of_life_date']])
+        @include('partials.ownership-fields', ['object' => $phone])
         </div>
         <div class="form-group">
             <a class="btn btn-default" href="{{ route('admin.phones.index') }}">

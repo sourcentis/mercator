@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +37,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $zone
  * @property string|null $dmz
  * @property string|null $wifi
- * @property string|null $responsible_exp
+ * @property string|null $responsible_exp deprecated, replaced by responsible_id
+ * @property int|null $owner_id
+ * @property int|null $responsible_id
  * @property int|null $gateway_id
  * @property int|null $network_id
  * @property int|null $subnetwork_id
@@ -48,6 +51,7 @@ class Subnetwork extends Model implements HasIconContract, HasPrefix, HasUniqueI
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'subnetworks';
@@ -57,6 +61,8 @@ class Subnetwork extends Model implements HasIconContract, HasPrefix, HasUniqueI
     public static string $icon = '/images/network.png';
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
@@ -70,7 +76,6 @@ class Subnetwork extends Model implements HasIconContract, HasPrefix, HasUniqueI
         'zone',
         'dmz',
         'wifi',
-        'responsible_exp',
         'gateway_id',
         'network_id',
         'subnetwork_id',
@@ -82,7 +87,6 @@ class Subnetwork extends Model implements HasIconContract, HasPrefix, HasUniqueI
     public static array $searchable = [
         'name',
         'description',
-        'responsible_exp',
         'address',
         'type',
         'attributes',
@@ -319,7 +323,7 @@ class Subnetwork extends Model implements HasIconContract, HasPrefix, HasUniqueI
             ->whereNotNull('address')
             ->whereNotNull('default_gateway')
             ->whereNotNull('ip_allocation_type')
-            ->whereNotNull('responsible_exp')
+            ->whereNotNull('responsible_id')
             ->whereNotNull('dmz')
             ->whereNotNull('wifi')
             ->whereNotNull('vlan_id');

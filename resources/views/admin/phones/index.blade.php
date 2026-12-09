@@ -51,6 +51,12 @@
                         <th data-column="description">
                             {{ trans('cruds.phone.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -104,6 +110,16 @@
                             <td>
                                 {!! $phone->description !!}
                             </td>
+                            <td>
+                                @if ($phone->owner !== null)
+                                    <x-show-link :model="$phone->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($phone->responsibleEntity !== null)
+                                    <x-show-link :model="$phone->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('phone_show')
                                     <a class="btn btn-xs btn-primary"
@@ -150,7 +166,7 @@
             'URL' => route('admin.phones.massDestroy'),
             'canDelete' => auth()->user()->can('phone_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'attributes', 'description'],
+    'hiddenColumns' => ['perimeter', 'attributes', 'description', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

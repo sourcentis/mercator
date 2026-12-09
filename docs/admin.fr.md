@@ -272,6 +272,41 @@ Voir la page [Intégration Monarc](monarc.md).
 
 ---
 
+## Migration des champs responsable
+
+Dans les versions précédentes, le responsable de plusieurs objets (serveurs physiques,
+périphériques, sous-réseaux, réseaux, applications, bases de données, blocs applicatifs)
+était un champ texte libre. La mise à jour convertit ces valeurs en références vers des
+entités (voir [entités propriétaire et responsable](model.md#owner-responsible)) :
+
+* la valeur est découpée sur `,` et `;` ; la première valeur est recherchée par nom (sans
+  tenir compte de la casse ni des espaces, entités supprimées exclues) parmi les entités du
+  périmètre de l'objet, et l'entité est **créée** si elle n'existe pas, avec la description
+  *Créée automatiquement lors de la migration du champ responsable* ;
+* les autres valeurs sont ajoutées à la description de l'objet (*Responsables d'origine :
+  …*) pour ne rien perdre ;
+* les applications et bases de données conservent l'entité responsable qu'elles avaient
+  déjà ; leurs valeurs texte différentes de cette entité sont ajoutées à la description.
+
+Un récapitulatif (lignes migrées, entités retrouvées et créées) est écrit dans
+`storage/logs/responsible-migration.log`. **Faites une sauvegarde de la base avant la mise
+à jour.**
+
+Après la mise à jour, contrôlez le résultat avec :
+
+```bash
+php artisan mercator:check-responsible-migration
+```
+
+La commande liste, pour chaque champ migré, les valeurs texte qui ne correspondent pas à
+l'entité référencée, puis les entités créées automatiquement. Celles créées depuis le
+responsable des applications sont listées à part : ce champ contenait souvent des noms de
+personnes, que vous pouvez renommer, fusionner avec une entité existante ou supprimer.
+L'option `--all` liste aussi les lignes dont le texte correspond à l'entité.
+
+Les anciennes colonnes texte sont conservées en lecture seule dans cette version et seront
+supprimées dans la suivante.
+
 ## Tableau récapitulatif
 
 | Onglet | Paramètre | Description | Défaut |

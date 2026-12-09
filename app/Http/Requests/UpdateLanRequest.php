@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateLanRequest extends BaseFormRequest
@@ -16,6 +17,7 @@ class UpdateLanRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('lan')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',

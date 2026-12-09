@@ -2269,6 +2269,18 @@ return [
         'restored' => 'Object ":name" has been restored.',
         'name_taken' => 'Cannot restore ":name": an object with the same name already exists.',
     ],
+    'ownership' => [
+        'title' => 'Owner and responsible',
+        'owned_objects' => 'Owned objects',
+        'administered_objects' => 'Administered objects',
+        'none' => 'None',
+        'fields' => [
+            'owner' => 'Owner',
+            'owner_helper' => 'Entity owning or benefiting from the object (customer, subsidiary, department)',
+            'responsible' => 'Responsible',
+            'responsible_helper' => 'Entity responsible for administering the object',
+        ],
+    ],
     'lifecycle' => [
         'title' => 'Lifecycle',
         'fields' => [

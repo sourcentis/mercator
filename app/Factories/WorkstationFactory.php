@@ -54,7 +54,7 @@ class WorkstationFactory extends Factory
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
 
-            'entity_id' => Entity::factory(),
+            'owner_id' => Entity::factory(),
             'site_id' => Site::factory(),
             'building_id' => Building::factory(),
             'user_id' => AdminUser::factory(),

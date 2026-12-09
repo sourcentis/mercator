@@ -54,6 +54,12 @@
                         <th data-column="description">
                             {{ trans('cruds.physicalSecurityDevice.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -111,6 +117,16 @@
                             <td>
                                 {!! $physicalSecurityDevice->description !!}
                             </td>
+                            <td>
+                                @if ($physicalSecurityDevice->owner !== null)
+                                    <x-show-link :model="$physicalSecurityDevice->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($physicalSecurityDevice->responsibleEntity !== null)
+                                    <x-show-link :model="$physicalSecurityDevice->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('physical_security_device_show')
                                     <a class="btn btn-xs btn-primary"
@@ -158,7 +174,7 @@
             'URL' => route('admin.physical-security-devices.massDestroy'),
             'canDelete' => auth()->user()->can('physical_security_device_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'description'],
+    'hiddenColumns' => ['perimeter', 'description', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

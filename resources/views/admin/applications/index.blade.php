@@ -38,11 +38,11 @@
                         <th>
                             {{ trans('cruds.application.fields.description') }}
                         </th>
-                        <th>
-                            {{ trans('cruds.application.fields.responsible') }}
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
                         </th>
-                        <th>
-                            {{ trans('cruds.application.fields.entity_resp') }}
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
                         </th>
                         <th>
                             {{ trans('cruds.application.fields.application_block') }}
@@ -75,14 +75,14 @@
 
                         @if (
                                 ($application->description==null)||
-                                ($application->responsible==null)||
+                                ($application->responsible_id===null)||
                                 ($application->technology==null)||
                                 ($application->type==null)||
                                 ($application->processes->count()==0)||
                                 ((auth()->user()->granularity>=2)&&
                                     (
                                     ($application->entities->count()==0)||
-                                    ($application->entity_resp_id==null)||
+                                    ($application->responsible_id===null)||
                                     ($application->users==null)||
                                     ($application->security_need_c==null)||
                                     ($application->security_need_i==null)||
@@ -111,11 +111,13 @@
                                 {!! $application->description ?? '' !!}
                             </td>
                             <td>
-                                {{ $application->responsible ?? '' }}
+                                @if ($application->owner !== null)
+                                <x-show-link :model="$application->owner" />
+                                @endif
                             </td>
                             <td>
-                                @if ($application->entityResp!=null)
-                                <x-show-link :model="$application->entityResp" />
+                                @if ($application->responsibleEntity !== null)
+                                <x-show-link :model="$application->responsibleEntity" />
                                 @endif
                             </td>
                             <td>
@@ -186,7 +188,7 @@
     'URL' => route('admin.applications.massDestroy'),
     'canDelete' => (bool) auth()->user()->can('application_delete'),
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'vendor', 'editor', 'functional_referent', 'type', 'status', 'comments'],
+    'hiddenColumns' => ['perimeter', 'vendor', 'editor', 'functional_referent', 'type', 'status', 'comments', 'owner', 'responsible_entity'],
     ));
 </script>
 @endsection

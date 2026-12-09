@@ -30,6 +30,7 @@ class LanController extends Controller
                 });
             })
             ->orderBy('name')
+            ->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when($allowedIds !== null, fn ($q) => $q->whereIn('id', $allowedIds))->paginate($this->resolvePerPage());
 
         return view('admin.lans.index', compact('lans'));

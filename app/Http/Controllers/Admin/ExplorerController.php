@@ -1351,7 +1351,7 @@ class ExplorerController extends Controller
     private function buildApplications(): void
     {
         $applications = Cartographer::scopedQuery(Application::query())
-            ->select('id', 'name', 'icon_id', 'application_block_id', 'attributes', 'entity_resp_id')
+            ->select('id', 'name', 'icon_id', 'application_block_id', 'attributes', 'responsible_id')
             ->get();
 
         foreach ($applications as $app) {
@@ -1372,10 +1372,10 @@ class ExplorerController extends Controller
                 );
 
             }
-            if ($app->entity_resp_id !== null) {
+            if ($app->responsible_id !== null) {
                 $this->addLinkEdge(
                     $this->formatId(Application::$prefix, $app->id),
-                    $this->formatId(Entity::$prefix, $app->entity_resp_id)
+                    $this->formatId(Entity::$prefix, $app->responsible_id)
                 );
             }
 
@@ -1439,7 +1439,7 @@ class ExplorerController extends Controller
     private function buildDatabases(): void
     {
         $databases = Cartographer::scopedQuery(Database::query())
-            ->select('id', 'name', 'icon_id', 'entity_resp_id')
+            ->select('id', 'name', 'icon_id', 'responsible_id')
             ->get();
 
         foreach ($databases as $database) {
@@ -1451,10 +1451,10 @@ class ExplorerController extends Controller
                 'databases', 340
             );
 
-            if ($database->entity_resp_id !== null) {
+            if ($database->responsible_id !== null) {
                 $this->addLinkEdge(
                     $this->formatId(Database::$prefix, $database->id),
-                    $this->formatId(Entity::$prefix, $database->entity_resp_id)
+                    $this->formatId(Entity::$prefix, $database->responsible_id)
                 );
             }
 

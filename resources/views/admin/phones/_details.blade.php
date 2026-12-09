@@ -85,3 +85,4 @@
         @endcanAccess
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $phone])

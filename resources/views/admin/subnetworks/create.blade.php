@@ -399,34 +399,9 @@
             <!------------------------------------------------------------------------------------------------------------->
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="label-maturity-1" for="responsible_exp">
-                                {{ trans('cruds.subnetwork.fields.responsible_exp') }}
-                            </label>
-                            <select
-                                    class="form-control select2-free {{ $errors->has('responsible_exp') ? 'is-invalid' : '' }}"
-                                    name="responsible_exp"
-                                    id="responsible_exp"
-                                    aria-describedby="responsibleHelp"
-                                    data-allow-clear="true"
-                            >
-                                <option></option>
-                                @foreach($responsible_exp_list as $r)
-                                    <option {{ old('responsible_exp') == $r ? 'selected' : '' }}>{{ $r }}</option>
-                                @endforeach
-                                @if (!$responsible_exp_list->contains(old('responsible_exp')))
-                                    <option {{ old('responsible_exp') ? 'selected' : '' }}>{{ old('responsible_exp') }}</option>
-                                @endif
-                            </select>
-                            @if($errors->has('responsible_exp'))
-                                <div class="invalid-feedback">{{ $errors->first('responsible_exp') }}</div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.subnetwork.fields.responsible_exp_helper') }}</span>
-                        </div>
-                    </div>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => null, 'maturity' => ['responsible_id' => 'label-maturity-1']])
         </div>
 
         <div class="form-group d-flex gap-2">

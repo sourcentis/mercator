@@ -167,7 +167,7 @@ class ApplicationView extends Controller
      */
     private static function databaseEagerLoads(): array
     {
-        return ['perimeter', 'entities', 'entityResp', 'informations', 'applications', 'logicalServers', 'containers'];
+        return ['perimeter', 'entities', 'owner', 'responsibleEntity', 'informations', 'applications', 'logicalServers', 'containers'];
     }
 
     /**

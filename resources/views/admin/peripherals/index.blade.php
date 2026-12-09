@@ -45,7 +45,7 @@
                         <th>
                             {{ trans('cruds.peripheral.fields.provider') }}
                         </th>
-                        <th>
+                        <th data-column="responsible_entity">
                             {{ trans('cruds.peripheral.fields.responsible') }}
                         </th>
                         <th>
@@ -63,6 +63,9 @@
                         <th data-column="description">
                             {{ trans('cruds.peripheral.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -75,7 +78,7 @@
                                     ($peripheral->description===null)||
                                     ($peripheral->site_id===null)||
                                     ($peripheral->building_id===null)||
-                                    ($peripheral->responsible===null)
+                                    ($peripheral->responsible_id===null)
                                     )
                                 class="table-warning"
                                 @endif
@@ -108,7 +111,9 @@
                                 {{ $peripheral->provider->name ?? '' }}
                             </td>
                             <td>
-                                {{ $peripheral->responsible ?? '' }}
+                                @if ($peripheral->responsibleEntity !== null)
+                                <x-show-link :model="$peripheral->responsibleEntity" />
+                                @endif
                             </td>
                             <td>
                                 {{ $peripheral->address_ip ?? '' }}
@@ -124,6 +129,11 @@
                             </td>
                             <td>
                                 {!! $peripheral->description !!}
+                            </td>
+                            <td>
+                                @if ($peripheral->owner !== null)
+                                    <x-show-link :model="$peripheral->owner" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('peripheral_show')
@@ -174,7 +184,7 @@
             'URL' => route('admin.peripherals.massDestroy'),
             'canDelete' => auth()->user()->can('peripheral_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description', 'owner'],
 ));
     </script>
 @endsection

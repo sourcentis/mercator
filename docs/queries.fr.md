@@ -319,7 +319,7 @@ Inventaire des certificats SSL/TLS avec leur date d'expiration et les serveurs/a
 
 ```sql
 FROM applications
-FIELDS name, security_need_c, description, responsible, logical_servers.name, databases.name
+FIELDS name, security_need_c, description, responsible_entity.name, logical_servers.name, databases.name
 WHERE (security_need_c IN ("3", "4"))
 WITH logical_servers, databases
 OUTPUT graph
@@ -355,7 +355,7 @@ Identifier les serveurs et le nom des applications en production qui n'ont pas d
 
 ```sql
 FROM applications
-FIELDS name, responsible, security_need_c
+FIELDS name, responsible_entity.name, security_need_c
 WHERE (NOT EXISTS logical_servers)
 WITH logical_servers
 ```
@@ -378,7 +378,7 @@ Inventaire des serveurs de production avec, sur une seule ligne, les application
 
 ```sql
 FROM applications
-FIELDS databases.name, name, responsible
+FIELDS databases.name, name, responsible_entity.name
 WHERE (EXISTS databases)
 GROUP BY databases.name
 OUTPUT list

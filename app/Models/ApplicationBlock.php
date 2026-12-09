@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,6 +27,7 @@ class ApplicationBlock extends Model implements HasIconContract, HasPrefix, HasU
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'application_blocks';
@@ -37,7 +39,6 @@ class ApplicationBlock extends Model implements HasIconContract, HasPrefix, HasU
     public static array $searchable = [
         'name',
         'description',
-        'responsible',
         'type',
         'attributes',
     ];
@@ -49,13 +50,14 @@ class ApplicationBlock extends Model implements HasIconContract, HasPrefix, HasU
     ];
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
         'type',
         'attributes',
         'description',
-        'responsible',
         'created_at',
         'updated_at',
         'deleted_at',
@@ -77,7 +79,7 @@ class ApplicationBlock extends Model implements HasIconContract, HasPrefix, HasU
     {
         return $query
             ->whereNotNull('description')
-            ->whereNotNull('responsible')
+            ->whereNotNull('responsible_id')
             ->whereExists(fn ($q) => $q
                 ->from('applications')
                 ->whereColumn('applications.application_block_id', 'application_blocks.id'));

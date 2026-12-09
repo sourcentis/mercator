@@ -147,3 +147,5 @@
 
     </tbody>
 </table>
+
+@include('partials.ownership-details', ['object' => $logicalServer])

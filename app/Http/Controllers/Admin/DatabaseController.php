@@ -29,7 +29,7 @@ class DatabaseController extends Controller
             abort(Response::HTTP_FORBIDDEN, '403 Forbidden');
         }
 
-        $databases = Database::query()
+        $databases = Database::query()->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when(request('search'), function ($q, $search) {
                 $q->where(function ($q) use ($search) {
                     foreach (Database::$searchable as $field) {
@@ -48,7 +48,6 @@ class DatabaseController extends Controller
         abort_if(Gate::denies('database_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $entities = Entity::query()->orderBy('name')->pluck('name', 'id');
-        $entity_resps = Entity::query()->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $informations = Information::query()->orderBy('name')->pluck('name', 'id');
         $applications = Application::query()
             ->select('id', 'name')
@@ -63,7 +62,6 @@ class DatabaseController extends Controller
         // lists
         $type_list = Database::query()->select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $external_list = Database::query()->select('external')->where('external', '<>', null)->distinct()->orderBy('external')->pluck('external');
-        $responsible_list = Database::query()->select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $attributes_list = $this->getAttributes();
 
         return view(
@@ -71,14 +69,12 @@ class DatabaseController extends Controller
             compact(
                 'entities',
                 'icons',
-                'entity_resps',
                 'informations',
                 'applications',
                 'logical_servers',
                 'containers',
                 'type_list',
                 'external_list',
-                'responsible_list',
                 'attributes_list'
             )
         );
@@ -109,7 +105,6 @@ class DatabaseController extends Controller
         abort_if(Gate::denies('edit-object', $database), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $entities = Entity::query()->orderBy('name')->pluck('name', 'id');
-        $entity_resps = Entity::query()->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
         $informations = Information::query()->orderBy('name')->pluck('name', 'id');
         $applications = Application::query()
             ->select('id', 'name')
@@ -124,17 +119,15 @@ class DatabaseController extends Controller
         // lists
         $type_list = Database::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $external_list = Database::select('external')->where('external', '<>', null)->distinct()->orderBy('external')->pluck('external');
-        $responsible_list = Database::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $attributes_list = $this->getAttributes();
 
-        $database->load('entities', 'entityResp', 'informations', 'applications');
+        $database->load('entities', 'owner', 'responsibleEntity', 'informations', 'applications');
 
         return view(
             'admin.databases.edit',
             compact(
                 'entities',
                 'icons',
-                'entity_resps',
                 'informations',
                 'applications',
                 'logical_servers',
@@ -142,7 +135,6 @@ class DatabaseController extends Controller
                 'database',
                 'type_list',
                 'external_list',
-                'responsible_list',
                 'attributes_list'
             )
         );
@@ -175,7 +167,7 @@ class DatabaseController extends Controller
     {
         abort_if(Gate::denies('show-object', $database), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $database->load('entities', 'entityResp', 'informations', 'databaseSourceFluxes', 'databaseDestFluxes', 'applications');
+        $database->load('entities', 'owner', 'responsibleEntity', 'informations', 'databaseSourceFluxes', 'databaseDestFluxes', 'applications');
 
         return view('admin.databases.show', compact('database'));
     }

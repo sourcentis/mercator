@@ -54,6 +54,12 @@
                         <th>
                             {{ trans('cruds.physicalSwitch.fields.network_switches') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -117,6 +123,16 @@
                                     @endif
                                 @endforeach
                             </td>
+                            <td>
+                                @if ($physicalSwitch->owner !== null)
+                                    <x-show-link :model="$physicalSwitch->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($physicalSwitch->responsibleEntity !== null)
+                                    <x-show-link :model="$physicalSwitch->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('physical_switch_show')
                                     <a class="btn btn-xs btn-primary"
@@ -166,7 +182,7 @@
             'URL' => route('admin.physical-switches.massDestroy'),
             'canDelete' => auth()->user()->can('physical_switch_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

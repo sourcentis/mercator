@@ -726,6 +726,31 @@ class WordHelper
         }
     }
 
+    /**
+     * A row naming an entity, linked when its view is part of the report. The row is always
+     * written (empty when $entity is null) so reports keep the same layout as when the value
+     * was free text.
+     */
+    public function addEntityRow(Table $table, string $title, ?Entity $entity, array $selectedVues): void
+    {
+        $run = $this->addTextRunRow($table, $title);
+        if ($entity !== null) {
+            $this->linkOrText($run, $entity, $selectedVues);
+        }
+    }
+
+    /**
+     * Owner row, written only when an owner entity is set (new field: existing reports are
+     * unchanged for objects without owner).
+     */
+    public function addOwnerRow(Table $table, Model $object, array $selectedVues): void
+    {
+        $owner = $object->getRelationValue('owner');
+        if ($owner instanceof Entity) {
+            $this->addEntityRow($table, trans('cruds.ownership.fields.owner'), $owner, $selectedVues);
+        }
+    }
+
     public function addTextRunRow(Table $table, string $title)
     {
         $table->addRow();

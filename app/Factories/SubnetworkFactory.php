@@ -2,6 +2,7 @@
 
 namespace App\Factories;
 
+use App\Models\Entity;
 use App\Models\Gateway;
 use App\Models\Network;
 use App\Models\Subnetwork;
@@ -21,7 +22,7 @@ class SubnetworkFactory extends Factory
             'description' => $this->faker->text(),
             'address' => $this->faker->regexify(FakerPatterns::SUBNET_CIDR),
             'ip_allocation_type' => $this->faker->regexify(FakerPatterns::IP_ALLOCATION_TYPE),
-            'responsible_exp' => $this->faker->name(),
+            'responsible_id' => Entity::factory(),
             'dmz' => $this->faker->regexify(FakerPatterns::YES_NO_FR),
             'wifi' => $this->faker->regexify(FakerPatterns::YES_NO_FR),
             'zone' => $this->faker->regexify(FakerPatterns::SECURITY_ZONE),

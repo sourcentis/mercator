@@ -48,8 +48,11 @@
                         <th>
                             {{ trans('cruds.database.fields.applications') }}
                         </th>
-                        <th data-column="responsible">
-                            {{ trans('cruds.database.fields.responsible') }}
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
                         </th>
                         <th>
                             &nbsp;
@@ -60,8 +63,7 @@
                     @foreach($databases as $key => $database)
                         <tr data-entry-id="{{ $database->id }}"
                           @if(($database->description==null)||
-                              ($database->entity_resp_id==null)||
-                              ($database->responsible==null)||
+                              ($database->responsible_id===null)||
                               ($database->type==null)||
                               ((auth()->user()->granularity>=2)&&
                                     (
@@ -118,7 +120,14 @@
                             </td>
 
                             <td>
-                                {{ $database->responsible }}
+                                @if ($database->responsibleEntity !== null)
+                                <x-show-link :model="$database->responsibleEntity" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($database->owner !== null)
+                                    <x-show-link :model="$database->owner" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('database_show')
@@ -161,7 +170,7 @@
     'URL' => route('admin.databases.massDestroy'),
     'canDelete' => auth()->user()->can('database_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'responsible'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'responsible_entity', 'owner'],
 ));
 </script>
 @endsection

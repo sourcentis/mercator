@@ -45,6 +45,12 @@
                         <th>
                             {{ trans('cruds.wan.fields.lans') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -83,6 +89,16 @@
                                 @foreach($wan->lans as $key => $item)
                                     <span class="badge badge-info">{{ $item->name }}</span>
                                 @endforeach
+                            </td>
+                            <td>
+                                @if ($wan->owner !== null)
+                                    <x-show-link :model="$wan->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($wan->responsibleEntity !== null)
+                                    <x-show-link :model="$wan->responsibleEntity" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('wan_show')
@@ -126,7 +142,7 @@
     'URL' => route('admin.wans.massDestroy'),
     'canDelete' => auth()->user()->can('wan_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes']
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity']
 ));
 </script>
 @endsection

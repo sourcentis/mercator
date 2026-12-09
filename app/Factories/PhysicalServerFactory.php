@@ -4,6 +4,7 @@ namespace App\Factories;
 
 use App\Models\Bay;
 use App\Models\Building;
+use App\Models\Entity;
 use App\Models\PhysicalServer;
 use App\Models\Site;
 use App\Support\FakerPatterns;
@@ -24,7 +25,7 @@ class PhysicalServerFactory extends Factory
             'vendor' => $this->faker->word(),
             'product' => $this->faker->word(),
             'version' => $this->faker->regexify(FakerPatterns::SEMVER),
-            'responsible' => $this->faker->word(),
+            'responsible_id' => Entity::factory(),
             'configuration' => $this->faker->word(),
             'physical_switch_id' => null,
             'address_ip' => $this->faker->ipv4(),

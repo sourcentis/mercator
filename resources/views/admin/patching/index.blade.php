@@ -120,13 +120,9 @@
                             @if ($patch->type=="SRV")
                                 @php($responsibles = array())
                                 @foreach($patch->applications as $application)
-                                    @if ($application->responsible!=null)
-                                        @foreach(explode(",",$application->responsible) as $responsible)
-                                            @if (!in_array($responsible, $responsibles))
-                                                @php(array_push($responsibles, $responsible))
-                                            @endif
-                                        @endforeach
-                                     @endif
+                                    @if ($application->responsibleEntity !== null && !in_array($application->responsibleEntity->name, $responsibles))
+                                        @php(array_push($responsibles, $application->responsibleEntity->name))
+                                    @endif
                                 @endforeach
                                 @foreach($responsibles as $responsible)
                                     {{ $responsible }}

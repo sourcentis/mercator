@@ -7,6 +7,7 @@ use App\Scopes\PhysicalLinkPerimeterScope;
 use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,11 +19,14 @@ class PhysicalLink extends Model
 {
     use Auditable, Blameable, HasFactory, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'physical_links';
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'type',

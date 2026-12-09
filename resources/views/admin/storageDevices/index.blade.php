@@ -54,6 +54,12 @@
                         <th data-column="description">
                             {{ trans('cruds.storageDevice.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -112,6 +118,16 @@
                             <td>
                                 {!! $storageDevice->description !!}
                             </td>
+                            <td>
+                                @if ($storageDevice->owner !== null)
+                                    <x-show-link :model="$storageDevice->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($storageDevice->responsibleEntity !== null)
+                                    <x-show-link :model="$storageDevice->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('storage_device_show')
                                     <a class="btn btn-xs btn-primary"
@@ -159,7 +175,7 @@
             'URL' => route('admin.storage-devices.massDestroy'),
             'canDelete' => auth()->user()->can('storage_device_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'attributes', 'description'],
+    'hiddenColumns' => ['perimeter', 'attributes', 'description', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection
