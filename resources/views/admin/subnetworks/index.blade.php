@@ -66,8 +66,11 @@
                         <th>
                             {{ trans('cruds.subnetwork.fields.zone') }}
                         </th>
-                        <th data-column="responsible_exp">
-                            {{ trans('cruds.subnetwork.fields.responsible_exp') }}
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
                         </th>
                         <th>
                             &nbsp;
@@ -83,7 +86,7 @@
                               ($subnetwork->default_gateway==null)||
                               ($subnetwork->ip_allocation_type==null)||
                               ($subnetwork->vlan_id==null)||
-                              ($subnetwork->responsible_exp==null)||
+                              ($subnetwork->responsible_id===null)||
                               ($subnetwork->wifi==null)
                               )
                                 class="table-warning"
@@ -146,7 +149,14 @@
                                 {{ $subnetwork->zone }}
                             </td>
                             <td>
-                                {{ $subnetwork->responsible_exp }}
+                                @if ($subnetwork->responsibleEntity !== null)
+                                <x-show-link :model="$subnetwork->responsibleEntity" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($subnetwork->owner !== null)
+                                    <x-show-link :model="$subnetwork->owner" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('subnetwork_show')
@@ -195,7 +205,7 @@
             'URL' => route('admin.subnetworks.massDestroy'),
             'canDelete' => auth()->user()->can('subnetwork_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'responsible_exp'],
+    'hiddenColumns' => ['perimeter', 'responsible_entity', 'owner'],
 ));
     </script>
 @endsection

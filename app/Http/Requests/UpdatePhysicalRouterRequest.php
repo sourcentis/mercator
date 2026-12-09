@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesLifecycleFields;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdatePhysicalRouterRequest extends BaseFormRequest
@@ -21,6 +22,7 @@ class UpdatePhysicalRouterRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('physical_router')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             ...$this->lifecycleRules(['install_date', 'warranty_end_date', 'end_of_life_date', 'manufacturer', 'model', 'serial_number']),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [

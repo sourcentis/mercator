@@ -162,27 +162,6 @@
                             <span class="help-block">{{ trans('cruds.peripheral.fields.provider_helper') }}</span>
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="label-maturity-1"
-                                   for="responsible">{{ trans('cruds.peripheral.fields.responsible') }}</label>
-                            <select class="form-control select2-free {{ $errors->has('responsible') ? 'is-invalid' : '' }}"
-                                    name="responsible" id="responsible">
-                                @if (!$type_list->contains(old('responsible')))
-                                    <option> {{ old('responsible') }}</option>
-                                @endif
-                                @foreach($responsible_list as $responsible)
-                                    <option {{ old('responsible') == $responsible ? 'selected' : '' }}>{{$responsible}}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('responsible'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('responsible') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.peripheral.fields.responsible_helper') }}</span>
-                        </div>
-                    </div>
 
                 </div>
 
@@ -334,6 +313,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => null, 'fields' => ['serial_number', 'install_date', 'warranty_end_date', 'end_of_life_date']])
+        @include('partials.ownership-fields', ['object' => null, 'maturity' => ['responsible_id' => 'label-maturity-1']])
         </div>
 
         <div class="form-group">

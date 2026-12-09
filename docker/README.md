@@ -58,7 +58,8 @@ entrypoint.sh (phase 2 : --init-only)
 ├── APP_KEY
 │   ├── Lecture depuis la variable d'environnement APP_KEY
 │   ├── ou depuis le fichier .env
-│   └── Arrêt si absente ou égale à l'ancienne clé publique de l'image
+│   ├── Arrêt si absente ou égale à l'ancienne clé publique de l'image
+│   └── Arrêt si elle ne fait pas 32 octets (préfixe base64: oublié, etc.)
 │
 ├── Attente de la base de données (MySQL/MariaDB uniquement)
 │   └── Boucle jusqu'à ce que le serveur réponde

@@ -32,13 +32,13 @@ class ApplicationSection implements ReportSection
         $section->addTitle(trans('cruds.menu.application.title'), 1);
 
         $applicationBlocks = Cartographer::scopedQuery(ApplicationBlock::query())
-            ->with('applications')
+            ->with(['applications', 'owner', 'responsibleEntity'])
             ->get()
             ->sortBy(fn (ApplicationBlock $item) => mb_strtolower((string) $item->name));
 
         $applications = Cartographer::scopedQuery(Application::query())
             ->with([
-                'applicationBlock', 'entityResp', 'entities', 'administrators', 'databases', 'services',
+                'applicationBlock', 'owner', 'responsibleEntity', 'entities', 'administrators', 'databases', 'services',
                 'events.user', 'processes', 'activities', 'logicalServers', 'containers', 'securityDevices', 'documents',
                 ...$this->fluxWith('applicationSourceFluxes'), ...$this->fluxWith('applicationDestFluxes'),
             ])
@@ -57,7 +57,7 @@ class ApplicationSection implements ReportSection
 
         $databases = Cartographer::scopedQuery(Database::query())
             ->with([
-                'entities', 'entityResp', 'informations', 'applications', 'logicalServers', 'containers',
+                'entities', 'owner', 'responsibleEntity', 'informations', 'applications', 'logicalServers', 'containers',
                 ...$this->fluxWith('databaseSourceFluxes'), ...$this->fluxWith('databaseDestFluxes'),
             ])
             ->get()
@@ -126,7 +126,8 @@ class ApplicationSection implements ReportSection
             $table = $helper->addTable($section, (string) $applicationBlock->name);
 
             $helper->addHTMLRow($table, trans('cruds.applicationBlock.fields.description'), $applicationBlock->description);
-            $helper->addTextRow($table, trans('cruds.applicationBlock.fields.responsible'), $applicationBlock->responsible);
+            $helper->addOwnerRow($table, $applicationBlock, $selectedVues);
+            $helper->addEntityRow($table, trans('cruds.applicationBlock.fields.responsible'), $applicationBlock->responsibleEntity, $selectedVues);
 
             if ($applicationBlock->applications->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.applicationBlock.fields.applications'), $applicationBlock->applications, $selectedVues);
@@ -244,12 +245,8 @@ class ApplicationSection implements ReportSection
                 $helper->addDocumentLinksRow($table, trans('cruds.application.fields.documents'), $application->documents);
             }
 
-            $helper->addTextRow($table, trans('cruds.application.fields.responsible'), $application->responsible);
-
-            if ($application->entityResp !== null) {
-                $run = $helper->addTextRunRow($table, trans('cruds.application.fields.entity_resp'));
-                $helper->linkOrText($run, $application->entityResp, $selectedVues);
-            }
+            $helper->addOwnerRow($table, $application, $selectedVues);
+            $helper->addEntityRow($table, trans('cruds.application.fields.responsible'), $application->responsibleEntity, $selectedVues);
 
             if ($application->entities->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.application.fields.entities'), $application->entities, $selectedVues);
@@ -428,8 +425,8 @@ class ApplicationSection implements ReportSection
                 $helper->addTextRow($table, trans('cruds.database.fields.entities'), $database->entities->pluck('name')->implode(', '));
             }
 
-            $helper->addTextRow($table, trans('cruds.database.fields.entity_resp'), $database->entityResp->name ?? '');
-            $helper->addTextRow($table, trans('cruds.database.fields.responsible'), $database->responsible);
+            $helper->addOwnerRow($table, $database, $selectedVues);
+            $helper->addEntityRow($table, trans('cruds.database.fields.responsible'), $database->responsibleEntity, $selectedVues);
 
             if ($database->informations->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.database.fields.informations'), $database->informations, $selectedVues);

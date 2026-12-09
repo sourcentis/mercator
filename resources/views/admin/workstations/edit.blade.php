@@ -256,24 +256,7 @@
                 <div class="row">
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label for="entity_id">{{ trans('cruds.workstation.fields.entity') }}</label>
-                            <select class="form-control select2 {{ $errors->has('entity') ? 'is-invalid' : '' }}"
-                                    name="entity_id" id="entity_id">
-                                @foreach($entities as $id => $name)
-                                    <option value="{{ $id }}" {{ ($workstation->entity ? $workstation->entity->id : old("entity_id")) == $id ? "selected" : " " }} > {{ $name }} </option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('entity'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('entity') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.workstation.fields.entity_helper') }}</span>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <label for="entity_id">{{ trans('cruds.workstation.fields.domain') }}</label>
+                            <label for="domain_id">{{ trans('cruds.workstation.fields.domain') }}</label>
                             <select class="form-control select2 {{ $errors->has('domain') ? 'is-invalid' : '' }}"
                                     name="domain_id" id="domain_id">
                                 @foreach($domains as $id => $name)
@@ -290,7 +273,7 @@
                     </div>
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label for="entity_id">{{ trans('cruds.workstation.fields.user') }}</label>
+                            <label for="user_id">{{ trans('cruds.workstation.fields.user') }}</label>
                             <select class="form-control select2 {{ $errors->has('user') ? 'is-invalid' : '' }}"
                                     name="user_id" id="user_id">
                                 @foreach($users as $id => $user_id)
@@ -510,6 +493,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => $workstation, 'fields' => ['install_date', 'end_of_life_date', 'purchase_date', 'fin_value', 'warranty', 'warranty_period', 'warranty_start_date', 'warranty_end_date']])
+        @include('partials.ownership-fields', ['object' => $workstation])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.workstations.index') }}">

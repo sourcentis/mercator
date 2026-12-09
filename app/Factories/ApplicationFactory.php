@@ -25,7 +25,6 @@ class ApplicationFactory extends Factory
             'security_need_a' => $this->faker->optional()->numberBetween(0, 4),
             'security_need_t' => $this->faker->optional()->numberBetween(0, 4),
             'security_need_auth' => $this->faker->randomNumber(),
-            'responsible' => $this->faker->word(),
             'functional_referent' => $this->faker->word(),
             'type' => $this->faker->word(),
             'icon_id' => null,
@@ -45,7 +44,7 @@ class ApplicationFactory extends Factory
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
 
-            'entity_resp_id' => Entity::factory(),
+            'responsible_id' => Entity::factory(),
             'application_block_id' => ApplicationBlock::factory(),
         ];
     }

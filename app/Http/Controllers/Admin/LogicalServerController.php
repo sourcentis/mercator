@@ -50,6 +50,7 @@ class LogicalServerController extends Controller
                 });
             })
             ->orderBy('name')
+            ->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when($allowedIds !== null, fn ($q) => $q->whereIn('id', $allowedIds))->paginate($this->resolvePerPage());
 
         return view('admin.logicalServers.index', compact('logicalServers'));

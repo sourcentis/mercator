@@ -210,13 +210,13 @@
                                       style="border-radius: 0">{{ trans('global.deselect_all') }}</span>
                             </div>
                             <select class="form-control select2 {{ $errors->has('applications') ? 'is-invalid' : '' }}"
-                                    name="respApplications[]" id="respApplications" multiple>
+                                    name="responsibleApplications[]" id="responsibleApplications" multiple>
                                 @foreach($applications as $id => $application)
-                                    <option value="{{ $id }}" {{ (in_array($id, old('respApplications', [])) || $entity->respApplications->contains($id)) ? 'selected' : '' }}>{{ $application }}</option>
+                                    <option value="{{ $id }}" {{ (in_array($id, old('responsibleApplications', [])) || $entity->responsibleApplications->contains($id)) ? 'selected' : '' }}>{{ $application }}</option>
                                 @endforeach
                             </select>
-                            @if($errors->has('respApplications'))
-                                <span class="text-danger">{{ $errors->first('respApplications') }}</span>
+                            @if($errors->has('responsibleApplications'))
+                                <span class="text-danger">{{ $errors->first('responsibleApplications') }}</span>
                             @endif
                             <span class="help-block">{{ trans('cruds.entity.fields.applications_resp_helper') }}</span>
                         </div>
@@ -224,21 +224,21 @@
 
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label for="databases">{{ trans('cruds.entity.fields.databases_resp') }}</label>
+                            <label for="responsibleDatabases">{{ trans('cruds.entity.fields.databases_resp') }}</label>
                             <div style="padding-bottom: 4px">
                                 <span class="btn btn-info btn-xs select-all"
                                       style="border-radius: 0">{{ trans('global.select_all') }}</span>
                                 <span class="btn btn-info btn-xs deselect-all"
                                       style="border-radius: 0">{{ trans('global.deselect_all') }}</span>
                             </div>
-                            <select class="form-control select2 {{ $errors->has('databases') ? 'is-invalid' : '' }}"
-                                    name="databases[]" id="databases" multiple>
+                            <select class="form-control select2 {{ $errors->has('responsibleDatabases') ? 'is-invalid' : '' }}"
+                                    name="responsibleDatabases[]" id="responsibleDatabases" multiple>
                                 @foreach($databases as $id => $name)
-                                    <option value="{{ $id }}" {{ (in_array($id, old('databases', [])) || $entity->databases->contains($id)) ? 'selected' : '' }}>{{ $name }}</option>
+                                    <option value="{{ $id }}" {{ (in_array($id, old('responsibleDatabases', [])) || $entity->responsibleDatabases->contains($id)) ? 'selected' : '' }}>{{ $name }}</option>
                                 @endforeach
                             </select>
-                            @if($errors->has('databases'))
-                                <span class="text-danger">{{ $errors->first('databases') }}</span>
+                            @if($errors->has('responsibleDatabases'))
+                                <span class="text-danger">{{ $errors->first('responsibleDatabases') }}</span>
                             @endif
                             <span class="help-block">{{ trans('cruds.entity.fields.databases_resp_helper') }}</span>
                         </div>

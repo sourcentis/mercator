@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdatePhysicalLinkRequest extends BaseFormRequest
@@ -16,6 +17,7 @@ class UpdatePhysicalLinkRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'type' => 'nullable|string|max:255',
             'color' => 'nullable|regex:/^#[0-9a-fA-F]{6}$/',

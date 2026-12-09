@@ -3,6 +3,7 @@
 use App\Models\AdminUser;
 use App\Models\Bay;
 use App\Models\Building;
+use App\Models\Entity;
 use App\Models\Peripheral;
 use App\Models\PhysicalLink;
 use App\Models\PhysicalServer;
@@ -264,5 +265,21 @@ describe('PhysicalInfrastructureSection content', function () {
 
         expect($xml)->toContain('Parent Zone')->toContain('Child Zone')->toContain('Lonely Zone');
         expect($mediaSizes)->toHaveCount(1);
+    });
+});
+
+describe('PhysicalInfrastructureSection owner / responsible entities', function () {
+    test('renders the responsible entity name in place of the former responsible text, and the owner when set', function () {
+        $responsible = Entity::factory()->create(['name' => 'Infra Team']);
+        $owner = Entity::factory()->create(['name' => 'Subsidiary A']);
+        PhysicalServer::factory()->create(['name' => 'srv-owned', 'responsible_id' => $responsible->id, 'owner_id' => $owner->id]);
+        Peripheral::factory()->create(['name' => 'printer-1', 'responsible_id' => $responsible->id, 'owner_id' => null]);
+
+        [$xml] = renderPhysicalInfrastructureSectionXml();
+
+        expect($xml)->toContain(trans('cruds.physicalServer.fields.responsible'))
+            ->and($xml)->toContain('Infra Team')
+            ->and($xml)->toContain(trans('cruds.ownership.fields.owner'))
+            ->and($xml)->toContain('Subsidiary A');
     });
 });

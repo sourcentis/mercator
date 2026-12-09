@@ -22,7 +22,7 @@ class NetworkController extends Controller
             abort(Response::HTTP_FORBIDDEN, '403 Forbidden');
         }
 
-        $networks = Network::query()
+        $networks = Network::query()->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when(request('search'), function ($q, $search) {
                 $q->where(function ($q) use ($search) {
                     foreach (Network::$searchable as $field) {

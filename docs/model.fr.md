@@ -223,10 +223,32 @@ Le champ "external_ref_id" n'est pas utilisé et est donc absent de l'applicatio
 L'export du modèle de données référence les processus et applications rattachées à une entité.
 
 Dans l'application, un processus peut être rattaché à une entité depuis ces deux objets.  
-Une application peut être rattachée à une entité (en tant que responsable de l'exploitation) depuis ces deux objets.
+Une application peut être rattachée à une entité (en tant qu'entité responsable) depuis ces deux objets.
 
-Dans l'application, une base de données peut être rattachée à une entité (en tant que responsable de l'exploitation)
+Dans l'application, une base de données peut être rattachée à une entité (en tant qu'entité responsable)
 depuis ces deux objets.
+
+#### Entités propriétaire et responsable {#owner-responsible}
+
+Les sites, bâtiments, baies, serveurs physiques, commutateurs, routeurs, équipements de
+sécurité, infrastructures de stockage, bornes WiFi, périphériques, téléphones, postes de
+travail, liens physiques, clusters, serveurs logiques, sous-réseaux, VLAN, réseaux, WAN,
+MAN, LAN, applications, bases de données et blocs applicatifs référencent deux entités :
+
+* le **propriétaire** (`owner_id`) : l'entité à laquelle l'objet appartient ou est dédié
+  (client, filiale, service) ;
+* le **responsable** (`responsible_id`) : l'entité chargée de l'administration de l'objet.
+
+Les deux sont facultatifs. Les formulaires proposent les entités visibles dans les
+périmètres de l'utilisateur ; la fiche de l'objet et les vues de cartographie affichent un
+lien vers elles. La fiche d'une entité liste, groupés par type d'objet, ses **objets
+possédés** et ses **objets administrés**.
+
+Ces références remplacent les anciens champs texte (*responsable*, *responsable
+d'exploitation*, *responsable SSI*) des serveurs physiques, périphériques, sous-réseaux,
+réseaux, applications, bases de données et blocs applicatifs. Pour les réseaux, l'ancien
+*responsable d'exploitation* est devenu le propriétaire et l'ancien *responsable SSI* le
+responsable.
 
 ### Relations
 
@@ -718,7 +740,8 @@ erDiagram
         string ext_refs
         string name
         text description
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -731,7 +754,8 @@ erDiagram
         string attributes
         text description
         int icon_id
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string functional_referent
         string editor
         string users
@@ -807,8 +831,8 @@ erDiagram
         string name
         text description
         string type
-        int entity_resp_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int icon_id
         int security_need_c
         int security_need_i
@@ -872,7 +896,8 @@ Un bloc applicatif peut être : les applications bureautique, de gestion, d’an
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom de l'information           |
 | description | longtext     | Description du bloc applicatif |
-| responsible | varchar(255) | Responsable du bloc applicatif |
+| owner_id       | int unsigned | Entité propriétaire |
+| responsible_id | int unsigned | Entité responsable (remplace l'ancien texte `responsible`) |
 | created_at  | timestamp    | Date de création               |
 | updated_at  | timestamp    | Date de mise à jour            |
 | deleted_at  | timestamp    | Date de suppression            |
@@ -903,7 +928,8 @@ a un serveur logique par serveur physique.
 | description          | longtext     | Description de l'application                                        |
 | icon_id              | int unsigned | Référence vers une image spécifique                                 |
 | status               | varchar(255) | Statut de l'application                                             |
-| responsible          | varchar(255) | Responsable de l'application                                        | 
+| owner_id             | int unsigned | Entité propriétaire                                                 |
+| responsible_id       | int unsigned | Entité responsable (anciennement `entity_resp_id`, fusionné avec le texte `responsible`) |
 | functional_referent  | varchar(255) | Référent fonctionnel / métier de l'application                      |
 | editor               | varchar(255) | Editeur de l'application                                            |
 | users                | varchar(255) | Nombre d'utilisateurs et type                                       |
@@ -1078,8 +1104,8 @@ Une base de données est un ensemble structuré et ordonné d’informations des
 | name               | varchar(255) | Nom de la base de données                 |
 | description        | longtext     | Description de la base de données         |
 | type               | varchar(255) | Type de technologie de la base de données |
-| entity_resp_id     | int unsigned | Entité responsable de la base de données  |
-| responsible        | varchar(255) | Responsable SSI de la base de données     |
+| owner_id           | int unsigned | Entité propriétaire                       |
+| responsible_id     | int unsigned | Entité responsable (anciennement `entity_resp_id`, fusionné avec le texte `responsible`) |
 | icon_id            | int unsigned | Référence vers une image spécifique       |
 | security_need_c    | int          | Confidentialité                           |
 | security_need_i    | int          | Intégrité                                 |
@@ -1374,8 +1400,8 @@ erDiagram
         string attributes
         text description
         string protocol_type
-        string responsible
-        string responsible_sec
+        int owner_id FK
+        int responsible_id FK
         int security_need_c
         int security_need_i
         int security_need_a
@@ -1403,7 +1429,8 @@ erDiagram
         string zone
         string dmz
         string wifi
-        string responsible_exp
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -1503,6 +1530,8 @@ erDiagram
         string type
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string attributes
         string address_ip
         timestamp created_at
@@ -1518,6 +1547,8 @@ erDiagram
         boolean active
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         string operating_system
         datetime install_date
         datetime update_date
@@ -1616,6 +1647,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int vlan_id
         timestamp created_at
         timestamp updated_at
@@ -1660,8 +1693,8 @@ Les réseaux sont un ensemble d’équipements reliés logiquement entre eux et 
 | attributes         | varchar(255) | Attributs (#tag...)           |
 | description        | longtext     | Description du réseau         |
 | protocol_type      | varchar(255) | Protocoles utilisés           |
-| responsible        | varchar(255) | Responsable de l'exploitation |
-| responsible_sec    | varchar(255) | Responsable de la sécurité    |
+| owner_id           | int unsigned | Entité propriétaire / exploitation (remplace l'ancien texte `responsible`) |
+| responsible_id     | int unsigned | Entité responsable / sécurité (remplace l'ancien texte `responsible_sec`) |
 | security_need_c    | int          | Confidentialité               |
 | security_need_i    | int          | Intégrité                     |
 | security_need_a    | int          | Disponibilité                 |
@@ -1702,7 +1735,8 @@ Les sous-réseaux sont une subdivision logique d’un réseau de taille plus imp
 | zone                 | varchar(255) | Nom de la zone firewall associée    |
 | dmz                  | varchar(255) | Zone démilitarisée                  |
 | wifi                 | varchar(255) | Réseau WiFi                         |
-| responsible_exp      | varchar(255) | Responsable de l'exploitation       |
+| owner_id             | int unsigned | Entité propriétaire                 |
+| responsible_id       | int unsigned | Entité responsable (remplace l'ancien texte `responsible_exp`) |
 | created_at           | timestamp    | Date de création                    |
 | updated_at           | timestamp    | Date de mise à jour                 |
 | deleted_at           | timestamp    | Date de suppression                 |
@@ -1916,6 +1950,8 @@ Les clusters représentent un ensemble de serveurs logiques hébergés sur un ou
 | type        | varchar(255) | Type de cluster                     |
 | attributes  | varchar(255) | Attributs du cluster                |
 | description | longtext     | Description du cluster              |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | address_ip  | varchar(255) | Adresses IP du cluster              |
 | created_at  | timestamp    | Date de création                    |
 | updated_at  | timestamp    | Date de mise à jour                 |
@@ -1946,6 +1982,8 @@ est découpé en un seul serveur logique.
 | active             | tinyint(1)   | Serveur actif (1) ou obsolète (0)                 |
 | attributes         | varchar(255) | Attributs (tags) du serveur                      |
 | description        | longtext     | Description du serveur                            |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | operating_system   | varchar(255) | Système d'exploitation                            |
 | install_date       | date         | Date d'installation du serveur                    |
 | update_date        | date         | Date de mise à jour du serveur                    |
@@ -2177,6 +2215,8 @@ en s’affranchissant des contraintes physiques.
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom du VLAN         |
 | description | varchar(255) | Description du VLAN |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | vlan_id     | int signed   | Numéro du VLAN      |
 | created_at  | timestamp    | Date de création    |
 | updated_at  | timestamp    | Date de mise à jour |
@@ -2206,6 +2246,8 @@ erDiagram
         string attributes
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -2218,6 +2260,8 @@ erDiagram
         string type
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         timestamp created_at
@@ -2229,6 +2273,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int building_id FK
         int site_id FK
         timestamp created_at
@@ -2262,7 +2308,8 @@ erDiagram
         string address_ip
         datetime install_date
         datetime update_date
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -2280,7 +2327,8 @@ erDiagram
         text description
         string status
         string type
-        int entity_id FK
+        int owner_id FK
+        int responsible_id FK
         int domain_id FK
         int user_id FK
         int other_user
@@ -2308,6 +2356,8 @@ erDiagram
         string name
         string type
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -2329,7 +2379,8 @@ erDiagram
         int site_id FK
         int building_id FK
         int bay_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string address_ip
         string domain
         string vendor
@@ -2345,6 +2396,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         string vendor
         string product
@@ -2362,6 +2415,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2378,6 +2433,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2396,6 +2453,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2413,6 +2472,8 @@ erDiagram
         string name
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2430,6 +2491,8 @@ erDiagram
         string color
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int device_src_id FK
         string src_id
         int device_dst_id FK
@@ -2442,6 +2505,8 @@ erDiagram
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         list lans
         list mans
         timestamp created_at
@@ -2452,6 +2517,8 @@ erDiagram
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         int parent_man_id FK
         timestamp created_at
         timestamp updated_at
@@ -2462,6 +2529,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         list mans
         list wans
         timestamp created_at
@@ -2531,6 +2600,8 @@ Les sites sont des emplacements géographiques rassemblant un ensemble de person
 | attributes  | varchar(255) | Attributs (#tag...)                 |
 | icon_id     | int unsigned | Référence vers une image spécifique |
 | description | longtext     | Description du site                 |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | created_at  | timestamp    | Date de création                    |
 | updated_at  | timestamp    | Date de mise à jour                 |
 | deleted_at  | timestamp    | Date de suppression                 |
@@ -2554,6 +2625,8 @@ Les bâtiments ou salles représentent la localisation des personnes ou ressourc
 | type        | varchar(255) | Type de salle / bâtiment                             |
 | attributes  | varchar(255) | Attributs du building / salle                        |
 | description | longtext     | Description du site                                  |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | site_id     | int unsigned | Référence vers le site                               |
 | building_id | int unsigned | Référence vers le building / salle (gestion parenté) |
 | created_at  | timestamp    | Date de création                                     |
@@ -2577,6 +2650,8 @@ Les baies sont des armoires techniques rassemblant des équipements de réseau i
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom de la baie                     |
 | description | longtext     | Description de la baie             |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | building_id | int unsigned | Référence vers le bâtiment / salle |
 | site_id     | int unsigned | Référence vers le site             |
 | created_at  | timestamp    | Date de création                   |
@@ -2632,7 +2707,8 @@ Les serveurs physiques sont des machines physiques exécutant un ensemble de ser
 | operating_system | varchar(255) | Système d’exploitation du serveur                     |
 | install_date     | date         | Date d'installation du serveur                       |
 | update_date      | date         | Date de mise à jour du serveur                       |
-| responsible      | varchar(255) | Responsable d'exploitation du serveur                |
+| owner_id         | int unsigned | Entité propriétaire                                  |
+| responsible_id   | int unsigned | Entité responsable (remplace l'ancien texte `responsible`) |
 | address_ip       | varchar      | Adresse(s) IP du serveur                             |
 | site_id          | int unsigned | Référence vers le site                               |
 | building_id      | int unsigned | Référence vers le building / salle                   |
@@ -2684,7 +2760,8 @@ Les postes de travail sont des machines physiques permettant à un utilisateur d
 | status            | varchar(255) | Status du poste (cycle de vie, incident)                         |
 | description       | longtext     | Description du poste de travail                                 |
 | type              | varchar(255) | Type / modèle du poste de travail                               |
-| entity_id         | int unsigned | Référence vers l'entité utilisatrice du poste                   |
+| owner_id          | int unsigned | Entité propriétaire, utilisatrice du poste (anciennement `entity_id`) |
+| responsible_id    | int unsigned | Entité responsable                                              |
 | domain_id         | int unsigned | Référence vers le domaine d'identification des utilisateurs     |
 | user_id           | int unsigned | Référence vers les utilisateurs du poste si intégrés au domaine |
 | other_user        | int unsigned | Utilisateurs du poste, si non intégrés au domaine               |
@@ -2755,6 +2832,8 @@ réseau (NAS), réseau de stockage (SAN), disque dur…
 | name        | varchar(255) | Nom de l'infrastructure de stockage         |
 | type        | varchar(255) | Type de l’infrastructure de stockage        |
 | description | longtext     | Description de l'infrastructure de stockage |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | icon_id     | int unsigned | Référence vers une image spécifique         |
 | vendor      | varchar(255) | Vendeur / éditeur pour recherche CPE        |
 | product     | varchar(255) | Produit d'un éditeur pour recherche CPE     |
@@ -2795,7 +2874,8 @@ fonctionnalités (ex. : clavier, souris, imprimante, scanner, etc.)
 | vendor      | varchar(255) | Vendeur / éditeur pour recherche CPE               |
 | product     | varchar(255) | Produit d'un éditeur pour recherche CPE            |
 | version     | varchar(255) | Version d'un produit pour recherche CPE            |
-| responsible | varchar(255) | Responsable interne de la gestion de l'équipement  |
+| owner_id       | int unsigned | Entité propriétaire                                |
+| responsible_id | int unsigned | Entité responsable (remplace l'ancien texte `responsible`) |
 | site_id     | int unsigned | Référence vers le site                             |
 | building_id | int unsigned | Référence vers le building / salle                 |
 | bay_id      | int unsigned | Référence vers la baie                             |
@@ -2827,6 +2907,8 @@ Les téléphones fixes ou portables appartenant à l’organisation.
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name               | varchar(255) | Nom du téléphone                        |
 | description        | longtext     | Description du téléphone                |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | vendor             | varchar(255) | Vendeur / éditeur pour recherche CPE    |
 | product            | varchar(255) | Produit d'un éditeur pour recherche CPE |
 | version            | varchar(255) | Version d'un produit pour recherche CPE |
@@ -2864,6 +2946,8 @@ d’un réseau.
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom du commutateur physique             |
 | description | longtext     | Description du commutateur physique     |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | vendor      | varchar(255) | Vendeur / éditeur pour recherche CPE    |
 | product     | varchar(255) | Produit d'un éditeur pour recherche CPE |
 | version     | varchar(255) | Version d'un produit pour recherche CPE |
@@ -2902,6 +2986,8 @@ Les routeurs physiques sont des composants physiques gérant les connexions entr
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom du routeur physique                 |
 | description | longtext     | Description du routeur physique         |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | vendor      | varchar(255) | Vendeur / éditeur pour recherche CPE    |
 | product     | varchar(255) | Produit d'un éditeur pour recherche CPE |
 | version     | varchar(255) | Version d'un produit pour recherche CPE |
@@ -2940,6 +3026,8 @@ Les bornes WiFi sont des équipements matériel permettant l’accès au réseau
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom de la borne wifi                    |
 | description | longtext     | Description de la bornes wifi           |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | vendor      | varchar(255) | Vendeur / éditeur pour recherche CPE    |
 | product     | varchar(255) | Produit d'un éditeur pour recherche CPE |
 | version     | varchar(255) | Version d'un produit pour recherche CPE |
@@ -2975,6 +3063,8 @@ Les équipements de sécurité physique sont des sondes de températures, des ca
 | name             | varchar(255) | Nom de l'équipement de sécurité                                |
 | icon_id          | int unsigned | Référence vers une image spécifique                            |
 | description      | longtext     | Description de l'équipement de sécurité                        |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | type             | varchar(255) | Type / modèle de l'équipement de sécurité                      |
 | attributes       | varchar(255) | Attributs (#tags...)                                           |
 | site_id          | int unsigned | Référence vers le site                                         |
@@ -3019,6 +3109,8 @@ Principe général :
 | color           | varchar(255) | Couleur du lien                         |
 | attributes      | varchar(255) | Attributs (#tag...)                     |
 | description     | longtext     | Description du lien                     |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | *device*_src_id | int unsigned | Actif source                            |
 | src_id          | varchar(255) | Port physique de l'actif source         |
 | *device*_dst_id | int unsigned | Actif de destination                    |
@@ -3060,6 +3152,8 @@ interconnectent généralement des MAN ou LAN entre eux.
 | name       | varchar(255) | Nom du WAN          |
 | lans       | List int [,] | Liste des id de(s) LANs associés |
 | mans       | List int [,] | Liste des id de(s) MANs associés |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | created_at | timestamp    | Date de création    |
 | updated_at | timestamp    | Date de mise à jour |
 | deleted_at | timestamp    | Date de suppression |
@@ -3082,6 +3176,8 @@ importantes. Ils interconnectent généralement des LAN entre eux.
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name       | varchar(255) | Nom du MAN          |
 | parent_man_id | int unsigned | ID du MAN parent de celui ci  |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | created_at | timestamp    | Date de création    |
 | updated_at | timestamp    | Date de mise à jour |
 | deleted_at | timestamp    | Date de suppression |
@@ -3104,6 +3200,8 @@ Les LAN (Local Area Network) sont des réseaux informatiques reliant des équipe
 | ext_refs | varchar(255) | Référence(s) externe(s) vers des objets d'autres systèmes. Format : {ID_SOURCE}ID_OBJET, valeurs multiples séparées par « \| » |
 | name        | varchar(255) | Nom du LAN          |
 | description | varchar(255) | Description du LAN  |
+| owner_id       | int unsigned | Entité propriétaire (référence vers entities) |
+| responsible_id | int unsigned | Entité responsable (référence vers entities) |
 | mans        | List int [,] | Liste des id de(s) MANs associés |
 | wans        | List int [,] | Liste des id de(s) WANs associés |
 | created_at  | timestamp    | Date de création    |

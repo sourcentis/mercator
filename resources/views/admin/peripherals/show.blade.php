@@ -74,12 +74,6 @@
                             @endcanShow
                         @endif
                     </td>
-                    <th width="10%">
-                        {{ trans('cruds.peripheral.fields.responsible') }}
-                    </th>
-                    <td>
-                        {{ $peripheral->responsible ?? '' }}
-                    </td>
                 </tr>
             </tbody>
         </table>

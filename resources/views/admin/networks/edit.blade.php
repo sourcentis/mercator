@@ -124,31 +124,6 @@
                     @endif
                     <span class="help-block">{{ trans('cruds.network.fields.protocol_type_helper') }}</span>
                 </div>
-                <div class="form-group">
-                    <label class="label-maturity-1"
-                           for="responsible">{{ trans('cruds.network.fields.responsible') }}</label>
-                    <input class="form-control {{ $errors->has('responsible') ? 'is-invalid' : '' }}" type="text"
-                           name="responsible" id="responsible" value="{{ old('responsible', $network->responsible) }}">
-                    @if($errors->has('responsible'))
-                        <div class="invalid-feedback">
-                            {{ $errors->first('responsible') }}
-                        </div>
-                    @endif
-                    <span class="help-block">{{ trans('cruds.network.fields.responsible_helper') }}</span>
-                </div>
-                <div class="form-group">
-                    <label class="label-maturity-1"
-                           for="responsible_sec">{{ trans('cruds.network.fields.responsible_sec') }}</label>
-                    <input class="form-control {{ $errors->has('responsible_sec') ? 'is-invalid' : '' }}" type="text"
-                           name="responsible_sec" id="responsible_sec"
-                           value="{{ old('responsible_sec', $network->responsible_sec) }}">
-                    @if($errors->has('responsible_sec'))
-                        <div class="invalid-feedback">
-                            {{ $errors->first('responsible_sec') }}
-                        </div>
-                    @endif
-                    <span class="help-block">{{ trans('cruds.network.fields.responsible_sec_helper') }}</span>
-                </div>
 
                 <div class="row">
                     <div class="col-sm">
@@ -246,6 +221,7 @@
                     </div>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => $network, 'maturity' => ['owner_id' => 'label-maturity-1', 'responsible_id' => 'label-maturity-1']])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.networks.index') }}">

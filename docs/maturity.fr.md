@@ -72,12 +72,12 @@ suivants :
 | Informations                     | 1      | Description, propriétaire, administrateur, stockage                                                    |
 | Informations                     | 2      | Besoins de sécurité, sensibilité                                                                       |
 | **Système d'information**        |        |                                                                                                        |
-| Bloc applicatif                  | 2      | Description, responsable, applications                                                                 |
+| Bloc applicatif                  | 2      | Description, entité responsable, applications                                                                 |
 | Applications                     | 1      | Description, technologie, type, utilisateurs, processus                                                |
-| Applications                     | 2      | Responsable, entité responsable, niveaux de sécurité                                                   |
+| Applications                     | 2      | Entité responsable, niveaux de sécurité                                                                |
 | Application Services             | 2      | Description, applications                                                                              |
 | Application Modules              | 2      | Description                                                                                            |
-| Base de données                  | 1      | Description, type, entité responsable, responsable                                                     |
+| Base de données                  | 1      | Description, type, entité responsable                                                                  |
 | Base de données                  | 2      | Besoins de sécurité                                                                                    |
 | Flux                             | 1      | Description, source, destination                                                                       |
 | **Administration**               |        |                                                                                                        |
@@ -87,8 +87,8 @@ suivants :
 | Forêt                            | 1      | Description, zone d'administration                                                                     |
 | Domaines                         | 1      | Description, Contrôleur de domaine, nombre d'utilisateurs, nombre de machines, relation inter domaine  |
 | **Logique**                      |        |                                                                                                        |
-| Réseaux                          | 1      | Description, responsable, responsable sécurité, besoins de sécurité                                    |
-| Sous-réseaux                     | 1      | Description, adresse, passerelle par défaut, type d'allocation IP, DMZ, WiFi, VLAN                     |
+| Réseaux                          | 1      | Description, entité propriétaire, entité responsable, besoins de sécurité                                    |
+| Sous-réseaux                     | 1      | Description, adresse, passerelle par défaut, type d'allocation IP, entité responsable, DMZ, WiFi, VLAN                     |
 | Passerelles                      | 1      | Description, authentification, range IP                                                                |
 | Entités externes connectées      | 2      | Type, contacts                                                                                         |
 | Commutateurs                     | 1      | Description                                                                                            |
@@ -102,11 +102,11 @@ suivants :
 | Sites                            | 1      | Description                                                                                            |
 | Buildings                        | 1      | Description, site                                                                                      |
 | Baies                            | 1      | Description, site, building                                                                            |
-| Serveurs physique                | 1      | Description, configuration, site, responsable                                                          |
+| Serveurs physique                | 1      | Description, configuration, site, entité responsable                                                        |
 | Poste de travail                 | 1      | Description, site                                                                                      |
 | Téléphones                       | 1      | Description, site                                                                                      |
 | Stockage                         | 1      | Description, site                                                                                      |
-| Périphériques                    | 1      | Description, site, responsable                                                                         |
+| Périphériques                    | 1      | Description, site, entité responsable                                                                       |
 | Commutateurs physique            | 1      | Description, type, site                                                                                |
 | Routeurs physique                | 1      | Description, type, site                                                                                |
 | Terminaux WiFi                   | 1      | Description, type, site                                                                                |

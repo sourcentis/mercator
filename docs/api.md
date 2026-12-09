@@ -56,6 +56,27 @@ Returns the full **Resource** for the specified ID.
 - To retrieve the full representation of an object, use its individual endpoint.  
 - To view the data model associated with an API, click its name in the interface.
 
+#### Owner and responsible entities
+
+Sites, buildings, bays, physical servers, switches, routers, security devices, storage
+devices, WiFi terminals, peripherals, phones, workstations, physical links, clusters,
+logical servers, subnetworks, VLANs, networks, WANs, MANs, LANs, applications, databases
+and application blocks carry two references to entities:
+
+| Field | Meaning |
+|---|---|
+| `owner_id` | Entity the object belongs to or is dedicated to (customer, subsidiary, department; NetBox *tenant*) |
+| `responsible_id` | Entity administering the object (NetBox *owner*) |
+
+Both are optional integers. The entity must exist, not be deleted and be visible to the
+API user (same perimeter rules as the user interface): otherwise the request is rejected
+with `422`. The entities are loaded with `include=owner,responsibleEntity`.
+
+These fields replace `workstations.entity_id`, `applications.entity_resp_id`,
+`databases.entity_resp_id` and the free-text fields `responsible`, `responsible_exp` and
+`responsible_sec` of the objects listed above, which are no longer accepted (see the
+CHANGELOG for the correspondence table).
+
 ### Endpoints for GDPR
 
 - [<img src="/mercator/images/get.png" width="30"> /api/data-processings](./model.md#register)

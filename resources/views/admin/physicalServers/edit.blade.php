@@ -285,26 +285,6 @@
                 <div class="row">
                     <div class="col-sm">
                         <div class="form-group">
-                            <label for="responsible">{{ trans('cruds.physicalServer.fields.responsible') }}</label>
-                            <select class="form-control select2-free {{ $errors->has('responsible') ? 'is-invalid' : '' }}"
-                                    name="responsible" id="responsible">
-                                @if (!$responsible_list->contains(old('responsible')))
-                                    <option> {{ old('responsible') }}</option>
-                                @endif
-                                @foreach($responsible_list as $t)
-                                    <option {{ (old('responsible') ? old('responsible') : $physicalServer->responsible) == $t ? 'selected' : '' }}>{{$t}}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('responsible'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('responsible') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.physicalServer.fields.responsible_helper') }}</span>
-                        </div>
-                    </div>
-                    <div class="col-sm">
-                        <div class="form-group">
                             <label
                                     for="address_ip">{{ trans('cruds.physicalServer.fields.address_ip') }}</label>
                             <input class="form-control {{ $errors->has('address_ip') ? 'is-invalid' : '' }}" type="text"
@@ -423,6 +403,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => $physicalServer, 'fields' => ['manufacturer', 'model', 'serial_number', 'install_date', 'warranty_end_date', 'end_of_life_date']])
+        @include('partials.ownership-fields', ['object' => $physicalServer, 'maturity' => ['responsible_id' => 'label-maturity-1']])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.physical-servers.index') }}">

@@ -135,6 +135,7 @@
                 <span class="help-block">{{ trans('cruds.vlan.fields.subnetworks_helper') }}</span>
             </div>
         </div>
+        @include('partials.ownership-fields', ['object' => $vlan])
     </div>
     <div class="form-group">
         <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.vlans.index') }}">

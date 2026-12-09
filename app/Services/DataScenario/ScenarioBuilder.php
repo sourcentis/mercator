@@ -2,6 +2,7 @@
 
 namespace App\Services\DataScenario;
 
+use App\Models\Entity;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -749,6 +750,7 @@ class ScenarioBuilder
         // entité vers une autre entité du même périmètre (jamais elle-même).
         [$entityIds, $entityPerimeterById] = $this->insertEntities($perimeterIds);
         $relationCount = $this->insertRelations($entityIds, $entityPerimeterById);
+        $this->assignOwnersAndResponsibles($this->groupBy($entityIds, $entityPerimeterById));
 
         // 20 à 50 traitements de données par périmètre, chacun relié à 1 à 3
         // applications, 1 à 3 processus et 1 à 3 informations, toutes prises
@@ -994,7 +996,6 @@ class ScenarioBuilder
                     'name' => fake()->regexify(FakerPatterns::ORG_NAME),
                     'type' => fake()->randomElement(self::APPLICATION_BLOCK_TYPES),
                     'description' => fake()->sentence(),
-                    'responsible' => fake()->name(),
                     'attributes' => $this->randomAttributes(),
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -1044,7 +1045,6 @@ class ScenarioBuilder
                 'security_need_a' => random_int($min, $max),
                 'security_need_t' => random_int($min, $max),
                 'security_need_auth' => random_int(0, 4),
-                'responsible' => fake()->name(),
                 'functional_referent' => fake()->name(),
                 'editor' => fake()->company(),
                 'technology' => fake()->randomElement(['PHP', 'Java', 'Python', '.NET', 'Node.js']),
@@ -1054,7 +1054,6 @@ class ScenarioBuilder
                 'rto' => fake()->randomElement([0, 4, 24, 48, 72]),
                 'rpo' => fake()->randomElement([0, 1, 4, 24]),
                 'external' => fake()->boolean(20) ? 'oui' : 'non',
-                'entity_resp_id' => null,
                 'application_block_id' => $this->pickParent($applicationBlocksByPerimeter, $perimeterId),
                 'attributes' => $this->randomAttributes(),
                 'created_at' => $now,
@@ -1226,8 +1225,6 @@ class ScenarioBuilder
                 'name' => $this->databaseName($env),
                 'type' => $this->pickWeighted(self::DATABASE_TYPES),
                 'description' => fake()->sentence(),
-                'entity_resp_id' => null,
-                'responsible' => fake()->name(),
                 'security_need_c' => random_int($min, $max),
                 'security_need_i' => random_int($min, $max),
                 'security_need_a' => random_int($min, $max),
@@ -1388,8 +1385,6 @@ class ScenarioBuilder
                 'type' => fake()->randomElement(self::NETWORK_TYPES),
                 'description' => fake()->sentence(),
                 'protocol_type' => fake()->randomElement(self::NETWORK_PROTOCOL_TYPES),
-                'responsible' => fake()->name(),
-                'responsible_sec' => fake()->name(),
                 'security_need_c' => random_int(0, 4),
                 'security_need_i' => random_int(0, 4),
                 'security_need_a' => random_int(0, 4),
@@ -1463,7 +1458,6 @@ class ScenarioBuilder
                 'description' => fake()->sentence(),
                 'address' => $address,
                 'ip_allocation_type' => fake()->regexify(FakerPatterns::IP_ALLOCATION_TYPE),
-                'responsible_exp' => fake()->name(),
                 'dmz' => fake()->regexify(FakerPatterns::YES_NO_FR),
                 'wifi' => fake()->regexify(FakerPatterns::YES_NO_FR),
                 'connected_subnets_id' => null,
@@ -1929,7 +1923,6 @@ class ScenarioBuilder
                 'disk' => fake()->randomElement(self::DISK_SIZES),
                 'disk_used' => random_int(10, 90).' %',
                 'operating_system' => fake()->randomElement(self::OPERATING_SYSTEMS),
-                'responsible' => fake()->name(),
                 'attributes' => $this->randomAttributes(),
                 'site_id' => $siteId,
                 'building_id' => $buildingId,
@@ -2162,7 +2155,6 @@ class ScenarioBuilder
                 'vendor' => fake()->company(),
                 'product' => fake()->word(),
                 'version' => fake()->regexify(FakerPatterns::SEMVER),
-                'responsible' => fake()->name(),
                 'address_ip' => fake()->unique()->ipv4(),
                 'attributes' => $this->randomAttributes(),
                 'domain_id' => null,
@@ -2222,7 +2214,6 @@ class ScenarioBuilder
                 // est un entier (Go) — pas de libellé "500 Go"/"1 To" ici.
                 'disk' => fake()->randomElement([128, 256, 512, 1024, 2048]),
                 'operating_system' => fake()->randomElement(self::WORKSTATION_OPERATING_SYSTEMS),
-                'entity_id' => null,
                 'domain_id' => null,
                 'user_id' => null,
                 'other_user' => null,
@@ -3046,6 +3037,44 @@ class ScenarioBuilder
         $this->phaseEnd();
 
         return [$ids, array_combine($ids, $assignments)];
+    }
+
+    /**
+     * Propriétaire (owner_id) et responsable (responsible_id) : une entité du
+     * même périmètre, tirée au hasard, pour environ 80 % des objets de chaque
+     * table portant ces colonnes. Mises à jour groupées par entité.
+     *
+     * @param  array<int, list<int>>  $entitiesByPerimeter
+     */
+    private function assignOwnersAndResponsibles(array $entitiesByPerimeter): void
+    {
+        if ($entitiesByPerimeter === []) {
+            return;
+        }
+
+        $tables = array_map(fn (string $class) => (new $class)->getTable(), Entity::OWNED_MODELS);
+        $this->phaseStart('Propriétaires et responsables', count($tables));
+
+        foreach ($tables as $table) {
+            foreach (['owner_id', 'responsible_id'] as $column) {
+                $idsByEntity = [];
+                foreach (DB::table($table)->select(['id', 'perimeter_id'])->get() as $row) {
+                    $candidates = $entitiesByPerimeter[$row->perimeter_id] ?? [];
+                    if ($candidates === [] || random_int(1, 100) > 80) {
+                        continue;
+                    }
+                    $idsByEntity[$candidates[array_rand($candidates)]][] = $row->id;
+                }
+                foreach ($idsByEntity as $entityId => $ids) {
+                    foreach (array_chunk($ids, 500) as $chunk) {
+                        DB::table($table)->whereIn('id', $chunk)->update([$column => $entityId]);
+                    }
+                }
+            }
+            $this->tick();
+        }
+
+        $this->phaseEnd();
     }
 
     /**

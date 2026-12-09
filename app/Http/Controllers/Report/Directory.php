@@ -32,7 +32,7 @@ class Directory extends ReportController
                 ->whereNull('applications.deleted_at')
                 ->leftJoin('entities', function ($join): void {
                     $join->on(function ($on): void {
-                        $on->on('applications.entity_resp_id', '=', 'entities.id');
+                        $on->on('applications.responsible_id', '=', 'entities.id');
                     })
                         ->whereNull('entities.deleted_at');
                 })
@@ -54,7 +54,7 @@ class Directory extends ReportController
                     'applications.id as application_id',
                     'applications.name',
                     'applications.description',
-                    'applications.responsible',
+                    'entities.name as responsible',
                     'applications.security_need_c',
                     'applications.security_need_i',
                     'applications.security_need_a',

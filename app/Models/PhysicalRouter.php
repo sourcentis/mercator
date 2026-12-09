@@ -8,6 +8,7 @@ use App\Factories\PhysicalRouterFactory;
 use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +26,7 @@ class PhysicalRouter extends Model implements HasPrefix, HasUniqueIdentifierCont
 {
     use Auditable, Blameable, HasFactory, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'physical_routers';
@@ -34,6 +36,8 @@ class PhysicalRouter extends Model implements HasPrefix, HasUniqueIdentifierCont
     public static string $icon = '/images/router.png';
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',

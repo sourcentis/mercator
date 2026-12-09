@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,8 +30,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $attributes
  * @property string|null $description
  * @property string|null $protocol_type
- * @property string|null $responsible
- * @property string|null $responsible_sec
+ * @property string|null $responsible deprecated, replaced by owner_id
+ * @property string|null $responsible_sec deprecated, replaced by responsible_id
+ * @property int|null $owner_id
+ * @property int|null $responsible_id
  * @property int|null $security_need_c
  * @property int|null $security_need_i
  * @property int|null $security_need_a
@@ -44,6 +47,7 @@ class Network extends Model implements HasIconContract, HasPrefix, HasUniqueIden
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'networks';
@@ -56,8 +60,6 @@ class Network extends Model implements HasIconContract, HasPrefix, HasUniqueIden
         'name',
         'description',
         'protocol_type',
-        'responsible',
-        'responsible_sec',
         'type',
         'attributes',
     ];
@@ -69,6 +71,8 @@ class Network extends Model implements HasIconContract, HasPrefix, HasUniqueIden
     ];
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
@@ -76,8 +80,6 @@ class Network extends Model implements HasIconContract, HasPrefix, HasUniqueIden
         'attributes',
         'description',
         'protocol_type',
-        'responsible',
-        'responsible_sec',
         'security_need_c',
         'security_need_i',
         'security_need_a',
@@ -111,8 +113,8 @@ class Network extends Model implements HasIconContract, HasPrefix, HasUniqueIden
         return $query
             ->whereNotNull('description')
             ->whereNotNull('protocol_type')
-            ->whereNotNull('responsible')
-            ->whereNotNull('responsible_sec')
+            ->whereNotNull('owner_id')
+            ->whereNotNull('responsible_id')
             ->whereNotNull('security_need_c')
             ->whereNotNull('security_need_i')
             ->whereNotNull('security_need_a')

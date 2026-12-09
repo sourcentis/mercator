@@ -38,7 +38,8 @@ class ApplicationController extends Controller
 
         $applications = Application::with(
             'applicationBlock:id,name',
-            'entityResp:id,name',
+            'responsibleEntity:id,name',
+            'owner:id,name',
             'entities:id,name',
             'processes:id,name'
         )
@@ -94,7 +95,6 @@ class ApplicationController extends Controller
 
         // Champs multi-valeurs stockés en chaîne : la vue attend des tableaux
         $formData['attributes'] = array_values(array_filter(explode(' ', $application->attributes ?? '')));
-        $formData['responsibles'] = array_values(array_filter(array_map('trim', explode(',', $application->responsible ?? ''))));
         $formData['technologies'] = array_values(array_filter(array_map('trim', explode(',', $application->technology ?? ''))));
         $formData['externals'] = array_values(array_filter(array_map('trim', explode(',', $application->external ?? ''))));
 
@@ -151,22 +151,6 @@ class ApplicationController extends Controller
         }
         sort($res);
         $attributes_list = array_unique($res);
-
-        // Get Responsibles
-        $responsible_list = Application::select('responsible')
-            ->whereNotNull('responsible')
-            ->distinct()
-            ->orderBy('responsible')
-            ->pluck('responsible');
-        $res = [];
-        foreach ($responsible_list as $i) {
-            foreach (explode(',', $i) as $j) {
-                if (strlen(trim($j)) > 0) {
-                    $res[] = trim($j);
-                }
-            }
-        }
-        $responsible_list = array_unique($res);
 
         // Get Technologies
         $technology_list = Application::select('technology')
@@ -237,7 +221,6 @@ class ApplicationController extends Controller
             'technology_list',
             'users_list',
             'external_list',
-            'responsible_list',
             'referent_list',
             'editor_list',
             'hosting_list',
@@ -248,7 +231,6 @@ class ApplicationController extends Controller
 
     public function store(StoreApplicationRequest $request)
     {
-        $request->merge(['responsible' => implode(', ', $request->responsibles !== null ? $request->responsibles : [])]);
         $request->merge(['technology' => implode(', ', $request->technologies !== null ? $request->technologies : [])]);
         $request->merge(['external' => implode(', ', $request->externals !== null ? $request->externals : [])]);
         $request['attributes'] = implode(' ', $request->get('attributes') !== null ? $request->get('attributes') : []);
@@ -329,17 +311,6 @@ class ApplicationController extends Controller
         sort($res);
         $attributes_list = array_unique($res);
 
-        $responsible_list = Application::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
-        $res = [];
-        foreach ($responsible_list as $i) {
-            foreach (explode(',', $i) as $j) {
-                if (strlen(trim($j)) > 0) {
-                    $res[] = trim($j);
-                }
-            }
-        }
-        $responsible_list = array_unique($res);
-
         $technology_list = Application::select('technology')->where('technology', '<>', null)->distinct()->orderBy('technology')->pluck('technology');
         $res = [];
         foreach ($technology_list as $i) {
@@ -378,7 +349,7 @@ class ApplicationController extends Controller
         $hosting_list = Application::select('hosting')->where('hosting', '<>', null)->distinct()->orderBy('hosting')->pluck('hosting');
         $status_list = Application::select('status')->where('status', '<>', null)->distinct()->orderBy('status')->pluck('status');
 
-        $application->load('entities', 'entityResp', 'processes', 'services', 'databases', 'logicalServers', 'applicationBlock');
+        $application->load('entities', 'owner', 'responsibleEntity', 'processes', 'services', 'databases', 'logicalServers', 'applicationBlock');
 
         $documents = [];
         foreach ($application->documents as $doc) {
@@ -405,7 +376,6 @@ class ApplicationController extends Controller
                 'technology_list',
                 'users_list',
                 'external_list',
-                'responsible_list',
                 'referent_list',
                 'editor_list',
                 'hosting_list',
@@ -419,7 +389,6 @@ class ApplicationController extends Controller
     {
         abort_if(Gate::denies('edit-object', $application), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $application->responsible = implode(', ', $request->responsibles !== null ? $request->responsibles : []);
         $application->technology = implode(', ', $request->technologies !== null ? $request->technologies : []);
         $application->external = implode(', ', $request->externals !== null ? $request->externals : []);
         $request['attributes'] = implode(' ', $request->get('attributes') !== null ? $request->get('attributes') : []);
@@ -455,7 +424,7 @@ class ApplicationController extends Controller
     {
         abort_if(Gate::denies('show-object', $application), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $application->load('entities', 'entityResp', 'processes', 'services', 'databases', 'logicalServers', 'applicationBlock', 'applicationSourceFluxes', 'applicationDestFluxes');
+        $application->load('entities', 'owner', 'responsibleEntity', 'processes', 'services', 'databases', 'logicalServers', 'applicationBlock', 'applicationSourceFluxes', 'applicationDestFluxes');
 
         return view('admin.applications.show', compact('application'));
     }

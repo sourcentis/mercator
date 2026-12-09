@@ -177,9 +177,29 @@ The "external_ref_id" field is not used and therefore is missing in the app.
 The data model export lists processes and applications linked with an entity.
 
 In the app, a process can be linked with an entity from these two objects.  
-An application can be linked with an entity (as operations manager) from these two objects.
+An application can be linked with an entity (as responsible entity) from these two objects.
 
-In the app, a database can be linked with an entity (as operations manager) from these two objects.
+In the app, a database can be linked with an entity (as responsible entity) from these two objects.
+
+#### Owner and responsible entities {#owner-responsible}
+
+Sites, buildings, bays, physical servers, switches, routers, security devices, storage
+devices, WiFi terminals, peripherals, phones, workstations, physical links, clusters,
+logical servers, subnetworks, VLANs, networks, WANs, MANs, LANs, applications, databases
+and application blocks reference two entities:
+
+* the **owner** (`owner_id`): the entity the object belongs to or is dedicated to
+  (customer, subsidiary, department);
+* the **responsible** (`responsible_id`): the entity in charge of administering the object.
+
+Both are optional. The forms offer the entities visible in the user's perimeters; the
+object page and the cartography views link to them. The entity page lists, grouped by
+object type, its **owned objects** and its **administered objects**.
+
+These references replace the former free-text fields (*responsible*, *operations
+manager*, *security manager*) of physical servers, peripherals, subnetworks, networks,
+applications, databases and application blocks. For networks, the former *operations
+manager* became the owner and the former *security manager* the responsible.
 
 ### Relationships
 
@@ -676,7 +696,8 @@ erDiagram
         string ext_refs
         string name
         text description
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -690,7 +711,8 @@ erDiagram
         text description
         int icon_id
         string status
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string functional_referent
         string editor
         string users
@@ -764,8 +786,8 @@ erDiagram
         string name
         text description
         string type
-        int entity_resp_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int icon_id
         int security_need_c
         int security_need_i
@@ -830,7 +852,8 @@ applications, etc.
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of information               |
 | description | longtext     | Description of application block  |
-| responsible | varchar(255) | Responsible for application block |
+| owner_id       | int unsigned | Owner entity                      |
+| responsible_id | int unsigned | Responsible entity (replaces the former `responsible` text) |
 | created_at  | timestamp    | Date of creation                  |
 | updated_at  | timestamp    | Date of update                    |
 | deleted_at  | timestamp    | Date of deletion                  |
@@ -860,7 +883,8 @@ server per physical server.
 | attributes           | varchar(255) | Attributes of the application       |
 | description          | longtext     | Description                         |
 | icon_id              | int unsigned | Reference to a specific image       |
-| responsible          | varchar(255) | Person/team responsible             |
+| owner_id             | int unsigned | Owner entity                        |
+| responsible_id       | int unsigned | Responsible entity (formerly `entity_resp_id`, merged with the `responsible` text) |
 | functional_referent  | varchar(255) | Functional referent                 |
 | editor               | varchar(255) | Application's editor                |
 | users                | varchar(255) | Number of users and type            |
@@ -1035,8 +1059,8 @@ A database is a set of structured and ordered information meant for computed pro
 | name               | varchar(255) | Name of the database         |
 | description        | longtext     | Description of the database  |
 | type               | varchar(255) | Technology used              |
-| entity_resp_id     | int unsigned | Entity responsible           |
-| responsible        | varchar(255) | Responsible entity           |
+| owner_id           | int unsigned | Owner entity                 |
+| responsible_id     | int unsigned | Responsible entity (formerly `entity_resp_id`, merged with the `responsible` text) |
 | icon_id            | int unsigned | Reference to a specific icon |
 | security_need_c    | int          | Confidentiality              |
 | security_need_i    | int          | Integrity                    |
@@ -1328,8 +1352,8 @@ erDiagram
         string attributes
         text description
         string protocol_type
-        string responsible
-        string responsible_sec
+        int owner_id FK
+        int responsible_id FK
         int security_need_c
         int security_need_i
         int security_need_a
@@ -1357,7 +1381,8 @@ erDiagram
         string zone
         string dmz
         string wifi
-        string responsible_exp
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -1457,6 +1482,8 @@ erDiagram
         string type
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string attributes
         string address_ip
         timestamp created_at
@@ -1472,6 +1499,8 @@ erDiagram
         boolean active
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         string operating_system
         datetime install_date
         datetime update_date
@@ -1570,6 +1599,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int vlan_id
         timestamp created_at
         timestamp updated_at
@@ -1613,8 +1644,8 @@ Networks are a set of logically interconnected devices that exchange information
 | attributes         | varchar(255) | Attributes (#tag...)       |
 | description        | longtext     | Description of the network |
 | protocol_type      | varchar(255) | Used protocols             |
-| responsible        | varchar(255) | Operation manager          |
-| responsible_sec    | varchar(255) | Security manager           |
+| owner_id           | int unsigned | Owner entity / operations (replaces the former `responsible` text) |
+| responsible_id     | int unsigned | Responsible entity / security (replaces the former `responsible_sec` text) |
 | security_need_c    | int          | Confidentiality            |
 | security_need_i    | int          | Integrity                  |
 | security_need_a    | int          | Availability               |
@@ -1655,7 +1686,8 @@ Subnetworks are a logical subdivision of a larger network.
 | zone                 | varchar(255) | Name of the firewall zone            |
 | dmz                  | varchar(255) | DMZ (Yes/No)                         |
 | wifi                 | varchar(255) | Wireless (Yes / No)                  |
-| responsible_exp      | varchar(255) | Operations manager                   |
+| owner_id             | int unsigned | Owner entity                         |
+| responsible_id       | int unsigned | Responsible entity (replaces the former `responsible_exp` text) |
 | created_at           | timestamp    | Date of creation                     |
 | updated_at           | timestamp    | Date of update                       |
 | deleted_at           | timestamp    | Date of deletion                     |
@@ -1870,6 +1902,8 @@ Clusters are a set of logical servers hosted on one or more physical servers.
 | type        | varchar(255) | Type of cluster              |
 | icon_id     | int unsigned | Reference to a specific icon |
 | description | longtext     | Description of the cluster   |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | attributes  | varchar(255) | Cluster attributes           |
 | address_ip  | varchar(255) | Cluster's IP address         |
 | created_at  | timestamp    | Date of creation             |
@@ -1901,6 +1935,8 @@ into a single logical server.
 | active             | tinyint(1)   | Active (1) or obsolete (0) status     |
 | attributes         | varchar(255) | Server attributes (tags)              |
 | description        | longtext     | Description of the logical server     |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | operating_system   | varchar(255) | Operating system                      |
 | install_date       | datetime     | Date of server installation           |
 | update_date        | datetime     | Date of server upgrade                |
@@ -2132,6 +2168,8 @@ physical constraints.
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of VLAN        |
 | description | longtext     | Description of VLAN |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | vlan_id     | int signed   | VLAN number         |
 | created_at  | timestamp    | Date of creation    |
 | updated_at  | timestamp    | Date of update      |
@@ -2161,6 +2199,8 @@ erDiagram
         string attributes
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -2173,6 +2213,8 @@ erDiagram
         string type
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         timestamp created_at
@@ -2184,6 +2226,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int building_id FK
         int site_id FK
         timestamp created_at
@@ -2217,7 +2261,8 @@ erDiagram
         string address_ip
         datetime install_date
         datetime update_date
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -2235,7 +2280,8 @@ erDiagram
         text description
         string status
         string type
-        int entity_id FK
+        int owner_id FK
+        int responsible_id FK
         int domain_id FK
         int user_id FK
         int other_user
@@ -2263,6 +2309,8 @@ erDiagram
         string name
         string type
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -2284,7 +2332,8 @@ erDiagram
         int site_id FK
         int building_id FK
         int bay_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string address_ip
         string domain
         string vendor
@@ -2300,6 +2349,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         string vendor
         string product
@@ -2317,6 +2368,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2333,6 +2386,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2351,6 +2406,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2368,6 +2425,8 @@ erDiagram
         string name
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -2385,6 +2444,8 @@ erDiagram
         string color
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int device_src_id FK
         string src_id
         int device_dst_id FK
@@ -2397,6 +2458,8 @@ erDiagram
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         list lans
         list mans
         timestamp created_at
@@ -2407,6 +2470,8 @@ erDiagram
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         int parent_man_id FK
         timestamp created_at
         timestamp updated_at
@@ -2417,6 +2482,8 @@ erDiagram
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         list mans
         list wans
         timestamp created_at
@@ -2486,6 +2553,8 @@ Sites are geographical locations that bring together a group of people and/or re
 | attributes  | varchar(255) | Attributes (#tag...)         |
 | icon_id     | int unsigned | Reference to a specific icon |
 | description | longtext     | Description of the site      |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | created_at  | timestamp    | Date of creation             |
 | updated_at  | timestamp    | Date of update               |
 | deleted_at  | timestamp    | Date of deletion             |
@@ -2509,6 +2578,8 @@ Buildings or rooms represent the location of people or resources within a site.
 | type        | varchar(255) | Type of Room/Building             |
 | attributes  | varchar(255) | Attributes of the building / room |
 | description | longtext     | Description of the building       |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | site_id     | int unsigned | Reference to the site             |
 | building_id | int unsigned | Reference to a building / room    |
 | created_at  | timestamp    | Date of creation                  |
@@ -2532,6 +2603,8 @@ Racks are technical cabinets housing computer network or telephony equipment.
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of the rack             |
 | description | longtext     | Description of the rack      |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | building_id | int unsigned | Reference to building / room |
 | site_id     | int unsigned | Reference to the site        |
 | created_at  | timestamp    | Date of creation             |
@@ -2587,7 +2660,8 @@ Physical servers are physical machines running a set of IT services.
 | address_ip       | varchar(255) | IP address                                |
 | install_date     | date         | Date of server installation               |
 | update_date      | date         | Date of server upgrade                    |
-| responsible      | varchar(255) | Person/Team responsible for the server    |
+| owner_id         | int unsigned | Owner entity                              |
+| responsible_id   | int unsigned | Responsible entity (replaces the former `responsible` text) |
 | site_id          | int unsigned | Reference to the site                     |
 | building_id      | int unsigned | Reference to the building / room          |
 | bay_id           | int unsigned | Reference to the rack                     |
@@ -2638,7 +2712,8 @@ Workstations are physical machines that enable a user to access the information 
 | description       | longtext     | Description of workstation                       |
 | status            | varchar(255) | Status of the workstation (lifecycle, incidents) |
 | type              | varchar(255) | Type / model of workstation                      |
-| entity_id         | int unsigned | ID of the related entity                         |
+| owner_id          | int unsigned | Owner entity, user of the workstation (formerly `entity_id`) |
+| responsible_id    | int unsigned | Responsible entity                               |
 | domain_id         | int unsigned | ID of the related users identification domain    |
 | user_id           | int unsigned | User ID if inside the domain (admin view)        |
 | other_user        | int unsigned | Workstation users, if outside of domain          |
@@ -2711,6 +2786,8 @@ network (SAN), hard disk...
 | name        | varchar(255) | Name of storage infrastructure                    |
 | type        | varchar(255) | Storage infrastructure type (NAS, SAN, HDD, etc.) |
 | description | longtext     | Description of the storage infrastructure         |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | icon_id     | int unsigned | Reference to a specific icon                      |
 | site_id     | int unsigned | Reference to the site                             |
 | building_id | int unsigned | Reference to building / room                      |
@@ -2751,7 +2828,8 @@ scanner, etc.).
 | site_id     | int unsigned | Reference to site                                   |
 | building_id | int unsigned | Reference to building / room                        |
 | bay_id      | int unsigned | Reference to rack                                   |
-| responsible | varchar(255) | Internal responsible of this peripheral             |
+| owner_id       | int unsigned | Owner entity                                     |
+| responsible_id | int unsigned | Responsible entity (replaces the former `responsible` text) |
 | address_ip  | varchar(255) | IP address of the peripheral                        |
 | domain      | varchar(255) | General domain where it fits to (IT, OT, IOT, etc.) |
 | vendor      | varchar(255) | Vendor / editor for CPE search                      |
@@ -2780,6 +2858,8 @@ Landlines and mobile phones belonging to the organization.
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name               | varchar(255) | Name of telephone                   |
 | description        | longtext     | Description of telephone            |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | type               | varchar(255) | Type / model of telephone           |
 | vendor             | varchar(255) | Vendor / editor for CPE search      |
 | product            | varchar(255) | Product of an editor for CPE search |
@@ -2817,6 +2897,8 @@ Physical switches are physical components that manage connections between differ
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of physical switch             |
 | description | longtext     | Description of physical switch      |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | type        | varchar(255) | Type / model of physical switch     |
 | site_id     | int unsigned | Reference to site                   |
 | building_id | int unsigned | Reference to building / room        |
@@ -2854,6 +2936,8 @@ Physical routers are physical components that manage connections between differe
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of physical router             |
 | description | longtext     | Description of physical router      |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | type        | varchar(255) | Type / model of physical router     |
 | site_id     | int unsigned | Reference to site                   |
 | building_id | int unsigned | Reference to building / room        |
@@ -2895,6 +2979,8 @@ WiFi hotspots are hardware devices that enable access to the WiFi wireless netwo
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of WiFi hotspot                |
 | description | longtext     | Description of WiFi hotspot         |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | type        | varchar(255) | Type / model of WiFi hotspot        |
 | site_id     | int unsigned | Reference to site                   |
 | building_id | int unsigned | Reference to building / room        |
@@ -2929,6 +3015,8 @@ Physical security device includes temperature sensors, cameras, security doors, 
 | name             | varchar(255) | Name of security device                        |
 | icon_id          | int unsigned | Reference to a specific icon                   |
 | description      | longtext     | Description of security device                 |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | type             | varchar(255) | Type / model of security device                |
 | site_id          | int unsigned | Reference to site                              |
 | building_id      | int unsigned | Reference to building / room                   |
@@ -2969,6 +3057,8 @@ A logic flow describes a relationship at layers 3 and 4 of the OSI model.
 | color           | varchar(255) | Link color                              |
 | attributes      | varchar(255) | Attributes (#tag...)                    |
 | description     | longtext     | Description of the link                 |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | *device*_src_id | int unsigned | Source                                  |
 | src_id          | varchar(255) | Physical port of the source device      |
 | *device*_dst_id | int unsigned | Destination                             |
@@ -3010,6 +3100,8 @@ or LANs.
 | name       | varchar(255) | Name of WAN      |
 | lans        | List int [,] | IDs List of related LANs |
 | mans        | List int [,] | IDs List of related MANs |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | created_at | timestamp    | Date of creation |
 | updated_at | timestamp    | Date of update   |
 | deleted_at | timestamp    | Date of deletion |
@@ -3034,6 +3126,8 @@ interconnect LANs.
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name       | varchar(255) | Name of MAN      |
 | parent_man_id | int unsigned | ID of the parent of this MAN |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | created_at | timestamp    | Date of creation |
 | updated_at | timestamp    | Date of update   |
 | deleted_at | timestamp    | Date of deletion |
@@ -3057,6 +3151,8 @@ LANs (Local Area Networks) are computer networks linking equipment over a small 
 | ext_refs | varchar(255) | External reference(s) to objects in other systems. Format: {ID_SOURCE}ID_OBJECT, multiple values separated by "\|" |
 | name        | varchar(255) | Name of LAN        |
 | description | longtext     | Description of LAN |
+| owner_id       | int unsigned | Owner entity (reference to entities) |
+| responsible_id | int unsigned | Responsible entity (reference to entities) |
 | mans        | List int [,] | IDs List of related MANs |
 | wans        | List int [,] | IDs List of related WANs |
 | created_at  | timestamp    | Date of creation   |

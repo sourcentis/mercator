@@ -60,6 +60,12 @@
                         <th data-column="dest" width='100'>
                             {{ trans('cruds.physicalLink.fields.dest_port') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th width='200'>
                             &nbsp;
                         </th>
@@ -170,6 +176,16 @@
                             <td>
                                 {{ $physicalLink->dest_port }}
                             </td>
+                            <td>
+                                @if ($physicalLink->owner !== null)
+                                    <x-show-link :model="$physicalLink->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($physicalLink->responsibleEntity !== null)
+                                    <x-show-link :model="$physicalLink->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('physical_link_show')
                                     <a class="btn btn-xs btn-primary" href="{{ route('admin.physical-links.show', $physicalLink->id) }}">
@@ -208,12 +224,11 @@
 @include('partials.datatable', array(
     'id' => '#dataTable',
             'order' => auth()->user()->hasMultiplePerimeters() ? '[[2, "asc"]]' : '[[1, "asc"]]',
-            'hiddenColumns' => ['perimeter'],
     'title' => trans("cruds.physicalLink.title_singular"),
     'URL' => route('admin.physical-links.massDestroy'),
     'canDelete' => auth()->user()->can('physical_link_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['color', 'attributes', 'type', 'src_bay','dest_bay'],
+    'hiddenColumns' => ['perimeter', 'color', 'attributes', 'type', 'src_bay', 'dest_bay', 'owner', 'responsible_entity'],
 ));
 </script>
 @endsection

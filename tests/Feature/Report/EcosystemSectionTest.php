@@ -80,8 +80,8 @@ describe('EcosystemSection content', function () {
         ]);
         $process = Process::factory()->create(['name' => 'Order Processing']);
         $parent->processes()->attach($process->id);
-        $application = Application::factory()->create(['name' => 'Billing App', 'entity_resp_id' => $parent->id]);
-        $database = Database::factory()->create(['name' => 'Billing DB', 'entity_resp_id' => $parent->id]);
+        $application = Application::factory()->create(['name' => 'Billing App', 'responsible_id' => $parent->id]);
+        $database = Database::factory()->create(['name' => 'Billing DB', 'responsible_id' => $parent->id]);
         $relation = Relation::factory()->create([
             'name' => 'Supply Contract',
             'source_id' => $parent->id,

@@ -2,6 +2,7 @@
 
 namespace App\Factories;
 
+use App\Models\Entity;
 use App\Models\Network;
 use App\Support\FakerPatterns;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -17,8 +18,8 @@ class NetworkFactory extends Factory
             'name' => $this->faker->regexify(FakerPatterns::NETWORK_SEGMENT),
             'description' => $this->faker->text(),
             'protocol_type' => $this->faker->word(),
-            'responsible' => $this->faker->word(),
-            'responsible_sec' => $this->faker->word(),
+            'owner_id' => Entity::factory(),
+            'responsible_id' => Entity::factory(),
             'security_need_c' => $this->faker->optional()->numberBetween(0, 4),
             'security_need_i' => $this->faker->optional()->numberBetween(0, 4),
             'security_need_a' => $this->faker->optional()->numberBetween(0, 4),

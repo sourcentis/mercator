@@ -39,9 +39,9 @@ class LogicalInfrastructureSection implements ReportSection
     {
         $section->addTitle(trans('cruds.menu.logical_infrastructure.title'), 1);
 
-        $networks = Cartographer::scopedQuery(Network::query())->with('subnetworks')->get()
+        $networks = Cartographer::scopedQuery(Network::query())->with(['subnetworks', 'owner', 'responsibleEntity'])->get()
             ->sortBy(fn (Network $item) => mb_strtolower((string) $item->name));
-        $subnetworks = Cartographer::scopedQuery(Subnetwork::query())->with(['network', 'subnetwork', 'gateway', 'vlan'])->get()
+        $subnetworks = Cartographer::scopedQuery(Subnetwork::query())->with(['network', 'subnetwork', 'gateway', 'vlan', 'owner', 'responsibleEntity'])->get()
             ->sortBy(fn (Subnetwork $item) => mb_strtolower((string) $item->name));
         $gateways = Cartographer::scopedQuery(Gateway::query())->get()
             ->sortBy(fn (Gateway $item) => mb_strtolower((string) $item->name));
@@ -147,8 +147,8 @@ class LogicalInfrastructureSection implements ReportSection
             $helper->addTextRow($table, trans('cruds.network.fields.attributes'), $this->formatAttributes($network->attributes));
             $helper->addHTMLRow($table, trans('cruds.network.fields.description'), $network->description);
             $helper->addTextRow($table, trans('cruds.network.fields.protocol_type'), $network->protocol_type);
-            $helper->addTextRow($table, trans('cruds.network.fields.responsible'), $network->responsible);
-            $helper->addTextRow($table, trans('cruds.network.fields.responsible_sec'), $network->responsible_sec);
+            $helper->addEntityRow($table, trans('cruds.network.fields.responsible'), $network->owner, $selectedVues);
+            $helper->addEntityRow($table, trans('cruds.network.fields.responsible_sec'), $network->responsibleEntity, $selectedVues);
             $helper->addSecurityNeedRow(
                 $table,
                 trans('cruds.information.fields.security_need'),
@@ -223,7 +223,8 @@ class LogicalInfrastructureSection implements ReportSection
             $helper->addTextRow($table, trans('cruds.subnetwork.fields.zone'), $subnetwork->zone);
             $helper->addTextRow($table, trans('cruds.subnetwork.fields.dmz'), $subnetwork->dmz);
             $helper->addTextRow($table, trans('cruds.subnetwork.fields.wifi'), $subnetwork->wifi);
-            $helper->addTextRow($table, trans('cruds.subnetwork.fields.responsible_exp'), $subnetwork->responsible_exp);
+            $helper->addEntityRow($table, trans('cruds.subnetwork.fields.responsible_exp'), $subnetwork->responsibleEntity, $selectedVues);
+            $helper->addOwnerRow($table, $subnetwork, $selectedVues);
         }
     }
 

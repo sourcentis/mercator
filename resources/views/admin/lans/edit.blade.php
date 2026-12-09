@@ -107,6 +107,7 @@
                     <span class="help-block">{{ trans('cruds.lan.fields.description_helper') }}</span>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => $lan])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.lans.index') }}">

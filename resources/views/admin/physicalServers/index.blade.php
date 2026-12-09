@@ -39,7 +39,7 @@
                         <th data-column="attributes">
                             {{ trans('cruds.physicalServer.fields.attributes') }}
                         </th>
-                        <th>
+                        <th data-column="responsible_entity">
                             {{ trans('cruds.physicalServer.fields.responsible') }}
                         </th>
                         <th>
@@ -60,6 +60,9 @@
                         <th data-column="address_ip">
                             {{ trans('cruds.physicalServer.fields.address_ip') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -71,7 +74,7 @@
                             @if (($physicalServer->description==null)||
                                 ($physicalServer->configuration==null)||
                                 ($physicalServer->site_id==null)||
-                                ($physicalServer->responsible==null)
+                                ($physicalServer->responsible_id===null)
                                 )
                                 class="table-warning"
                             @endif
@@ -98,7 +101,9 @@
                                 ?>
                             </td>
                             <td>
-                                {{ $physicalServer->responsible }}
+                                @if ($physicalServer->responsibleEntity !== null)
+                                <x-show-link :model="$physicalServer->responsibleEntity" />
+                                @endif
                             </td>
                             <td>
                                 @if ($physicalServer->site!=null)
@@ -123,6 +128,11 @@
                             </td>
                             <td>
                                 {{ $physicalServer->address_ip }}
+                            </td>
+                            <td>
+                                @if ($physicalServer->owner !== null)
+                                    <x-show-link :model="$physicalServer->owner" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('physical_server_show')
@@ -171,7 +181,7 @@
             'URL' => route('admin.physical-servers.massDestroy'),
             'canDelete' => auth()->user()->can('physical_server_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description', 'configuration', 'address_ip'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description', 'configuration', 'address_ip', 'owner'],
 ));
     </script>
 @endsection

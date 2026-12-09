@@ -8,6 +8,7 @@ use App\Models\ApplicationFlow;
 use App\Models\ApplicationModule;
 use App\Models\ApplicationService;
 use App\Models\Database;
+use App\Models\Entity;
 use App\Models\User;
 use App\Services\Report\ApplicationSection;
 use App\Services\Report\WordHelper;
@@ -177,5 +178,20 @@ describe('ApplicationSection content', function () {
         // gets its own trailing structure graph: 1 PNG. Total graphs: 4. Applications share the same
         // default icon fallback (1 deduped entry) and Database has its own fallback (1 more): 2 icons.
         expect($mediaSizes)->toHaveCount(6);
+    });
+});
+
+describe('ApplicationSection owner / responsible entities', function () {
+    test('renders the responsible entity of applications, databases and blocks', function () {
+        $it = Entity::factory()->create(['name' => 'IT Department']);
+        $block = ApplicationBlock::factory()->create(['name' => 'Finance block', 'responsible_id' => $it->id]);
+        Application::factory()->create(['name' => 'Ledger', 'application_block_id' => $block->id, 'responsible_id' => $it->id]);
+        Database::factory()->create(['name' => 'Ledger DB', 'responsible_id' => $it->id]);
+
+        [$xml] = renderApplicationSectionXml();
+
+        expect(substr_count($xml, 'IT Department'))->toBeGreaterThanOrEqual(3)
+            ->and($xml)->toContain(trans('cruds.application.fields.responsible'))
+            ->and($xml)->not->toContain(trans('cruds.application.fields.entity_resp'));
     });
 });

@@ -51,6 +51,12 @@
                         <th data-column="address_ip">
                             {{ trans('cruds.cluster.fields.address_ip') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                         </th>
                     </tr>
@@ -115,6 +121,16 @@
                             <td>
                                 {{ $cluster->address_ip }}
                             </td>
+                            <td>
+                                @if ($cluster->owner !== null)
+                                    <x-show-link :model="$cluster->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($cluster->responsibleEntity !== null)
+                                    <x-show-link :model="$cluster->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('cluster_show')
                                     <a class="btn btn-xs btn-primary"
@@ -162,7 +178,7 @@
             'URL' => route('admin.clusters.massDestroy'),
             'canDelete' => auth()->user()->can('cluster_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'description', 'address_ip'],
+    'hiddenColumns' => ['perimeter', 'description', 'address_ip', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

@@ -68,18 +68,6 @@
                     @endif
                 @endforeach
             </td>
-            <th style="width: 10%;">
-                {{ trans('cruds.database.fields.entity_resp') }}
-            </th>
-            <td style="width: 20%;">
-                {{ $database->entityResp->name ?? '' }}
-            </td>
-            <th style="width: 10%;">
-                {{ trans('cruds.database.fields.responsible') }}
-            </th>
-            <td colspan="2">
-                {{ $database->responsible }}
-            </td>
         </tr>
         @canAccess(App\Models\Information::class)
         <tr>
@@ -208,3 +196,4 @@
         </tr>
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $database])

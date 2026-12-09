@@ -51,6 +51,12 @@
                         <th data-column="description">
                             {{ trans('cruds.wifiTerminal.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -105,6 +111,16 @@
                             <td>
                                 {!! $wifiTerminal->description !!}
                             </td>
+                            <td>
+                                @if ($wifiTerminal->owner !== null)
+                                    <x-show-link :model="$wifiTerminal->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($wifiTerminal->responsibleEntity !== null)
+                                    <x-show-link :model="$wifiTerminal->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('wifi_terminal_show')
                                     <a class="btn btn-xs btn-primary"
@@ -154,7 +170,7 @@
             'URL' => route('admin.wifi-terminals.massDestroy'),
             'canDelete' => auth()->user()->can('wifi_terminal_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'attributes', 'description'],
+    'hiddenColumns' => ['perimeter', 'attributes', 'description', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
         ]);
         // Test data seeder
         if (env('USE_DEMO_DATA', false)) { // @phpstan-ignore-line
+            // Entities first: application blocks and peripherals reference them (responsible_id)
+            $this->call(DemoEntitiesTableSeeder::class);
             $this->call(DemoApplicationBlocksTableSeeder::class);
             $this->call(DemoOperationsTableSeeder::class);
             $this->call(DemoActorsTableSeeder::class);
@@ -45,7 +47,6 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoNetworksTableSeeder::class);
             $this->call(DemoPhysicalSecurityDevicesTableSeeder::class);
             $this->call(DemoRoutersTableSeeder::class);
-            $this->call(DemoEntitiesTableSeeder::class);
             $this->call(DemoRelationsTableSeeder::class);
             $this->call(DemoTasksTableSeeder::class);
             $this->call(DemoVlansTableSeeder::class);

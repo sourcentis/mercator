@@ -62,26 +62,6 @@
                 <tbody>
                 <tr>
                     <th width="10%">
-                        {{ trans('cruds.application.fields.responsible') }}
-                    </th>
-                    <td>
-                        {{ $application->responsible }}
-                    </td>
-                    <th width="10%">
-                        {{ trans('cruds.application.fields.entity_resp') }}
-                    </th>
-                    <td>
-                        @if ($application->entityResp!=null)
-                            @canShow($application->entityResp)
-                                <a href="{{ route('admin.entities.show', $application->entity_resp_id) }}">
-                                    {{ $application->entityResp->name ?? '' }}
-                                </a>
-                            @elsecanShow
-                                {{ $application->entityResp->name ?? '' }}
-                            @endcanShow
-                        @endif
-                    </td>
-                    <th width="10%">
                         {{ trans('cruds.application.fields.entities') }}
                     </th>
                     <td>

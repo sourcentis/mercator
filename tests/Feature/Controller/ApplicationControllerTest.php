@@ -76,7 +76,6 @@ describe('clone', function () {
     test('can display clone form with multi-valued string fields', function () {
         $application = Application::factory()->create([
             'attributes' => 'Critical Internal',
-            'responsible' => 'Alice, Bob',
             'technology' => 'PHP, MySQL',
             'external' => 'SaaS',
         ]);

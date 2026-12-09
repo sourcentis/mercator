@@ -176,27 +176,6 @@
             </table>
 
         </div>
-        <!------------------------------------------------------------------------------------------------------------->
-        <div class="card-header">
-            {{ trans('cruds.subnetwork.title_governance') }}
-        </div>
-        <!------------------------------------------------------------------------------------------------------------->
-        <div class="card-body">
-            <table class="table table-bordered table-striped table-report">
-                <tbody>
-                <tr>
-                    <th width='10%'>
-                        {{ trans('cruds.subnetwork.fields.responsible_exp') }}
-                    </th>
-                    <td>
-                        {{ $subnetwork->responsible_exp }}
-                    </td>
-                </tr>
-
-
-                </tbody>
-            </table>
-        </div>
         @include('admin._footer', ['model' => $subnetwork])
     </div>
     <div class="form-group">

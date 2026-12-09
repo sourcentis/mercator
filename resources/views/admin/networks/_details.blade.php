@@ -54,22 +54,6 @@
         </tr>
         <tr>
             <th>
-                {{ trans('cruds.network.fields.responsible') }}
-            </th>
-            <td colspan="5">
-                {{ $network->responsible }}
-            </td>
-        </tr>
-        <tr>
-            <th>
-                {{ trans('cruds.network.fields.responsible_sec') }}
-            </th>
-            <td colspan="5">
-                {{ $network->responsible_sec }}
-            </td>
-        </tr>
-        <tr>
-            <th>
                 {{ trans('cruds.information.fields.security_need') }}
                 @if (config('mercator-config.parameters.security_need_auth'))
                 + {{ trans("global.authenticity_short") }}
@@ -137,3 +121,4 @@
         @endcanAccess
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $network])

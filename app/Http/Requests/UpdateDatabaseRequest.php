@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
 use App\Http\Requests\Concerns\ValidatesLifecycleFields;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateDatabaseRequest extends BaseFormRequest
@@ -23,6 +24,7 @@ class UpdateDatabaseRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('database')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             ...$this->lifecycleRules(['install_date']),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [

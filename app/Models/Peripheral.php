@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ class Peripheral extends Model implements HasIconContract, HasPrefix, HasUniqueI
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'peripherals';
@@ -39,7 +41,6 @@ class Peripheral extends Model implements HasIconContract, HasPrefix, HasUniqueI
         'name',
         'type',
         'description',
-        'responsible',
         'address_ip',
         'attributes',
         'serial_number',
@@ -52,6 +53,8 @@ class Peripheral extends Model implements HasIconContract, HasPrefix, HasUniqueI
     ];
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
@@ -61,7 +64,6 @@ class Peripheral extends Model implements HasIconContract, HasPrefix, HasUniqueI
         'description',
         'icon_id',
         'provider_id',
-        'responsible',
         'site_id',
         'building_id',
         'bay_id',
@@ -127,7 +129,7 @@ class Peripheral extends Model implements HasIconContract, HasPrefix, HasUniqueI
         return $query
             ->whereNotNull('type')
             ->whereNotNull('description')
-            ->whereNotNull('responsible')
+            ->whereNotNull('responsible_id')
             ->whereNotNull('site_id');
     }
 }

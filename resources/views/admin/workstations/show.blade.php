@@ -103,18 +103,6 @@
                 <table class="table table-bordered table-striped table-report">
                    <tbody>
                        <tr>
-                      <th width="10%">{{ trans('cruds.workstation.fields.entity') }}</th>
-                      <td width="15%">
-                        @if ($workstation->entity!=null)
-                        @canShow($workstation->entity)
-                        <a href="{{ route('admin.entities.show', $workstation->entity->id) }}">
-                            {{ $workstation->entity->name ?? '' }}
-                        </a>
-                        @elsecanShow
-                        {{ $workstation->entity->name ?? '' }}
-                        @endcanShow
-                        @endif
-                      </td>
                       <th width="10%">{{ trans('cruds.workstation.fields.domain') }}</th>
                       <td width="15%">
                         @if ($workstation->domain!=null)

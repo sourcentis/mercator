@@ -58,6 +58,22 @@ Cette fenêtre contient un certain nombre d'options:
 * 📘 Le bouton `Copy` permet de copier dans le presse-papiers toutes les lignes par défaut, ou uniquement celles que vous avez sélectionnées."
 * 📓 Les boutons `Csv`, `Excel`, `PDF` et `Print` Permettent d'exporter l'ensemble de la liste ou la sélection.
 
+### Propriétaire et responsable
+
+Les formulaires des objets d'infrastructure, des applications, des bases de données et des
+blocs applicatifs se terminent par un bloc **Propriétaire et responsable** contenant deux
+listes :
+
+* **Propriétaire** : l'entité à laquelle l'objet appartient ou est dédié ;
+* **Responsable** : l'entité qui administre l'objet.
+
+Seules les entités visibles dans vos périmètres sont proposées. La fiche de l'objet affiche
+les deux entités avec un lien vers leur fiche, et la fiche d'une entité liste ses **objets
+possédés** et ses **objets administrés**, groupés par type. Les listes de l'infrastructure
+physique et logique, des applications et des bases de données ont des colonnes **Propriétaire** et **Responsable**, masquées par défaut : le
+bouton `Column Visibility` permet de les afficher. Voir le
+[modèle de données](model.md#owner-responsible).
+
 ---
 
 ## Exploration de la cartographie

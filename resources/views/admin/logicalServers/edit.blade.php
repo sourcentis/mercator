@@ -482,6 +482,7 @@
                     </div>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => $logicalServer])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.logical-servers.index') }}">

@@ -25,16 +25,15 @@ class ApplicationList extends ReportController
         abort_if(Gate::denies('reports_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $applicationBlocks = ApplicationBlock::All()->sortBy('name');
-        $applicationBlocks->load('applications');
+        $applicationBlocks->load('applications.responsibleEntity');
 
         $header = [
             trans('cruds.application.fields.application_block'),
             trans('cruds.application.fields.name'),
             trans('cruds.application.fields.description'),
             'CPE',
-            trans('cruds.application.fields.entity_resp'),
-            trans('cruds.application.fields.entities'),
             trans('cruds.application.fields.responsible'),
+            trans('cruds.application.fields.entities'),
             trans('cruds.application.fields.processes'),
             trans('cruds.application.fields.activities'),
             trans('cruds.application.fields.editor'),
@@ -73,9 +72,8 @@ class ApplicationList extends ReportController
         $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // name
         $sheet->getColumnDimension(self::col($i++))->setWidth(60, 'pt'); // description
         $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // CPE
-        $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // entity_resp
+        $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // responsible entity
         $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // entities
-        $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // resp
         $sheet->getColumnDimension(self::col($i++))->setWidth(60, 'pt'); // process
         $sheet->getColumnDimension(self::col($i++))->setWidth(60, 'pt'); // activities
         $sheet->getColumnDimension(self::col($i++))->setAutoSize(true);  // editor
@@ -121,9 +119,8 @@ class ApplicationList extends ReportController
                 $sheet->setCellValue(self::col($i++).$row, $application->name);
                 $sheet->setCellValue(self::col($i++).$row, $html->toRichTextObject($application->description));
                 $sheet->setCellValue(self::col($i++).$row, $application->vendor.':'.$application->product.':'.$application->version);
-                $sheet->setCellValue(self::col($i++).$row, $application->entityResp ? $application->entityResp->name : '');
+                $sheet->setCellValue(self::col($i++).$row, $application->responsibleEntity->name ?? '');
                 $sheet->setCellValue(self::col($i++).$row, $application->entities->implode('name', ', '));
-                $sheet->setCellValue(self::col($i++).$row, $application->responsible);
                 $sheet->setCellValue(self::col($i++).$row, $application->processes->implode('name', ', '));
                 $sheet->setCellValue(self::col($i++).$row, $application->activities->implode('name', ', '));
                 $sheet->setCellValue(self::col($i++).$row, $application->editor);

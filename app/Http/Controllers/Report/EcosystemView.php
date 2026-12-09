@@ -30,7 +30,7 @@ class EcosystemView extends Controller
         // eager-loaded up front to avoid per-row N+1 queries.
         $entities = Cartographer::scopedQuery(Entity::query())
             ->with([
-                'perimeter', 'parentEntity', 'entities', 'processes', 'respApplications', 'databases',
+                'perimeter', 'parentEntity', 'entities', 'processes', 'responsibleApplications', 'responsibleDatabases',
                 'sourceRelations.destination', 'destinationRelations.source',
             ])
             ->orderBy('name')

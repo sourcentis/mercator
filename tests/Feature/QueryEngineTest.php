@@ -914,3 +914,41 @@ describe('execute – lecture seule', function () {
             ->not->toContain('serverIds');
     });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Propriétaire / responsable (owner_id, responsible_id) — exemples de docs/queries.md
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('execute – entités propriétaire et responsable', function () {
+
+    it('lit le nom du responsable et du propriétaire via les relations', function () {
+        $it = App\Models\Entity::factory()->create(['name' => 'DSI']);
+        $owner = App\Models\Entity::factory()->create(['name' => 'Filiale A']);
+        Application::factory()->create(['name' => 'ERP', 'responsible_id' => $it->id, 'owner_id' => $owner->id]);
+
+        $result = $this->resolver->execute([
+            'from' => 'applications',
+            'fields' => ['name', 'responsible_entity.name', 'owner.name'],
+            'output' => 'list',
+        ]);
+
+        $row = $result->rows->firstWhere('name', 'ERP');
+        expect($row['responsible_entity.name'])->toBe('DSI')
+            ->and($row['owner.name'])->toBe('Filiale A');
+    });
+
+    it('filtre sur le nom de l\'entité responsable', function () {
+        $it = App\Models\Entity::factory()->create(['name' => 'DSI']);
+        Application::factory()->create(['name' => 'ERP', 'responsible_id' => $it->id]);
+        Application::factory()->create(['name' => 'CRM', 'responsible_id' => null]);
+
+        $result = $this->resolver->execute([
+            'from' => 'applications',
+            'fields' => ['name'],
+            'filters' => [['field' => 'responsible_entity.name', 'operator' => '=', 'value' => 'DSI']],
+            'output' => 'list',
+        ]);
+
+        expect($result->rows->pluck('name')->all())->toBe(['ERP']);
+    });
+});

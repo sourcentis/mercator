@@ -51,6 +51,12 @@
                         <th>
                             {{ trans('cruds.building.fields.children') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -108,6 +114,16 @@
                                     @endif
                                 @endforeach
                             </td>
+                            <td>
+                                @if ($building->owner !== null)
+                                    <x-show-link :model="$building->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($building->responsibleEntity !== null)
+                                    <x-show-link :model="$building->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('building_show')
                                     <a class="btn btn-xs btn-primary"
@@ -151,7 +167,7 @@
         @include('partials.datatable', array(
             'id' => '#dataTable',
             'order' => auth()->user()->hasMultiplePerimeters() ? '[[2, "asc"]]' : '[[1, "asc"]]',
-            'hiddenColumns' => ['perimeter'],
+            'hiddenColumns' => ['perimeter', 'owner', 'responsible_entity'],
             'title' => trans("cruds.building.title_singular"),
             'URL' => route('admin.buildings.massDestroy'),
             'canDelete' => auth()->user()->can('building_delete') ? true : false,

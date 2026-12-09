@@ -94,12 +94,12 @@ class EntityController extends Controller
         $entity->processes()->sync($request->input('processes', []));
 
         // update applications table
-        Application::query()->whereIn('id', $request->input('respApplications', []))
-            ->update(['entity_resp_id' => $entity->id, 'updated_by' => Auth::id()]);
+        Application::query()->whereIn('id', $request->input('responsibleApplications', []))
+            ->update(['responsible_id' => $entity->id, 'updated_by' => Auth::id()]);
 
         // update databases table
-        Database::query()->whereIn('id', $request->input('databases', []))
-            ->update(['entity_resp_id' => $entity->id, 'updated_by' => Auth::id()]);
+        Database::query()->whereIn('id', $request->input('responsibleDatabases', []))
+            ->update(['responsible_id' => $entity->id, 'updated_by' => Auth::id()]);
 
         // update child entities
         Entity::query()->whereIn('id', $request->input('childEntities', []))
@@ -118,7 +118,7 @@ class EntityController extends Controller
         $entityTypes = Entity::query()->select('type')
             ->where('type', '<>', null)->distinct()
             ->orderBy('type')->pluck('type');
-        $entity->load('processes', 'applications', 'databases', 'entities');
+        $entity->load('processes', 'applications', 'responsibleApplications', 'responsibleDatabases', 'entities');
         $entities = Entity::query()->orderBy('name')->pluck('name', 'id');
         $icons = Entity::query()->select('icon_id')->whereNotNull('icon_id')->orderBy('icon_id')->distinct()->pluck('icon_id');
         $attributes_list = $this->getAttributes();
@@ -157,18 +157,18 @@ class EntityController extends Controller
         $entity->processes()->sync($request->input('processes', []));
 
         // update applications table
-        Application::query()->where('entity_resp_id', $entity->id)
-            ->update(['entity_resp_id' => null, 'updated_by' => Auth::id()]);
+        Application::query()->where('responsible_id', $entity->id)
+            ->update(['responsible_id' => null, 'updated_by' => Auth::id()]);
 
-        Application::query()->whereIn('id', $request->input('respApplications', []))
-            ->update(['entity_resp_id' => $entity->id, 'updated_by' => Auth::id()]);
+        Application::query()->whereIn('id', $request->input('responsibleApplications', []))
+            ->update(['responsible_id' => $entity->id, 'updated_by' => Auth::id()]);
 
         // update databases table
-        Database::query()->where('entity_resp_id', $entity->id)
-            ->update(['entity_resp_id' => null, 'updated_by' => Auth::id()]);
+        Database::query()->where('responsible_id', $entity->id)
+            ->update(['responsible_id' => null, 'updated_by' => Auth::id()]);
 
-        Database::query()->whereIn('id', $request->input('databases', []))
-            ->update(['entity_resp_id' => $entity->id, 'updated_by' => Auth::id()]);
+        Database::query()->whereIn('id', $request->input('responsibleDatabases', []))
+            ->update(['responsible_id' => $entity->id, 'updated_by' => Auth::id()]);
 
         // update child entities
         Entity::query()->where('parent_entity_id', $entity->id)
@@ -185,7 +185,7 @@ class EntityController extends Controller
     {
         abort_if(Gate::denies('show-object', $entity), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        $entity->load('databases', 'applications', 'sourceRelations', 'destinationRelations', 'respApplications', 'processes', 'entities');
+        $entity->load('responsibleDatabases', 'applications', 'sourceRelations', 'destinationRelations', 'responsibleApplications', 'processes', 'entities');
 
         return view('admin.entities.show', compact('entity'));
     }
