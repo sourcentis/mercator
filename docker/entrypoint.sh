@@ -52,10 +52,18 @@ if [ "$1" = "--init-only" ]; then
     exit 1
   fi
 
+  # AES-256-CBC (config/app.php) : clé de 32 octets exactement, sinon Laravel
+  # échoue au premier chiffrement (cookie de session), pas pendant l'init.
   case "${APP_KEY_VALUE}" in
-    base64:*) ;;
-    *) echo "⚠️  APP_KEY does not start with 'base64:' — make sure it is a valid 32-byte key." ;;
+    base64:*) APP_KEY_LEN=$(printf '%s' "${APP_KEY_VALUE#base64:}" | base64 -d 2>/dev/null | wc -c) ;;
+    *)        APP_KEY_LEN=${#APP_KEY_VALUE} ;;
   esac
+  if [ "${APP_KEY_LEN}" != "32" ]; then
+    echo "❌ APP_KEY is invalid: AES-256-CBC needs a 32-byte key (got ${APP_KEY_LEN} bytes)."
+    echo "   A common mistake is omitting the 'base64:' prefix. Generate one with:"
+    echo "     echo \"base64:\$(openssl rand -base64 32)\""
+    exit 1
+  fi
 
   export APP_KEY="${APP_KEY_VALUE}"
   echo "✅ APP_KEY loaded"
