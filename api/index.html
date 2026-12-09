@@ -2145,6 +2145,36 @@ Routes are defined in: <code>/routes/api.php</code>.</p>
 <li>To retrieve the full representation of an object, use its individual endpoint.  </li>
 <li>To view the data model associated with an API, click its name in the interface.</li>
 </ul>
+<h4 id="owner-and-responsible-entities">Owner and responsible entities<a class="headerlink" href="#owner-and-responsible-entities" title="Permanent link">&para;</a></h4>
+<p>Sites, buildings, bays, physical servers, switches, routers, security devices, storage
+devices, WiFi terminals, peripherals, phones, workstations, physical links, clusters,
+logical servers, subnetworks, VLANs, networks, WANs, MANs, LANs, applications, databases
+and application blocks carry two references to entities:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>Entity the object belongs to or is dedicated to (customer, subsidiary, department; NetBox <em>tenant</em>)</td>
+</tr>
+<tr>
+<td><code>responsible_id</code></td>
+<td>Entity administering the object (NetBox <em>owner</em>)</td>
+</tr>
+</tbody>
+</table>
+<p>Both are optional integers. The entity must exist, not be deleted and be visible to the
+API user (same perimeter rules as the user interface): otherwise the request is rejected
+with <code>422</code>. The entities are loaded with <code>include=owner,responsibleEntity</code>.</p>
+<p>These fields replace <code>workstations.entity_id</code>, <code>applications.entity_resp_id</code>,
+<code>databases.entity_resp_id</code> and the free-text fields <code>responsible</code>, <code>responsible_exp</code> and
+<code>responsible_sec</code> of the objects listed above, which are no longer accepted (see the
+CHANGELOG for the correspondence table).</p>
 <h3 id="endpoints-for-gdpr">Endpoints for GDPR<a class="headerlink" href="#endpoints-for-gdpr" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="../model/#register"><img src="/mercator/images/get.png" width="30"> /api/data-processings</a></li>

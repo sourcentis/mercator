@@ -2118,6 +2118,16 @@ sort=-&lt;field&gt;       # Descending sort
 <span class="err"># Activities linked to an actor whose email contains "admin"</span>
 <span class="err">GET /api/activities?filter[actors.email]=admin&amp;include=actors</span>
 </code></pre></div>
+<h4 id="owner-and-responsible-entities">Owner and responsible entities<a class="headerlink" href="#owner-and-responsible-entities" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="err"># Physical servers owned by entity 12</span>
+<span class="err">GET /api/physical-servers?filter[owner_id]=12</span>
+
+<span class="err"># Applications administered by entity 7, with the entities</span>
+<span class="err">GET /api/applications?filter[responsible_id]=7&amp;include=owner,responsibleEntity</span>
+
+<span class="err"># Workstations without owner</span>
+<span class="err">GET /api/workstations?filter[owner_id_null]=true</span>
+</code></pre></div>
 <h4 id="advanced-filters">Advanced Filters<a class="headerlink" href="#advanced-filters" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="err"># Activities with ID in the list 1, 2, 3, 5</span>
 <span class="err">GET /api/activities?filter[id_in]=1,2,3,5</span>

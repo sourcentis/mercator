@@ -2085,6 +2085,16 @@ sort=-&lt;champ&gt;       # Tri descendant
 <span class="err"># Activités liées à un acteur dont l'email contient "admin"</span>
 <span class="err">GET /api/activities?filter[actors.email]=admin&amp;include=actors</span>
 </code></pre></div>
+<h4 id="entites-proprietaire-et-responsable">Entités propriétaire et responsable<a class="headerlink" href="#entites-proprietaire-et-responsable" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="err"># Serveurs physiques dont l'entité 12 est propriétaire</span>
+<span class="err">GET /api/physical-servers?filter[owner_id]=12</span>
+
+<span class="err"># Applications administrées par l'entité 7, avec les entités</span>
+<span class="err">GET /api/applications?filter[responsible_id]=7&amp;include=owner,responsibleEntity</span>
+
+<span class="err"># Postes de travail sans propriétaire</span>
+<span class="err">GET /api/workstations?filter[owner_id_null]=true</span>
+</code></pre></div>
 <h4 id="filtres-avances">Filtres avancés<a class="headerlink" href="#filtres-avances" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="err"># Activités avec ID dans la liste 1, 2, 3, 5</span>
 <span class="err">GET /api/activities?filter[id_in]=1,2,3,5</span>

@@ -2461,8 +2461,25 @@ mapped.</p>
 <p>The "external_ref_id" field is not used and therefore is missing in the app.</p>
 <p>The data model export lists processes and applications linked with an entity.</p>
 <p>In the app, a process can be linked with an entity from these two objects.<br/>
-An application can be linked with an entity (as operations manager) from these two objects.</p>
-<p>In the app, a database can be linked with an entity (as operations manager) from these two objects.</p>
+An application can be linked with an entity (as responsible entity) from these two objects.</p>
+<p>In the app, a database can be linked with an entity (as responsible entity) from these two objects.</p>
+<h4 id="owner-responsible">Owner and responsible entities<a class="headerlink" href="#owner-responsible" title="Permanent link">¶</a></h4>
+<p>Sites, buildings, bays, physical servers, switches, routers, security devices, storage
+devices, WiFi terminals, peripherals, phones, workstations, physical links, clusters,
+logical servers, subnetworks, VLANs, networks, WANs, MANs, LANs, applications, databases
+and application blocks reference two entities:</p>
+<ul>
+<li>the <strong>owner</strong> (<code>owner_id</code>): the entity the object belongs to or is dedicated to
+  (customer, subsidiary, department);</li>
+<li>the <strong>responsible</strong> (<code>responsible_id</code>): the entity in charge of administering the object.</li>
+</ul>
+<p>Both are optional. The forms offer the entities visible in the user's perimeters; the
+object page and the cartography views link to them. The entity page lists, grouped by
+object type, its <strong>owned objects</strong> and its <strong>administered objects</strong>.</p>
+<p>These references replace the former free-text fields (<em>responsible</em>, <em>operations
+manager</em>, <em>security manager</em>) of physical servers, peripherals, subnetworks, networks,
+applications, databases and application blocks. For networks, the former <em>operations
+manager</em> became the owner and the former <em>security manager</em> the responsible.</p>
 <h3 id="relationships">Relationships<a class="headerlink" href="#relationships" title="Permanent link">¶</a></h3>
 <p>Relationships represent a link between two entities or systems.</p>
 <p>Relationships are contracts, service agreements, legal obligations... that have an influence on the information system.</p>
@@ -3604,7 +3621,8 @@ field <strong>informations</strong></em></p>
         string ext_refs
         string name
         text description
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -3618,7 +3636,8 @@ field <strong>informations</strong></em></p>
         text description
         int icon_id
         string status
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string functional_referent
         string editor
         string users
@@ -3692,8 +3711,8 @@ field <strong>informations</strong></em></p>
         string name
         text description
         string type
-        int entity_resp_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int icon_id
         int security_need_c
         int security_need_i
@@ -3787,9 +3806,14 @@ applications, etc.</p>
 <td style="text-align: left;">Description of application block</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Responsible for application block</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (replaces the former <code>responsible</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">created_at</td>
@@ -3874,9 +3898,14 @@ server per physical server.</p>
 <td style="text-align: left;">Reference to a specific image</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Person/team responsible</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (formerly <code>entity_resp_id</code>, merged with the <code>responsible</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">functional_referent</td>
@@ -4369,14 +4398,14 @@ homogeneity.</p>
 <td style="text-align: left;">Technology used</td>
 </tr>
 <tr>
-<td style="text-align: left;">entity_resp_id</td>
+<td style="text-align: left;">owner_id</td>
 <td style="text-align: left;">int unsigned</td>
-<td style="text-align: left;">Entity responsible</td>
+<td style="text-align: left;">Owner entity</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Responsible entity</td>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (formerly <code>entity_resp_id</code>, merged with the <code>responsible</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">icon_id</td>
@@ -5069,8 +5098,8 @@ handles the traffic.</p>
         string attributes
         text description
         string protocol_type
-        string responsible
-        string responsible_sec
+        int owner_id FK
+        int responsible_id FK
         int security_need_c
         int security_need_i
         int security_need_a
@@ -5098,7 +5127,8 @@ handles the traffic.</p>
         string zone
         string dmz
         string wifi
-        string responsible_exp
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -5198,6 +5228,8 @@ handles the traffic.</p>
         string type
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string attributes
         string address_ip
         timestamp created_at
@@ -5213,6 +5245,8 @@ handles the traffic.</p>
         boolean active
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         string operating_system
         datetime install_date
         datetime update_date
@@ -5311,6 +5345,8 @@ handles the traffic.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int vlan_id
         timestamp created_at
         timestamp updated_at
@@ -5396,14 +5432,14 @@ here belong to other views and are therefore not represented in this diagram.</e
 <td style="text-align: left;">Used protocols</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Operation manager</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity / operations (replaces the former <code>responsible</code> text)</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible_sec</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Security manager</td>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity / security (replaces the former <code>responsible_sec</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">security_need_c</td>
@@ -5561,9 +5597,14 @@ This default configuration can be changed in the menu Configuration &gt; Paramet
 <td style="text-align: left;">Wireless (Yes / No)</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible_exp</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Operations manager</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (replaces the former <code>responsible_exp</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">created_at</td>
@@ -6224,6 +6265,16 @@ An application can be linked a to logical security device from these two objects
 <td style="text-align: left;">Description of the cluster</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">attributes</td>
 <td style="text-align: left;">varchar(255)</td>
 <td style="text-align: left;">Cluster attributes</td>
@@ -6319,6 +6370,16 @@ into a single logical server.</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of the logical server</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">operating_system</td>
@@ -7077,6 +7138,16 @@ physical constraints.</p>
 <td style="text-align: left;">Description of VLAN</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">vlan_id</td>
 <td style="text-align: left;">int signed</td>
 <td style="text-align: left;">VLAN number</td>
@@ -7115,6 +7186,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string attributes
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         timestamp created_at
         timestamp updated_at
         timestamp deleted_at
@@ -7127,6 +7200,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string type
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         timestamp created_at
@@ -7138,6 +7213,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         int building_id FK
         int site_id FK
         timestamp created_at
@@ -7171,7 +7248,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string address_ip
         datetime install_date
         datetime update_date
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -7189,7 +7267,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         text description
         string status
         string type
-        int entity_id FK
+        int owner_id FK
+        int responsible_id FK
         int domain_id FK
         int user_id FK
         int other_user
@@ -7217,6 +7296,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string name
         string type
         text description
+        int owner_id FK
+        int responsible_id FK
         int site_id FK
         int building_id FK
         int bay_id FK
@@ -7238,7 +7319,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         int site_id FK
         int building_id FK
         int bay_id FK
-        string responsible
+        int owner_id FK
+        int responsible_id FK
         string address_ip
         string domain
         string vendor
@@ -7254,6 +7336,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         string vendor
         string product
@@ -7271,6 +7355,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -7287,6 +7373,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -7305,6 +7393,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -7322,6 +7412,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string name
         int icon_id
         text description
+        int owner_id FK
+        int responsible_id FK
         string type
         int site_id FK
         int building_id FK
@@ -7339,6 +7431,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string color
         string attributes
         text description
+        int owner_id FK
+        int responsible_id FK
         int device_src_id FK
         string src_id
         int device_dst_id FK
@@ -7351,6 +7445,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         list lans
         list mans
         timestamp created_at
@@ -7361,6 +7457,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         int id PK
         string ext_refs
         string name
+        int owner_id FK
+        int responsible_id FK
         int parent_man_id FK
         timestamp created_at
         timestamp updated_at
@@ -7371,6 +7469,8 @@ In the app, a VLAN can be linked to a logic switch from these two objects.</p>
         string ext_refs
         string name
         text description
+        int owner_id FK
+        int responsible_id FK
         list mans
         list wans
         timestamp created_at
@@ -7482,6 +7582,16 @@ belong to other views and are therefore not represented in this diagram.</em></p
 <td style="text-align: left;">Description of the site</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">created_at</td>
 <td style="text-align: left;">timestamp</td>
 <td style="text-align: left;">Date of creation</td>
@@ -7560,6 +7670,16 @@ belong to other views and are therefore not represented in this diagram.</em></p
 <td style="text-align: left;">Description of the building</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">site_id</td>
 <td style="text-align: left;">int unsigned</td>
 <td style="text-align: left;">Reference to the site</td>
@@ -7632,6 +7752,16 @@ room.</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of the rack</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">building_id</td>
@@ -7834,9 +7964,14 @@ room.</p>
 <td style="text-align: left;">Date of server upgrade</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Person/Team responsible for the server</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (replaces the former <code>responsible</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">site_id</td>
@@ -8018,9 +8153,14 @@ have been gathered into the following table:</p>
 <td style="text-align: left;">Type / model of workstation</td>
 </tr>
 <tr>
-<td style="text-align: left;">entity_id</td>
+<td style="text-align: left;">owner_id</td>
 <td style="text-align: left;">int unsigned</td>
-<td style="text-align: left;">ID of the related entity</td>
+<td style="text-align: left;">Owner entity, user of the workstation (formerly <code>entity_id</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity</td>
 </tr>
 <tr>
 <td style="text-align: left;">domain_id</td>
@@ -8273,6 +8413,16 @@ network (SAN), hard disk...</p>
 <td style="text-align: left;">Description of the storage infrastructure</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">icon_id</td>
 <td style="text-align: left;">int unsigned</td>
 <td style="text-align: left;">Reference to a specific icon</td>
@@ -8432,9 +8582,14 @@ scanner, etc.).</p>
 <td style="text-align: left;">Reference to rack</td>
 </tr>
 <tr>
-<td style="text-align: left;">responsible</td>
-<td style="text-align: left;">varchar(255)</td>
-<td style="text-align: left;">Internal responsible of this peripheral</td>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (replaces the former <code>responsible</code> text)</td>
 </tr>
 <tr>
 <td style="text-align: left;">address_ip</td>
@@ -8535,6 +8690,16 @@ scanner, etc.).</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of telephone</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">type</td>
@@ -8672,6 +8837,16 @@ with a network switch (either physical or logical) through a physical link objec
 <td style="text-align: left;">Description of physical switch</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">type</td>
 <td style="text-align: left;">varchar(255)</td>
 <td style="text-align: left;">Type / model of physical switch</td>
@@ -8800,6 +8975,16 @@ with a network switch (either physical or logical) through a physical link objec
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of physical router</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">type</td>
@@ -8944,6 +9129,16 @@ A VLAN can be linked to a physical router from a physical router object.</p>
 <td style="text-align: left;">Description of WiFi hotspot</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">type</td>
 <td style="text-align: left;">varchar(255)</td>
 <td style="text-align: left;">Type / model of WiFi hotspot</td>
@@ -9071,6 +9266,16 @@ information system security.</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of security device</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">type</td>
@@ -9209,6 +9414,16 @@ A logic flow describes a relationship at layers 3 and 4 of the OSI model.</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of the link</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><em>device</em>_src_id</td>
@@ -9397,6 +9612,16 @@ or LANs.</p>
 <td style="text-align: left;">IDs List of related MANs</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">created_at</td>
 <td style="text-align: left;">timestamp</td>
 <td style="text-align: left;">Date of creation</td>
@@ -9463,6 +9688,16 @@ interconnect LANs.</p>
 <td style="text-align: left;">ID of the parent of this MAN</td>
 </tr>
 <tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
+</tr>
+<tr>
 <td style="text-align: left;">created_at</td>
 <td style="text-align: left;">timestamp</td>
 <td style="text-align: left;">Date of creation</td>
@@ -9526,6 +9761,16 @@ A LAN can be linked to a MAN from a MAN object.</p>
 <td style="text-align: left;">description</td>
 <td style="text-align: left;">longtext</td>
 <td style="text-align: left;">Description of LAN</td>
+</tr>
+<tr>
+<td style="text-align: left;">owner_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Owner entity (reference to entities)</td>
+</tr>
+<tr>
+<td style="text-align: left;">responsible_id</td>
+<td style="text-align: left;">int unsigned</td>
+<td style="text-align: left;">Responsible entity (reference to entities)</td>
 </tr>
 <tr>
 <td style="text-align: left;">mans</td>

@@ -2089,6 +2089,38 @@ Les routes sont définies dans : <code>/routes/api.php</code>.</p>
 <li>Pour obtenir la représentation complète d’un objet, utiliser son endpoint individuel.  </li>
 <li>Pour visualiser le modèle de données associé à une API, cliquer sur son nom dans l’interface.</li>
 </ul>
+<h4 id="entites-proprietaire-et-responsable">Entités propriétaire et responsable<a class="headerlink" href="#entites-proprietaire-et-responsable" title="Permanent link">&para;</a></h4>
+<p>Les sites, bâtiments, baies, serveurs physiques, commutateurs, routeurs, équipements de
+sécurité, infrastructures de stockage, bornes WiFi, périphériques, téléphones, postes de
+travail, liens physiques, clusters, serveurs logiques, sous-réseaux, VLAN, réseaux, WAN,
+MAN, LAN, applications, bases de données et blocs applicatifs portent deux références vers
+des entités :</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>owner_id</code></td>
+<td>Entité propriétaire ou bénéficiaire de l'objet (client, filiale, service ; <em>tenant</em> NetBox)</td>
+</tr>
+<tr>
+<td><code>responsible_id</code></td>
+<td>Entité responsable de l'administration de l'objet (<em>owner</em> NetBox)</td>
+</tr>
+</tbody>
+</table>
+<p>Les deux champs sont des entiers facultatifs. L'entité doit exister, ne pas être supprimée
+et être visible par l'utilisateur de l'API (mêmes règles de périmètre que dans
+l'interface) : sinon la requête est rejetée avec un code <code>422</code>. Les entités sont chargées
+avec <code>include=owner,responsibleEntity</code>.</p>
+<p>Ces champs remplacent <code>workstations.entity_id</code>, <code>applications.entity_resp_id</code>,
+<code>databases.entity_resp_id</code> et les champs texte <code>responsible</code>, <code>responsible_exp</code> et
+<code>responsible_sec</code> des objets ci-dessus, qui ne sont plus acceptés (voir le CHANGELOG pour
+la table de correspondance).</p>
 <h3 id="les-points-de-terminaison-du-rgpd">Les points de terminaison du RGPD<a class="headerlink" href="#les-points-de-terminaison-du-rgpd" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="../model/#registre"><img src="/mercator/images/get.png" width="30"> /api/data-processings</a></li>

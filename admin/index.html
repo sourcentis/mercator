@@ -1486,6 +1486,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#migration-of-the-responsible-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration of the responsible fields
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#summary-table" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1788,6 +1799,17 @@
     <span class="md-ellipsis">
       
         Monarc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-of-the-responsible-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration of the responsible fields
       
     </span>
   </a>
@@ -2355,6 +2377,33 @@
 <p>The <strong>Test connection</strong> button checks the authentication. The <strong>Reset link</strong> block shows the currently linked analysis (ANR), the date of the last synchronisation and the number of tracked objects; it removes this local link without changing anything in Monarc.</p>
 <p>See the <a href="../monarc/">Monarc integration</a> page.</p>
 <hr />
+<h2 id="migration-of-the-responsible-fields">Migration of the responsible fields<a class="headerlink" href="#migration-of-the-responsible-fields" title="Permanent link">&para;</a></h2>
+<p>In earlier versions, the responsible of several objects (physical servers,
+peripherals, subnetworks, networks, applications, databases, application blocks) was a
+free-text field. The upgrade converts these values into references to entities (see
+<a href="../model/#owner-responsible">owner and responsible entities</a>):</p>
+<ul>
+<li>the value is split on <code>,</code> and <code>;</code>; the first value is looked up by name (case and
+  spaces ignored, deleted entities excluded) among the entities of the object's
+  perimeter, and the entity is <strong>created</strong> when it does not exist, with the description
+  <em>Créée automatiquement lors de la migration du champ responsable</em>;</li>
+<li>the other values are appended to the object's description (<em>Responsables d'origine :
+  …</em>) so that nothing is lost;</li>
+<li>applications and databases keep the responsible entity they already had; their text
+  values that differ from it are appended to the description.</li>
+</ul>
+<p>A summary (migrated rows, entities found and created) is written to
+<code>storage/logs/responsible-migration.log</code>. <strong>Back up the database before upgrading.</strong></p>
+<p>After the upgrade, review the result with:</p>
+<div class="highlight"><pre><span></span><code>php<span class="w"> </span>artisan<span class="w"> </span>mercator:check-responsible-migration
+</code></pre></div>
+<p>The command lists, for each migrated field, the text values that do not match the
+referenced entity, then the entities created automatically. Those created from the
+applications' responsible field are listed apart: this field often held person names,
+which you may prefer to rename, merge with an existing entity or delete. The <code>--all</code>
+option also lists the rows whose text matches the entity.</p>
+<p>The former text columns are kept read-only in this version and will be removed in the
+next one.</p>
 <h2 id="summary-table">Summary Table<a class="headerlink" href="#summary-table" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

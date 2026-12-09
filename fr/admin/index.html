@@ -1486,6 +1486,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#migration-des-champs-responsable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration des champs responsable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tableau-recapitulatif" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1788,6 +1799,17 @@
     <span class="md-ellipsis">
       
         Monarc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-des-champs-responsable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration des champs responsable
       
     </span>
   </a>
@@ -2355,6 +2377,34 @@
 <p>Le bouton <strong>Tester la connexion</strong> vérifie l'authentification. Le bloc <strong>Réinitialiser la liaison</strong> affiche l'analyse (ANR) actuellement liée, la date de la dernière synchronisation et le nombre d'objets suivis ; il permet de supprimer cette liaison locale sans rien modifier dans Monarc.</p>
 <p>Voir la page <a href="../monarc/">Intégration Monarc</a>.</p>
 <hr />
+<h2 id="migration-des-champs-responsable">Migration des champs responsable<a class="headerlink" href="#migration-des-champs-responsable" title="Permanent link">&para;</a></h2>
+<p>Dans les versions précédentes, le responsable de plusieurs objets (serveurs physiques,
+périphériques, sous-réseaux, réseaux, applications, bases de données, blocs applicatifs)
+était un champ texte libre. La mise à jour convertit ces valeurs en références vers des
+entités (voir <a href="../model/#owner-responsible">entités propriétaire et responsable</a>) :</p>
+<ul>
+<li>la valeur est découpée sur <code>,</code> et <code>;</code> ; la première valeur est recherchée par nom (sans
+  tenir compte de la casse ni des espaces, entités supprimées exclues) parmi les entités du
+  périmètre de l'objet, et l'entité est <strong>créée</strong> si elle n'existe pas, avec la description
+  <em>Créée automatiquement lors de la migration du champ responsable</em> ;</li>
+<li>les autres valeurs sont ajoutées à la description de l'objet (<em>Responsables d'origine :
+  …</em>) pour ne rien perdre ;</li>
+<li>les applications et bases de données conservent l'entité responsable qu'elles avaient
+  déjà ; leurs valeurs texte différentes de cette entité sont ajoutées à la description.</li>
+</ul>
+<p>Un récapitulatif (lignes migrées, entités retrouvées et créées) est écrit dans
+<code>storage/logs/responsible-migration.log</code>. <strong>Faites une sauvegarde de la base avant la mise
+à jour.</strong></p>
+<p>Après la mise à jour, contrôlez le résultat avec :</p>
+<div class="highlight"><pre><span></span><code>php<span class="w"> </span>artisan<span class="w"> </span>mercator:check-responsible-migration
+</code></pre></div>
+<p>La commande liste, pour chaque champ migré, les valeurs texte qui ne correspondent pas à
+l'entité référencée, puis les entités créées automatiquement. Celles créées depuis le
+responsable des applications sont listées à part : ce champ contenait souvent des noms de
+personnes, que vous pouvez renommer, fusionner avec une entité existante ou supprimer.
+L'option <code>--all</code> liste aussi les lignes dont le texte correspond à l'entité.</p>
+<p>Les anciennes colonnes texte sont conservées en lecture seule dans cette version et seront
+supprimées dans la suivante.</p>
 <h2 id="tableau-recapitulatif">Tableau récapitulatif<a class="headerlink" href="#tableau-recapitulatif" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
