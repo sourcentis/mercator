@@ -23,7 +23,7 @@ class ApplicationBlockController extends Controller
             abort(Response::HTTP_FORBIDDEN, '403 Forbidden');
         }
 
-        $applicationBlocks = ApplicationBlock::with('applications')
+        $applicationBlocks = ApplicationBlock::with('applications', 'responsibleEntity:id,name')
             ->when(request('search'), function ($q, $search) {
                 $q->where(function ($q) use ($search) {
                     foreach (ApplicationBlock::$searchable as $field) {

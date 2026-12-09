@@ -184,6 +184,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => null, 'fields' => ['serial_number', 'install_date', 'warranty_end_date', 'end_of_life_date']])
+        @include('partials.ownership-fields', ['object' => null])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.wifi-terminals.index') }}">

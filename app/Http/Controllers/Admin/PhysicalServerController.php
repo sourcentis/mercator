@@ -43,6 +43,7 @@ class PhysicalServerController extends Controller
             })
             ->orderBy('name')
 
+            ->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when($allowedIds !== null, fn ($q) => $q->whereIn('id', $allowedIds))->paginate($this->resolvePerPage());
 
         return view('admin.physicalServers.index', compact('physicalServers'));
@@ -63,7 +64,6 @@ class PhysicalServerController extends Controller
         // List
         $application_list = Application::orderBy('name')->pluck('name', 'id');
         $operating_system_list = PhysicalServer::select('operating_system')->where('operating_system', '<>', null)->distinct()->orderBy('operating_system')->pluck('operating_system');
-        $responsible_list = PhysicalServer::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $type_list = PhysicalServer::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $logical_server_list = LogicalServer::orderBy('name')->pluck('name', 'id');
         $attributes_list = $this->getAttributes();
@@ -80,7 +80,6 @@ class PhysicalServerController extends Controller
                 'bayBuildingMap',
                 'application_list',
                 'operating_system_list',
-                'responsible_list',
                 'type_list',
                 'logical_server_list',
                 'attributes_list'
@@ -103,7 +102,6 @@ class PhysicalServerController extends Controller
         // List
         $application_list = Application::orderBy('name')->pluck('name', 'id');
         $operating_system_list = PhysicalServer::select('operating_system')->where('operating_system', '<>', null)->distinct()->orderBy('operating_system')->pluck('operating_system');
-        $responsible_list = PhysicalServer::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $type_list = PhysicalServer::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $logical_server_list = LogicalServer::orderBy('name')->pluck('name', 'id');
         $attributes_list = $this->getAttributes();
@@ -137,7 +135,6 @@ class PhysicalServerController extends Controller
                 'bayBuildingMap',
                 'application_list',
                 'operating_system_list',
-                'responsible_list',
                 'type_list',
                 'logical_server_list',
                 'attributes_list'
@@ -179,7 +176,6 @@ class PhysicalServerController extends Controller
 
         // List
         $operating_system_list = PhysicalServer::select('operating_system')->where('operating_system', '<>', null)->distinct()->orderBy('operating_system')->pluck('operating_system');
-        $responsible_list = PhysicalServer::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $type_list = PhysicalServer::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $application_list = Application::orderBy('name')->pluck('name', 'id');
         $logical_server_list = LogicalServer::orderBy('name')->pluck('name', 'id');
@@ -199,7 +195,6 @@ class PhysicalServerController extends Controller
                 'bayBuildingMap',
                 'application_list',
                 'logical_server_list',
-                'responsible_list',
                 'operating_system_list',
                 'type_list',
                 'physicalServer',

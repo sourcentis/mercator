@@ -108,18 +108,6 @@
                     <span class="help-block">{{ trans('cruds.applicationBlock.fields.description_helper') }}</span>
                 </div>
 
-                <div class="form-group">
-                    <label class="label-maturity-2" class="recommended"
-                           for="responsible">{{ trans('cruds.applicationBlock.fields.responsible') }}</label>
-                    <input class="form-control {{ $errors->has('responsible') ? 'is-invalid' : '' }}" type="text"
-                           name="responsible" id="responsible" value="{{ old('responsible', '') }}">
-                    @if($errors->has('responsible'))
-                        <div class="invalid-feedback">
-                            {{ $errors->first('responsible') }}
-                        </div>
-                    @endif
-                    <span class="help-block">{{ trans('cruds.applicationBlock.fields.responsible_helper') }}</span>
-                </div>
 
                 <div class="form-group">
                     <label class="label-maturity-2"
@@ -142,6 +130,7 @@
                     <span class="help-block">{{ trans('cruds.applicationBlock.fields.applications_helper') }}</span>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => null, 'maturity' => ['responsible_id' => 'label-maturity-2']])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.application-blocks.index') }}">

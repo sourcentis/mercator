@@ -153,6 +153,19 @@ GET /api/activities?filter[search]=backup&filter[recovery_time_objective_lte]=8
 GET /api/activities?filter[actors.email]=admin&include=actors
 ```
 
+#### Owner and responsible entities
+
+```http
+# Physical servers owned by entity 12
+GET /api/physical-servers?filter[owner_id]=12
+
+# Applications administered by entity 7, with the entities
+GET /api/applications?filter[responsible_id]=7&include=owner,responsibleEntity
+
+# Workstations without owner
+GET /api/workstations?filter[owner_id_null]=true
+```
+
 #### Advanced Filters
 
 ```http

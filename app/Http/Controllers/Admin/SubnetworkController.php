@@ -25,7 +25,7 @@ class SubnetworkController extends Controller
             abort(Response::HTTP_FORBIDDEN, '403 Forbidden');
         }
 
-        $subnetworks = Subnetwork::query()
+        $subnetworks = Subnetwork::query()->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->with('network', 'vlan')
             ->when(request('search'), function ($q, $search) {
                 $q->where(function ($q) use ($search) {
@@ -60,12 +60,12 @@ class SubnetworkController extends Controller
      * Display the form to create a new Subnetwork and prepare selection lists for the view.
      *
      * Prepares ordered lists for gateways, vlans, networks, subnetworks and distinct non-null
-     * values for ip_allocation_type, responsible_exp, dmz, wifi, and zone. Aborts with HTTP 403
+     * values for ip_allocation_type, dmz, wifi, and zone. Aborts with HTTP 403
      * if the current user is not authorized to create subnetworks.
      *
      * @return View The create view populated with the prepared lists:
      *              `gateways`, `vlans`, `networks`, `subnetworks`,
-     *              `ip_allocation_type_list`, `responsible_exp_list`,
+     *              `ip_allocation_type_list`,
      *              `dmz_list`, `wifi_list`, and `zone_list`.
      */
     public function create()
@@ -80,7 +80,6 @@ class SubnetworkController extends Controller
 
         // lists
         $ip_allocation_type_list = Subnetwork::select('ip_allocation_type')->where('ip_allocation_type', '<>', null)->distinct()->orderBy('ip_allocation_type')->pluck('ip_allocation_type');
-        $responsible_exp_list = Subnetwork::select('responsible_exp')->where('responsible_exp', '<>', null)->distinct()->orderBy('responsible_exp')->pluck('responsible_exp');
         $dmz_list = Subnetwork::select('dmz')->where('dmz', '<>', null)->distinct()->orderBy('dmz')->pluck('dmz');
         $wifi_list = Subnetwork::select('wifi')->where('wifi', '<>', null)->distinct()->orderBy('wifi')->pluck('wifi');
         $zone_list = Subnetwork::select('zone')->where('zone', '<>', null)->distinct()->orderBy('zone')->pluck('zone');
@@ -95,7 +94,6 @@ class SubnetworkController extends Controller
                 'networks',
                 'subnetworks',
                 'ip_allocation_type_list',
-                'responsible_exp_list',
                 'dmz_list',
                 'wifi_list',
                 'zone_list',
@@ -126,7 +124,6 @@ class SubnetworkController extends Controller
 
         // lists
         $ip_allocation_type_list = Subnetwork::select('ip_allocation_type')->where('ip_allocation_type', '<>', null)->distinct()->orderBy('ip_allocation_type')->pluck('ip_allocation_type');
-        $responsible_exp_list = Subnetwork::select('responsible_exp')->where('responsible_exp', '<>', null)->distinct()->orderBy('responsible_exp')->pluck('responsible_exp');
         $dmz_list = Subnetwork::select('dmz')->where('dmz', '<>', null)->distinct()->orderBy('dmz')->pluck('dmz');
         $wifi_list = Subnetwork::select('wifi')->where('wifi', '<>', null)->distinct()->orderBy('wifi')->pluck('wifi');
         $zone_list = Subnetwork::select('zone')->where('zone', '<>', null)->distinct()->orderBy('zone')->pluck('zone');
@@ -144,7 +141,6 @@ class SubnetworkController extends Controller
                 'networks',
                 'subnetworks',
                 'ip_allocation_type_list',
-                'responsible_exp_list',
                 'dmz_list',
                 'wifi_list',
                 'zone_list',

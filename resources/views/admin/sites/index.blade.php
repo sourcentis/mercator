@@ -44,6 +44,12 @@
                         <th>
                             {{ trans('cruds.site.fields.buildings') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -90,6 +96,16 @@
                                     @endif
                                 @endforeach
                             </td>
+                            <td>
+                                @if ($site->owner !== null)
+                                    <x-show-link :model="$site->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($site->responsibleEntity !== null)
+                                    <x-show-link :model="$site->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('site_show')
                                     <a class="btn btn-xs btn-primary" href="{{ route('admin.sites.show', $site->id) }}">
@@ -134,7 +150,7 @@
     'URL' => route('admin.sites.massDestroy'),
     'canDelete' => auth()->user()->can('site_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity'],
 ));
 </script>
 @endsection

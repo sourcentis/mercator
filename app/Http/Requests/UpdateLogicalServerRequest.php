@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
 use App\Rules\IPList;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateLogicalServerRequest extends BaseFormRequest
@@ -22,6 +23,7 @@ class UpdateLogicalServerRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('logical_server')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',

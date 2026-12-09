@@ -161,14 +161,6 @@
                 </tr>
                 <tr>
                     <th>
-                        {{ trans('cruds.physicalServer.fields.responsible') }}
-                    </th>
-                    <td colspan="5">
-                        {{ $physicalServer->responsible }}
-                    </td>
-                </tr>
-                <tr>
-                    <th>
                         {{ trans('cruds.physicalServer.fields.clusters') }}
                     </th>
                     <td>

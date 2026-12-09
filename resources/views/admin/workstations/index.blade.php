@@ -66,6 +66,12 @@
                         <th data-column="address_ip">
                             {{ trans('cruds.workstation.fields.address_ip') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -135,6 +141,16 @@
                             <td>
                                 {{ $workstation->address_ip }}
                             </td>
+                            <td>
+                                @if ($workstation->owner !== null)
+                                    <x-show-link :model="$workstation->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($workstation->responsibleEntity !== null)
+                                    <x-show-link :model="$workstation->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('workstation_show')
                                     <a class="btn btn-xs btn-primary"
@@ -182,7 +198,7 @@
             'URL' => route('admin.workstations.massDestroy'),
             'canDelete' => auth()->user()->can('workstation_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description', 'manufacturer', 'model', 'address_ip'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'description', 'manufacturer', 'model', 'address_ip', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

@@ -53,3 +53,4 @@
     </td>
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $physicalServer])

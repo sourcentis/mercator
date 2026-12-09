@@ -475,6 +475,7 @@
                     </div>
                 </div>
                 @endcan
+        @include('partials.ownership-fields', ['object' => null])
             </div>
             <!---------------------------------------------------------------------------------------------------->
             <div class="form-group">

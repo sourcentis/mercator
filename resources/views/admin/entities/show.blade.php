@@ -46,6 +46,7 @@
             'withLink' => false,
         ])
     </div>
+    @include('partials.ownership-objects', ['entity' => $entity])
     @include('admin._footer', ['model' => $entity])
 </div>
 

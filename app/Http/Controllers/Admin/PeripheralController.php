@@ -41,6 +41,7 @@ class PeripheralController extends Controller
             })
             ->orderBy('name')
 
+            ->with(['owner:id,name', 'responsibleEntity:id,name'])
             ->when($allowedIds !== null, fn ($q) => $q->whereIn('id', $allowedIds))->paginate($this->resolvePerPage());
 
         return view('admin.peripherals.index', compact('peripherals'));
@@ -62,7 +63,6 @@ class PeripheralController extends Controller
         // lists
         $type_list = Peripheral::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $domains = DB::table('domains')->select('id', 'name')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
-        $responsible_list = Peripheral::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $attributes_list = $this->getAttributes();
 
         return view(
@@ -78,7 +78,6 @@ class PeripheralController extends Controller
                 'icons',
                 'type_list',
                 'domains',
-                'responsible_list',
                 'attributes_list'
             )
         );
@@ -100,7 +99,6 @@ class PeripheralController extends Controller
         // lists
         $type_list = Peripheral::query()->select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $domains = DB::table('domains')->select('id', 'name')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
-        $responsible_list = Peripheral::query()->select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $attributes_list = $this->getAttributes();
 
         // Get Peripheral
@@ -131,7 +129,6 @@ class PeripheralController extends Controller
                 'icons',
                 'type_list',
                 'domains',
-                'responsible_list',
                 'attributes_list'
             )
         );
@@ -173,7 +170,6 @@ class PeripheralController extends Controller
         // lists
         $type_list = Peripheral::select('type')->where('type', '<>', null)->distinct()->orderBy('type')->pluck('type');
         $domains = DB::table('domains')->select('id', 'name')->orderBy('name')->pluck('name', 'id')->prepend(trans('global.pleaseSelect'), '');
-        $responsible_list = Peripheral::select('responsible')->where('responsible', '<>', null)->distinct()->orderBy('responsible')->pluck('responsible');
         $attributes_list = $this->getAttributes();
 
         $peripheral->load('site', 'building', 'bay', 'domain');
@@ -192,7 +188,6 @@ class PeripheralController extends Controller
                 'peripheral',
                 'type_list',
                 'domains',
-                'responsible_list',
                 'attributes_list'
             )
         );

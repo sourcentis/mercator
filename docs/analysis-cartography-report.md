@@ -66,7 +66,7 @@ Sauf mention contraire : le bloc `@if($withLink)` (lien d'édition vers la page 
 | 7 | `cruds.entity.fields.contact_point` | HTML riche | `contact_point` | |
 | 8 | `cruds.entity.fields.relations` | liste de liens couplés (Relation + Entity destination/source) | `sourceRelations`, `destinationRelations` (HasMany) | |
 | 9 | `cruds.entity.fields.processes` | liste de liens (Process) | `processes` (BelongsToMany) | → vue Système d'information |
-| 10 | `cruds.entity.fields.exploits` | liste de liens (Application + Database) | `respApplications`, `databases` (HasMany) | → vue Applicatif |
+| 10 | `cruds.entity.fields.exploits` | liste de liens (Application + Database) | `responsibleApplications`, `responsibleDatabases` (HasMany) | → vue Applicatif |
 
 Note : `is_external` a été supprimé ; le caractère externe d'une entité est désormais porté par l'attribut `extern` dans le champ `attributes`, exposé via `Entity::isExternal()`.
 
@@ -243,7 +243,7 @@ Partial :
 | # | Libellé (clé) | Type | Source | Notes |
 |---|---|---|---|---|
 | 6 | `responsible` | texte | `responsible` | |
-| 7 | `entity_resp` | lien (Entity) | `entityResp` (BelongsTo) | → Écosystème |
+| 7 | `entity_resp` | lien (Entity) | `responsibleEntity` (BelongsTo) | → Écosystème |
 | 8 | `entities` | liste de liens (Entity) | `entities` (BelongsToMany) | → Écosystème |
 | 9 | `functional_referent` | texte | `functional_referent` | |
 | 10 | `editor` | texte | `editor` | |
@@ -297,7 +297,7 @@ Pas d'écran propre, imbriqué sous `Application` (ligne 15) uniquement, actuell
 | 1 | `cruds.database.fields.name` / `.type` | texte | `name`, `type` | |
 | 2 | `cruds.database.fields.description` | HTML riche + icône | `description`, `icon_id` (fallback `/images/database.png`) | |
 | 3 | `cruds.database.fields.entities` | badges (pas des liens ici) | `entities` (BelongsToMany) | → Écosystème |
-| 4 | `cruds.database.fields.entity_resp` | texte (pas un lien) | `entityResp` (BelongsTo) | → Écosystème |
+| 4 | `cruds.database.fields.entity_resp` | texte (pas un lien) | `responsibleEntity` (BelongsTo) | → Écosystème |
 | 5 | `cruds.database.fields.responsible` | texte | `responsible` | |
 | 6 | `cruds.database.fields.informations` | liste de liens (Information) | `informations` (BelongsToMany) | → Système d'information |
 | 7 | `cruds.database.fields.applications` | liste de liens (Application) | `applications` (BelongsToMany) | |

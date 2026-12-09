@@ -48,6 +48,12 @@
                         <th>
                             {{ trans('cruds.bay.fields.building') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -97,6 +103,16 @@
                                     <x-show-link :model="$bay->building" />
                                 @endif
                             </td>
+                            <td>
+                                @if ($bay->owner !== null)
+                                    <x-show-link :model="$bay->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($bay->responsibleEntity !== null)
+                                    <x-show-link :model="$bay->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('bay_show')
                                     <a class="btn btn-xs btn-primary" href="{{ route('admin.bays.show', $bay->id) }}">
@@ -142,7 +158,7 @@
             'URL' => route('admin.bays.massDestroy'),
             'canDelete' => auth()->user()->can('bay_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

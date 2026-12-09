@@ -64,6 +64,20 @@ This window contains several options:
 
 📓 The `CSV`, `Excel`, `PDF`, and `Print` buttons allow you to export the entire list or your selection.
 
+### Owner and responsible
+
+The forms of infrastructure objects, applications, databases and application blocks end
+with an **Owner and responsible** block holding two lists:
+
+* **Owner**: the entity the object belongs to or is dedicated to;
+* **Responsible**: the entity that administers the object.
+
+Only the entities visible in your perimeters are offered. The object page shows both
+entities with a link to their page, and an entity's page lists its **owned objects** and
+its **administered objects**, grouped by type. The physical and logical infrastructure, application and database lists have
+**Owner** and **Responsible** columns, hidden by default: display them with the
+`Column Visibility` button. See the [data model](model.md#owner-responsible).
+
 ---
 
 ## Mapping Explorer {#exploration}

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
 use App\Rules\UrlList;
+use App\Rules\VisibleEntity;
 use Gate;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,6 +38,7 @@ class StoreApplicationRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: auth()->user()?->activeOrDefaultPerimeterId();
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',

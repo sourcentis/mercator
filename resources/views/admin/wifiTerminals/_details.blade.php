@@ -55,3 +55,4 @@
     </tr>
     </tbody>
 </table>
+@include('partials.ownership-details', ['object' => $wifiTerminal])

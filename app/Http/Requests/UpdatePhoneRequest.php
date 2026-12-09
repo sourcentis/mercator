@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesLifecycleFields;
 use App\Rules\IPList;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdatePhoneRequest extends BaseFormRequest
@@ -22,6 +23,7 @@ class UpdatePhoneRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('phone')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             ...$this->lifecycleRules(['install_date', 'warranty_end_date', 'end_of_life_date', 'manufacturer', 'model', 'serial_number']),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [

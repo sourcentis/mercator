@@ -42,6 +42,12 @@
                         <th>
                             {{ trans('cruds.lan.fields.description') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -79,6 +85,16 @@
                             </td>
                             <td>
                                 {{ $lan->description }}
+                            </td>
+                            <td>
+                                @if ($lan->owner !== null)
+                                    <x-show-link :model="$lan->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($lan->responsibleEntity !== null)
+                                    <x-show-link :model="$lan->responsibleEntity" />
+                                @endif
                             </td>
                             <td nowrap>
                                 @can('lan_show')
@@ -125,7 +141,7 @@
             'URL' => route('admin.lans.massDestroy'),
             'canDelete' => auth()->user()->can('lan_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

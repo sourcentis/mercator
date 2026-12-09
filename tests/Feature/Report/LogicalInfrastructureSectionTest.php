@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Cluster;
+use App\Models\Entity;
 use App\Models\Gateway;
 use App\Models\LogicalFlow;
 use App\Models\LogicalServer;
@@ -174,5 +175,20 @@ describe('LogicalInfrastructureSection content', function () {
         // Exactly 1 network visible -> falls back to splitting per Subnetwork instead: 1 graph
         // per subnetwork (2), no icons triggered by this scenario.
         expect($mediaSizes)->toHaveCount(2);
+    });
+});
+
+describe('LogicalInfrastructureSection owner / responsible entities', function () {
+    test('renders the network owner and responsible entities under the former labels', function () {
+        $ops = Entity::factory()->create(['name' => 'Network Ops']);
+        $ciso = Entity::factory()->create(['name' => 'CISO Office']);
+        Network::factory()->create(['name' => 'LAN-HQ', 'owner_id' => $ops->id, 'responsible_id' => $ciso->id]);
+
+        [$xml] = renderLogicalInfrastructureSectionXml();
+
+        expect($xml)->toContain(trans('cruds.network.fields.responsible'))
+            ->and($xml)->toContain('Network Ops')
+            ->and($xml)->toContain(trans('cruds.network.fields.responsible_sec'))
+            ->and($xml)->toContain('CISO Office');
     });
 });

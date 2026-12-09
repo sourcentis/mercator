@@ -10,6 +10,7 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,10 +22,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int|null $owner_id
+ * @property int|null $responsible_id (renamed from entity_resp_id)
+ */
 class Application extends Model implements HasIconContract, HasPrefix, HasUniqueIdentifierContract
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'applications';
@@ -40,7 +46,6 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
         'description',
         'comments',
         'vendor',
-        'responsible',
         'editor',
         'functional_referent',
         'status',
@@ -59,6 +64,8 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
     ];
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
@@ -71,13 +78,11 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
         'vendor',
         'product',
         'version',
-        'entity_resp_id',
         'functional_referent',
         'editor',
         'technology',
         'documentation',
         'users',
-        'responsible',
         'security_need_c',
         'security_need_i',
         'security_need_a',
@@ -156,12 +161,6 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
     public function entities(): BelongsToMany
     {
         return $this->belongsToMany(Entity::class)->orderBy('name');
-    }
-
-    /** @return BelongsTo<Entity, $this> */
-    public function entityResp(): BelongsTo
-    {
-        return $this->belongsTo(Entity::class, 'entity_resp_id');
     }
 
     /** @return BelongsToMany<Process, $this> */
@@ -253,7 +252,7 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
     {
         return $query
             ->whereNotNull('description')
-            ->whereNotNull('responsible')
+            ->whereNotNull('responsible_id')
             ->whereNotNull('technology')
             ->whereNotNull('type')
             ->whereNotNull('users')
@@ -266,7 +265,6 @@ class Application extends Model implements HasIconContract, HasPrefix, HasUnique
     public function scopeMaturityLevel2(Builder $query): Builder
     {
         return $query->maturityLevel1()
-            ->whereNotNull('entity_resp_id')
             ->whereNotNull('security_need_c')
             ->whereNotNull('security_need_i')
             ->whereNotNull('security_need_a')

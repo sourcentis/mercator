@@ -272,6 +272,40 @@ See the [Monarc integration](monarc.md) page.
 
 ---
 
+## Migration of the responsible fields
+
+In earlier versions, the responsible of several objects (physical servers,
+peripherals, subnetworks, networks, applications, databases, application blocks) was a
+free-text field. The upgrade converts these values into references to entities (see
+[owner and responsible entities](model.md#owner-responsible)):
+
+* the value is split on `,` and `;`; the first value is looked up by name (case and
+  spaces ignored, deleted entities excluded) among the entities of the object's
+  perimeter, and the entity is **created** when it does not exist, with the description
+  *Créée automatiquement lors de la migration du champ responsable*;
+* the other values are appended to the object's description (*Responsables d'origine :
+  …*) so that nothing is lost;
+* applications and databases keep the responsible entity they already had; their text
+  values that differ from it are appended to the description.
+
+A summary (migrated rows, entities found and created) is written to
+`storage/logs/responsible-migration.log`. **Back up the database before upgrading.**
+
+After the upgrade, review the result with:
+
+```bash
+php artisan mercator:check-responsible-migration
+```
+
+The command lists, for each migrated field, the text values that do not match the
+referenced entity, then the entities created automatically. Those created from the
+applications' responsible field are listed apart: this field often held person names,
+which you may prefer to rename, merge with an existing entity or delete. The `--all`
+option also lists the rows whose text matches the entity.
+
+The former text columns are kept read-only in this version and will be removed in the
+next one.
+
 ## Summary Table
 
 | Tab          | Parameter | Description | Default |

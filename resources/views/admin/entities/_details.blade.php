@@ -168,7 +168,7 @@
         <tr>
             <th>{{ trans('cruds.entity.fields.exploits') }}</th>
             <td colspan="7">
-                @foreach($entity->respApplications as $application)
+                @foreach($entity->responsibleApplications as $application)
                     @canShow($application)
                         <a href="/admin/applications/{{$application->id}}">{{$application->name}}</a>
                     @elsecanShow
@@ -179,12 +179,12 @@
                     @endif
                 @endforeach
                 @if (
-                    ($entity->respApplications->count()>0)&&
-                    ($entity->databases->count()>0)
+                    ($entity->responsibleApplications->count()>0)&&
+                    ($entity->responsibleDatabases->count()>0)
                     )
                     ,<br>
                 @endif
-                @foreach($entity->databases as $database)
+                @foreach($entity->responsibleDatabases as $database)
                     @canShow($database)
                         <a href="/admin/databases/{{$database->id}}">{{$database->name}}</a>
                     @elsecanShow

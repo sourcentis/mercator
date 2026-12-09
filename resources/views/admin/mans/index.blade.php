@@ -51,6 +51,12 @@
                         <th>
                             {{ trans('cruds.man.fields.lans') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -100,6 +106,16 @@
                                 @if(!$loop->last), @endif
                                 @endforeach
                             </td>
+                            <td>
+                                @if ($man->owner !== null)
+                                    <x-show-link :model="$man->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($man->responsibleEntity !== null)
+                                    <x-show-link :model="$man->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('man_show')
                                     <a class="btn btn-xs btn-primary" href="{{ route('admin.mans.show', $man->id) }}">
@@ -142,7 +158,7 @@
     'URL' => route('admin.mans.massDestroy'),
     'canDelete' => auth()->user()->can('man_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes']
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity']
 ));
 </script>
 @endsection

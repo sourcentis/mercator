@@ -10,24 +10,28 @@ use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasCartographers;
 use App\Traits\HasIcon;
+use App\Traits\HasOwnerAndResponsible;
 use App\Traits\HasPerimeter;
 use App\Traits\HasUniqueIdentifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * App\Database
+ *
+ * @property int|null $owner_id
+ * @property int|null $responsible_id (renamed from entity_resp_id)
  */
 class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIdentifierContract
 {
     use Auditable, Blameable, HasFactory, HasIcon, HasUniqueIdentifier, SoftDeletes;
     use HasCartographers;
+    use HasOwnerAndResponsible;
     use HasPerimeter;
 
     public $table = 'databases';
@@ -39,7 +43,6 @@ class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIde
     public static array $searchable = [
         'name',
         'description',
-        'responsible',
         'type',
         'attributes',
     ];
@@ -51,6 +54,8 @@ class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIde
     ];
 
     protected $fillable = [
+        'owner_id',
+        'responsible_id',
         'perimeter_id',
         'ext_refs',
         'name',
@@ -58,8 +63,6 @@ class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIde
         'attributes',
         'icon_id',
         'description',
-        'entity_resp_id',
-        'responsible',
         'security_need_c',
         'security_need_i',
         'security_need_a',
@@ -103,12 +106,6 @@ class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIde
         return $this->belongsToMany(Entity::class)->orderBy('name');
     }
 
-    /** @return BelongsTo<Entity, $this> */
-    public function entityResp(): BelongsTo
-    {
-        return $this->belongsTo(Entity::class, 'entity_resp_id');
-    }
-
     /** @return BelongsToMany<Information, $this> */
     public function informations(): BelongsToMany
     {
@@ -132,8 +129,7 @@ class Database extends Model implements HasIconContract, HasPrefix, HasUniqueIde
     {
         return $query
             ->whereNotNull('description')
-            ->whereNotNull('entity_resp_id')
-            ->whereNotNull('responsible')
+            ->whereNotNull('responsible_id')
             ->whereNotNull('type');
     }
 

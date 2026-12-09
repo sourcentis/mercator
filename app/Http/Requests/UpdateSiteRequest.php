@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateSiteRequest extends BaseFormRequest
@@ -21,6 +22,7 @@ class UpdateSiteRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('site')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:3',

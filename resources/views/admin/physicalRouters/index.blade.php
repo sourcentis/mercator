@@ -54,6 +54,12 @@
                         <th>
                             {{ trans('cruds.physicalRouter.fields.routers') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -114,6 +120,16 @@
                                     <x-show-link :model="$router" />@if(!$loop->last), @endif
                                 @endforeach
                             </td>
+                            <td>
+                                @if ($physicalRouter->owner !== null)
+                                    <x-show-link :model="$physicalRouter->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($physicalRouter->responsibleEntity !== null)
+                                    <x-show-link :model="$physicalRouter->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('physical_router_show')
                                     <a class="btn btn-xs btn-primary"
@@ -161,7 +177,7 @@
             'URL' => route('admin.physical-routers.massDestroy'),
             'canDelete' => auth()->user()->can('physical_router_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'type', 'attributes'],
+    'hiddenColumns' => ['perimeter', 'type', 'attributes', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

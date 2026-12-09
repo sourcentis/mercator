@@ -194,42 +194,6 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="form-group">
-                            <label class="label-maturity-2"
-                                   for="responsible">{{ trans('cruds.application.fields.responsible') }}</label>
-                            <select class="form-control select2-free {{ $errors->has('responsible') ? 'is-invalid' : '' }}"
-                                    name="responsibles[]" id="responsibles" multiple>
-                                @foreach($responsible_list as $resp)
-                                    <option {{ in_array($resp, old('responsibles', array_map('trim', explode(',', $application->responsible ?? ''))), true) ? 'selected' : '' }}>{{$resp}}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('responsible'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('responsible') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.application.fields.responsible_helper') }}</span>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="form-group">
-                            <label class="label-maturity-2" for="entity_resp_id">{{ trans('cruds.application.fields.entity_resp') }}</label>
-                            <select class="form-control select2 {{ $errors->has('entity_resp') ? 'is-invalid' : '' }}"
-                                    name="entity_resp_id" id="entity_resp_id">
-                                <option value="">...</option>
-                                @foreach($entities as $id => $name)
-                                    <option value="{{ $id }}" {{ ($application->entityResp ? $application->entityResp->id : old('entity_resp_id')) == $id ? 'selected' : '' }}>{{ $name }}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('entity_resp'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('entity_resp') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.application.fields.entity_resp_helper') }}</span>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="form-group">
                             <label class="label-maturity-2" for="entities">{{ trans('cruds.application.fields.entities') }}</label>
                             <select class="form-control select2 {{ $errors->has('entities') ? 'is-invalid' : '' }}"
                                     name="entities[]" id="entities" multiple>
@@ -245,8 +209,7 @@
                             <span class="help-block">{{ trans('cruds.application.fields.entities_helper') }}</span>
                         </div>
                     </div>
-                </div>
-                <div class="row">
+
                     <div class="col-4">
                         <div class="form-group">
                             <label for="referent">{{ trans('cruds.application.fields.functional_referent') }}</label>
@@ -288,6 +251,8 @@
                         </div>
                     </div>
 
+                </div>
+                <div class="row">
                     <div class="col-4">
                         <div class="form-group">
                             <label class="label-maturity-1"
@@ -309,8 +274,6 @@
                             <span class="help-block">{{ trans('cruds.application.fields.users_helper') }}</span>
                         </div>
                     </div>
-                </div>
-                <div class="row">
                     <div class="col-6">
                         <div class="form-group">
                             <label for="logical_servers">{{ trans('cruds.application.fields.administrators') }}</label>
@@ -810,6 +773,7 @@
                     </div>
                 </div>
             </div>
+        @include('partials.ownership-fields', ['object' => $application, 'maturity' => ['responsible_id' => 'label-maturity-1']])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.applications.index') }}">

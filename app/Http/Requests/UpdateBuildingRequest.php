@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ValidatesIcon;
 use App\Models\Building;
+use App\Rules\VisibleEntity;
 use Illuminate\Validation\Rule;
 
 class UpdateBuildingRequest extends BaseFormRequest
@@ -22,6 +23,7 @@ class UpdateBuildingRequest extends BaseFormRequest
         $perimeterId = $this->input('perimeter_id') ?: $this->route('building')?->perimeter_id;
 
         return [
+            ...VisibleEntity::ownerAndResponsibleRules(),
             'perimeter_id' => ['nullable', 'integer', Rule::in(auth()->user()?->perimeterIds() ?? [])],
             'name' => [
                 'min:2',

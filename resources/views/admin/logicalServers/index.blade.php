@@ -58,6 +58,12 @@
                         <th data-column="address_ip">
                             {{ trans('cruds.logicalServer.fields.address_ip') }}
                         </th>
+                        <th data-column="owner">
+                            {{ trans('cruds.ownership.fields.owner') }}
+                        </th>
+                        <th data-column="responsible_entity">
+                            {{ trans('cruds.ownership.fields.responsible') }}
+                        </th>
                         <th>
                             &nbsp;
                         </th>
@@ -123,6 +129,16 @@
                             <td>
                                 {{ $logicalServer->address_ip }}
                             </td>
+                            <td>
+                                @if ($logicalServer->owner !== null)
+                                    <x-show-link :model="$logicalServer->owner" />
+                                @endif
+                            </td>
+                            <td>
+                                @if ($logicalServer->responsibleEntity !== null)
+                                    <x-show-link :model="$logicalServer->responsibleEntity" />
+                                @endif
+                            </td>
                             <td nowrap>
                                 @can('logical_server_show')
                                     <a class="btn btn-xs btn-primary"
@@ -164,7 +180,7 @@
             'URL' => route('admin.logical-servers.massDestroy'),
             'canDelete' => auth()->user()->can('logical_server_delete') ? true : false,
     'serverSidePagination' => true,
-    'hiddenColumns' => ['perimeter', 'net_services', 'address_ip'],
+    'hiddenColumns' => ['perimeter', 'net_services', 'address_ip', 'owner', 'responsible_entity'],
 ));
     </script>
 @endsection

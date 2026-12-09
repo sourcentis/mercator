@@ -19,7 +19,7 @@ class EcosystemSection implements ReportSection
         $section->addTitle(trans('cruds.menu.ecosystem.title'), 1);
 
         $entities = Cartographer::scopedQuery(Entity::query())
-            ->with(['parentEntity', 'entities', 'sourceRelations.destination', 'destinationRelations.source', 'processes', 'respApplications', 'databases'])
+            ->with(['parentEntity', 'entities', 'sourceRelations.destination', 'destinationRelations.source', 'processes', 'responsibleApplications', 'responsibleDatabases'])
             ->get()
             ->sortBy(fn (Entity $entity) => mb_strtolower((string) $entity->name));
 
@@ -74,7 +74,7 @@ class EcosystemSection implements ReportSection
                 $helper->addLinkListRow($table, trans('cruds.entity.fields.processes'), $entity->processes, $selectedVues);
             }
 
-            $exploits = $entity->respApplications->concat($entity->databases);
+            $exploits = $entity->responsibleApplications->concat($entity->responsibleDatabases);
             if ($exploits->isNotEmpty()) {
                 $helper->addLinkListRow($table, trans('cruds.entity.fields.exploits'), $exploits, $selectedVues);
             }

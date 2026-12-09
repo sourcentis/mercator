@@ -244,23 +244,6 @@
             <div class="card-body">
                 <div class="row">
 
-                    <div class="col-md-3">
-                        <div class="form-group">
-                            <label for="entity_id">{{ trans('cruds.workstation.fields.entity') }}</label>
-                            <select class="form-control select2 {{ $errors->has('entity') ? 'is-invalid' : '' }}"
-                                    name="entity_id" id="entity_id">
-                                @foreach($entities as $id => $name)
-                                    <option value="{{ $id }}" {{ old('$entity_id') == $id ? 'selected' : '' }}>{{$name}}</option>
-                                @endforeach
-                            </select>
-                            @if($errors->has('entity_id'))
-                                <div class="invalid-feedback">
-                                    {{ $errors->first('entity_id') }}
-                                </div>
-                            @endif
-                            <span class="help-block">{{ trans('cruds.workstation.fields.entity_helper') }}</span>
-                        </div>
-                    </div>
 
                     <div class="col-md-3">
                         <div class="form-group">
@@ -504,6 +487,7 @@
                 </div>
             </div>
         @include('partials.lifecycle-fields', ['object' => null, 'fields' => ['install_date', 'end_of_life_date', 'purchase_date', 'fin_value', 'warranty', 'warranty_period', 'warranty_start_date', 'warranty_end_date']])
+        @include('partials.ownership-fields', ['object' => null])
         </div>
         <div class="form-group">
             <a id="btn-cancel" class="btn btn-default" href="{{ route('admin.workstations.index') }}">

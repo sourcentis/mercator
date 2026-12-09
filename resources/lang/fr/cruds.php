@@ -689,7 +689,7 @@ return [
             'responsible_helper' => '',
             'security_need' => 'Besoins de sécurité',
             'security_need_helper' => 'Besoins de sécurité de la base de données',
-            'type' => 'Type de technologie',
+            'type' => 'Type',
             'type_helper' => 'ex: mySQL, Oracle, SQL Server',
             'attributes' => 'Attributs',
             'attributes_helper' => 'Attributs (mots-clés séparés par un espace)',
@@ -2298,6 +2298,18 @@ return [
         'restore_confirm' => 'Restaurer cet objet ?',
         'restored' => 'L\'objet « :name » a été restauré.',
         'name_taken' => 'Impossible de restaurer « :name » : un objet de même nom existe déjà.',
+    ],
+    'ownership' => [
+        'title' => 'Propriétaire et responsable',
+        'owned_objects' => 'Objets possédés',
+        'administered_objects' => 'Objets administrés',
+        'none' => 'Aucun',
+        'fields' => [
+            'owner' => 'Propriétaire',
+            'owner_helper' => "Entité propriétaire ou bénéficiaire de l'objet (client, filiale, service)",
+            'responsible' => 'Responsable',
+            'responsible_helper' => "Entité responsable de l'administration de l'objet",
+        ],
     ],
     'lifecycle' => [
         'title' => 'Cycle de vie',
