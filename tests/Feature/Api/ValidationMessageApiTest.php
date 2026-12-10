@@ -32,7 +32,7 @@ it('returns a validation message with its placeholders replaced', function () {
 
     $message = $response->json('errors.name.0');
 
-    expect($message)->toBe('name cannot be greater than 64 characters.')
+    expect($message)->toBe('The name field must not be greater than 64 characters.')
         ->and($message)->not->toContain(': attribute')
         ->and($message)->not->toContain(': max')
         ->and($response->json('message'))->not->toContain(': attribute');
