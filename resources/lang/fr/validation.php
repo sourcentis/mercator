@@ -33,7 +33,7 @@ return [
     'dont_allow_first_letter_number' => 'Le champ  ":input"  ne peut pas commencer par un chiffre',
     'email' => ':attribute doit être une adresse e-mail valide',
     'ends_with' => ':attribute doit se terminer par une des valeurs suivantes : :values.',
-    'exceeds_maximum_number' => "L'attribut sélectionné n'est pas valide.",
+    'exceeds_maximum_number' => ":attribute sélectionné n'est pas valide.",
     'exists' => ":attribute n'est pas valide",
     'file' => ':attribute doit être un fichier',
     'filled' => 'Le champ :attribute est requis',

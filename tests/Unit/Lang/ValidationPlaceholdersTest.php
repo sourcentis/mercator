@@ -120,3 +120,12 @@ it('translates the password rule messages', function (string $locale, string $ex
     'en' => ['en', 'The password field must contain at least one number.'],
     'fr' => ['fr', 'password doit contenir au moins un chiffre.'],
 ]);
+
+it('fills the attribute into the exceeds_maximum_number message', function (string $locale, string $expected) {
+    app()->setLocale($locale);
+
+    expect(__('validation.exceeds_maximum_number', ['attribute' => 'name']))->toBe($expected);
+})->with([
+    'en' => ['en', 'The selected name is invalid.'],
+    'fr' => ['fr', "name sélectionné n'est pas valide."],
+]);
