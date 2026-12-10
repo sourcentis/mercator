@@ -83,3 +83,19 @@ it('translates the formerly empty rules', function (string $rule, array $data, s
     'starts_with' => ['starts_with:foo,bar', ['baz'], 'field must start with one of the following: foo, bar.'],
     'uuid' => ['uuid', ['not-a-uuid'], 'field must be a valid UUID.'],
 ]);
+
+it('words the before_or_equal and between messages correctly', function (string $locale, string $rule, mixed $value, string $expected) {
+    app()->setLocale($locale);
+
+    $validator = validator(['field' => $value], ['field' => $rule]);
+
+    expect($validator->errors()->first('field'))->toBe($expected);
+})->with([
+    'en before_or_equal' => ['en', 'before_or_equal:2026-01-01', '2026-01-02', 'field must be a date before or equal to 2026-01-01.'],
+    'en between.array' => ['en', 'array|between:2,3', ['a'], 'field must have between 2 and 3 items.'],
+    'en between.string' => ['en', 'string|between:2,3', 'a', 'field must be between 2 and 3 characters.'],
+    'fr after_or_equal' => ['fr', 'after_or_equal:2026-01-02', '2026-01-01', 'field doit être une date postérieure ou égale à 2026-01-02.'],
+    'fr before_or_equal' => ['fr', 'before_or_equal:2026-01-01', '2026-01-02', 'field doit être une date antérieure ou égale à 2026-01-01.'],
+    'fr between.array' => ['fr', 'array|between:2,3', ['a'], 'field doit être compris entre 2 et 3 items.'],
+    'fr between.string' => ['fr', 'string|between:2,3', 'a', 'field doit être compris entre 2 et 3 caractères.'],
+]);
