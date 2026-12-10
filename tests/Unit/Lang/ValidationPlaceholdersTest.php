@@ -64,3 +64,22 @@ it('replaces the placeholders when translating a validation message', function (
     expect(__('validation.max.string', ['attribute' => 'name', 'max' => 64]))
         ->toBe('name cannot be greater than 64 characters.');
 });
+
+it('has no empty validation message', function (string $locale) {
+    $empty = array_filter(validationMessages($locale), fn (string $message) => trim($message) === '');
+
+    expect($empty)->toBe([]);
+})->with(['en', 'fr']);
+
+it('translates the formerly empty rules', function (string $rule, array $data, string $expected) {
+    app()->setLocale('en');
+
+    $validator = validator(['field' => $data[0]], ['field' => $rule]);
+
+    expect($validator->errors()->first('field'))->toBe($expected);
+})->with([
+    'date_equals' => ['date_equals:2026-01-01', ['2026-01-02'], 'field must be a date equal to 2026-01-01.'],
+    'ends_with' => ['ends_with:foo,bar', ['baz'], 'field must end with one of the following: foo, bar.'],
+    'starts_with' => ['starts_with:foo,bar', ['baz'], 'field must start with one of the following: foo, bar.'],
+    'uuid' => ['uuid', ['not-a-uuid'], 'field must be a valid UUID.'],
+]);
