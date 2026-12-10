@@ -25,7 +25,7 @@ return [
     'date_format' => ':attribute ne correspond pas au format :format.',
     'db_column' => ":attribute doit seulement contenir des lettres de l'alphabet Latin ISO basic, nombres, tiret et ne peut commencer par un nombre.",
     'different' => ':attribute et :other doivent être différents.',
-    'digits' => ':attribute doit un nombre de type :digit.',
+    'digits' => ':attribute doit un nombre de type :digits.',
     'digits_between' => 'La valeur du nombre :attribute doit être comprise entre :min et :max.',
     'dimensions' => "Les dimensions de l'image :attribute ne sont pas valides.",
     'distinct' => 'Le champ :attribute comporte une valeur en double',
