@@ -417,6 +417,8 @@ return [
     'cairn' => [
         'description' => 'Application flow diagram generated from a selection of objects (Cairn notation).',
         'fields' => [
+            'with_related' => 'Parents/children',
+            'max_items' => 'A diagram holds at most :max objects.',
             'type' => 'Object type',
             'object' => 'Object',
             'add' => 'Add',
@@ -430,9 +432,23 @@ return [
             'error_generate' => 'An error occurred while generating the diagram.',
             'orphan_legend_note' => 'Gray boxes represent a service or module without a single owning application in the graph.',
         ],
+        'dsl' => [
+            'title' => 'Cairn - application view',
+            'entities' => 'Entities',
+            'uses' => 'uses',
+            'encrypted' => 'encrypted',
+            'block_legend_note' => 'Systems represent application blocks.',
+            'service_legend_note' => 'Green modules are application services.',
+        ],
         'title' => 'Cairn diagram',
         'title_short' => 'Cairn',
         'title_singular' => 'Cairn diagram',
+        'index' => 'List of Cairn diagrams',
+        'save' => 'Save',
+        'objects' => 'Objects of the diagram',
+        'download' => 'Download as SVG',
+        'empty_diagram' => 'No visible object in this diagram.',
+        'hidden_objects' => ':count object(s) of this diagram are no longer visible.',
     ],
     'cartographer' => [
         'title' => 'Cartographers',

@@ -389,13 +389,15 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['web.prote
     // Graphs test
     Route::view('graph/test', 'admin.graphs.test')->name('graphs.test');
 
-    // Cairn — routes littérales déclarées avant le futur Route::resource('cairn', ...) (CRUD),
-    // pour ne pas être capturées par le segment cairn/{cairn}.
+    // Cairn diagrams (graphs.class = 3): literal routes first, so that they are not captured by
+    // the cairn/{graph} segment of the resource.
     Route::get('cairn/search', [Admin\CairnController::class, 'search'])->name('cairn.search');
+    Route::get('cairn/related', [Admin\CairnController::class, 'related'])->name('cairn.related');
     Route::post('cairn/generate', [Admin\CairnController::class, 'generate'])->name('cairn.generate');
-    // TEMPORAIRE (vérification Phase 3) — à retirer quand Route::resource('cairn', ...) sera
-    // ajoutée par le CRUD resourceful (prompt "sauvegarde"), qui redéfinira cairn.create.
-    Route::get('cairn/create', [Admin\CairnController::class, 'create'])->name('cairn.create');
+    Route::delete('cairn-destroy', [Admin\CairnController::class, 'massDestroy'])->name('cairn.massDestroy');
+    Route::get('cairn/clone/{graph}', [Admin\CairnController::class, 'clone'])->name('cairn.clone');
+    Route::get('cairn/{id}/dsl', [Admin\CairnController::class, 'dsl'])->name('cairn.dsl');
+    Route::resource('cairn', Admin\CairnController::class)->parameters(['cairn' => 'graph']);
 
     // Explorer
     Route::get('report/explore', [Admin\ExplorerController::class, 'explore'])->name('report.explore');
@@ -533,6 +535,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['web.prote
     Route::put('bpmn/{id}', [BPMNController::class, 'update'])->name('bpmn.update');
     Route::get('bpmn/{id}', [BPMNController::class, 'show'])->name('bpmn.show');
     Route::delete('bpmn/destroy/{id}', [BPMNController::class, 'destroy'])->name('bpmn.destroy');
+    Route::delete('bpmn-destroy', [BPMNController::class, 'massDestroy'])->name('bpmn.massDestroy');
 
     // Clone a graph
     Route::get('bpmn/clone/{id}', [BPMNController::class, 'clone'])->name('bpmn.clone');

@@ -43,6 +43,8 @@ export default defineConfig({
                 'resources/js/sql-parser.js',
                 // Cairn
                 'resources/js/cairn.js',
+                'resources/js/cairn-index.js',
+                'resources/js/cairn-show.js',
             ],
             refresh: true,
         }),

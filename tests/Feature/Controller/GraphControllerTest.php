@@ -165,9 +165,66 @@ describe('destroy', function () {
 
         $response->assertForbidden();
     });
+
+    test('cannot delete a BPMN or Cairn diagram', function () {
+        $bpmn = Graph::factory()->bpmn()->create();
+        $cairn = Graph::factory()->cairn()->create();
+
+        $this->delete(route('admin.graphs.destroy', $bpmn->id))->assertNotFound();
+        $this->delete(route('admin.graphs.destroy', $cairn->id))->assertNotFound();
+
+        expect(Graph::find($bpmn->id))->not->toBeNull()
+            ->and(Graph::find($cairn->id))->not->toBeNull();
+    });
 });
 
 describe('massDestroy', function () {
+    test('only deletes maps, never BPMN or Cairn diagrams', function () {
+        $map = Graph::factory()->create();
+        $bpmn = Graph::factory()->bpmn()->create();
+        $cairn = Graph::factory()->cairn()->create();
+
+        $this->delete(route('admin.graphs.massDestroy'), ['ids' => [$map->id, $bpmn->id, $cairn->id]])
+            ->assertNoContent();
+
+        $this->assertSoftDeleted('graphs', ['id' => $map->id]);
+        expect(Graph::find($bpmn->id))->not->toBeNull()
+            ->and(Graph::find($cairn->id))->not->toBeNull();
+    });
+
+    test('the BPMN list only deletes BPMN diagrams', function () {
+        $map = Graph::factory()->create();
+        $bpmn = Graph::factory()->bpmn()->create();
+        $cairn = Graph::factory()->cairn()->create();
+
+        $this->delete(route('admin.bpmn.massDestroy'), ['ids' => [$map->id, $bpmn->id, $cairn->id]])
+            ->assertNoContent();
+
+        $this->assertSoftDeleted('graphs', ['id' => $bpmn->id]);
+        expect(Graph::find($map->id))->not->toBeNull()
+            ->and(Graph::find($cairn->id))->not->toBeNull();
+    });
+
+    test('the BPMN mass delete is forbidden without graph_delete', function () {
+        $this->actingAs(User::factory()->create());
+        $bpmn = Graph::factory()->bpmn()->create();
+
+        $this->delete(route('admin.bpmn.massDestroy'), ['ids' => [$bpmn->id]])->assertForbidden();
+
+        expect(Graph::find($bpmn->id))->not->toBeNull();
+    });
+
+    test('the BPMN single delete refuses a map or a Cairn diagram', function () {
+        $map = Graph::factory()->create();
+        $cairn = Graph::factory()->cairn()->create();
+
+        $this->delete(route('admin.bpmn.destroy', $map->id))->assertNotFound();
+        $this->delete(route('admin.bpmn.destroy', $cairn->id))->assertNotFound();
+
+        expect(Graph::find($map->id))->not->toBeNull()
+            ->and(Graph::find($cairn->id))->not->toBeNull();
+    });
+
     test('can delete multiple graphs', function () {
         $graphs = Graph::factory()->count(3)->create();
         $ids = $graphs->pluck('id')->toArray();

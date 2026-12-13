@@ -421,6 +421,8 @@ return [
     'cairn' => [
         'description' => 'Diagramme des flux applicatifs généré à partir d\'une sélection d\'objets (notation Cairn).',
         'fields' => [
+            'with_related' => 'Parents/enfants',
+            'max_items' => 'Un diagramme contient au plus :max objets.',
             'type' => 'Type d\'objet',
             'object' => 'Objet',
             'add' => 'Ajouter',
@@ -434,9 +436,23 @@ return [
             'error_generate' => 'Une erreur est survenue lors de la génération du diagramme.',
             'orphan_legend_note' => 'Les blocs gris représentent un service ou un module sans application propriétaire unique dans le graphe.',
         ],
+        'dsl' => [
+            'title' => 'Cairn - vue applicative',
+            'entities' => 'Entités',
+            'uses' => 'utilise',
+            'encrypted' => 'chiffré',
+            'block_legend_note' => 'Les systèmes représentent les blocs applicatifs.',
+            'service_legend_note' => 'Les modules verts représentent des services applicatifs.',
+        ],
         'title' => 'Diagramme Cairn',
         'title_short' => 'Cairn',
         'title_singular' => 'Diagramme Cairn',
+        'index' => 'Liste des diagrammes Cairn',
+        'save' => 'Enregistrer',
+        'objects' => 'Objets du diagramme',
+        'download' => 'Télécharger en SVG',
+        'empty_diagram' => 'Aucun objet visible dans ce diagramme.',
+        'hidden_objects' => ':count objet(s) de ce diagramme ne sont plus visibles.',
     ],
     'cartographer' => [
         'title' => 'Cartographes',

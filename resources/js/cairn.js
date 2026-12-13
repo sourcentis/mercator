@@ -1,4 +1,4 @@
-import { compile } from '@r0kshan/cairn';
+import { renderDsl, renderError } from './cairn/render.js';
 
 (function () {
     'use strict';
@@ -11,12 +11,14 @@ import { compile } from '@r0kshan/cairn';
         }
 
         const searchUrl = root.dataset.searchUrl;
+        const relatedUrl = root.dataset.relatedUrl;
+        const maxItems = parseInt(root.dataset.maxItems, 10) || 50;
         const generateUrl = root.dataset.generateUrl;
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const i18n = {
             noSelection: root.dataset.i18nNoSelection,
-            remove: root.dataset.i18nRemove,
             errorGenerate: root.dataset.i18nErrorGenerate,
+            maxItems: root.dataset.i18nMaxItems,
         };
 
         let selection = [];
@@ -30,12 +32,16 @@ import { compile } from '@r0kshan/cairn';
         const $type = $('#cairn-type');
         const $object = $('#cairn-object');
         const $addButton = $('#cairn-add');
+        const $withRelated = $('#cairn-with-related');
+        const $maxItems = $('#cairn-max-items');
         const $clearButton = $('#cairn-clear');
-        const $list = $('#cairn-selection-list');
+        const $selected = $('#cairn-selection');
         const $diagram = $('#cairn-diagram');
         const $prompt = $('#cairn-prompt');
         const $loading = $('#cairn-loading');
         const $diagnostics = $('#cairn-diagnostics');
+        // Name field of the enclosing form (admin/cairn/edit), used as the diagram title.
+        const $title = $('#name');
 
         $type.select2({
             placeholder: '...',
@@ -69,37 +75,42 @@ import { compile } from '@r0kshan/cairn';
             $object.val(null).trigger('change');
         });
 
-        function renderSelectionList() {
-            $list.empty();
+        // Selected objects are shown as Select2 tags: the dropdown never opens (objects are
+        // added through the type/object pickers above), the × of a tag removes the object.
+        $selected.select2({
+            placeholder: i18n.noSelection,
+            width: '100%',
+            minimumResultsForSearch: Infinity,
+        });
 
-            if (selection.length === 0) {
-                $list.append($('<li>', { class: 'list-group-item text-muted' }).text(i18n.noSelection));
+        $selected.on('select2:opening', function (e) {
+            e.preventDefault();
+        });
 
-                return;
-            }
+        // Keep keyboard focus out of the inline search field, which is useless here.
+        $selected.next('.select2-container').find('.select2-search__field').prop('readonly', true);
 
-            selection.forEach(function (item, index) {
-                const $item = $('<li>', { class: 'list-group-item d-flex justify-content-between align-items-center' });
-                $item.append($('<span>').text('[' + item.typeLabel + '] ' + item.text));
-
-                const $remove = $('<button>', {
-                    type: 'button',
-                    class: 'btn btn-sm btn-outline-danger',
-                    'data-index': index,
-                    'aria-label': i18n.remove,
-                }).html('&times;');
-
-                $item.append($remove);
-                $list.append($item);
+        $selected.on('select2:unselect', function (e) {
+            const key = e.params.data.id;
+            selection = selection.filter(function (item) {
+                return item.type + '#' + item.id !== key;
             });
-        }
-
-        $list.on('click', 'button[data-index]', function () {
-            const index = parseInt($(this).attr('data-index'), 10);
-            selection.splice(index, 1);
+            $maxItems.addClass('d-none');
             renderSelectionList();
             regenerate();
         });
+
+        function renderSelectionList() {
+            $selected.empty();
+
+            selection.forEach(function (item) {
+                const option = new Option('[' + item.typeLabel + '] ' + item.text, item.type + '#' + item.id, true, true);
+                $selected.append(option);
+            });
+
+            $selected.trigger('change.select2');
+            $selected.next('.select2-container').find('.select2-search__field').prop('readonly', true);
+        }
 
         $addButton.on('click', function () {
             const type = $type.val();
@@ -111,21 +122,67 @@ import { compile } from '@r0kshan/cairn';
             }
 
             const id = parseInt(objectData.id, 10);
-            const exists = selection.some(function (item) {
-                return item.type === type && item.id === id;
-            });
-
-            if (exists) {
-                return;
-            }
-
-            selection.push({ type: type, id: id, text: objectData.text, typeLabel: typeLabel });
-            renderSelectionList();
+            $maxItems.addClass('d-none');
+            const added = addToSelection({ type: type, id: id, text: objectData.text, typeLabel: typeLabel });
 
             $object.val(null).trigger('change');
 
-            regenerate();
+            if (!$withRelated.prop('checked')) {
+                if (added) {
+                    renderSelectionList();
+                    regenerate();
+                }
+
+                return;
+            }
+
+            // Direct parents and children, already resolved and filtered by the server.
+            fetchRelated(type, id)
+                .then(function (related) {
+                    related.forEach(addToSelection);
+                })
+                .catch(function () {
+                    // The object itself stays added: only its related objects are missing.
+                })
+                .finally(function () {
+                    renderSelectionList();
+                    regenerate();
+                });
         });
+
+        // Adds an object unless it is already selected or the selection is full; returns
+        // whether it was added.
+        function addToSelection(item) {
+            const exists = selection.some(function (current) {
+                return current.type === item.type && current.id === item.id;
+            });
+
+            if (exists) {
+                return false;
+            }
+
+            if (selection.length >= maxItems) {
+                $maxItems.text(i18n.maxItems).removeClass('d-none');
+
+                return false;
+            }
+
+            selection.push({ type: item.type, id: item.id, text: item.text, typeLabel: item.typeLabel });
+
+            return true;
+        }
+
+        function fetchRelated(type, id) {
+            const url = relatedUrl + '?' + new URLSearchParams({ type: type, id: String(id) }).toString();
+
+            return fetch(url, { headers: { Accept: 'application/json' } }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('http_error');
+                }
+
+                return response.json();
+            });
+        }
 
         $clearButton.on('click', function () {
             if (selection.length === 0) {
@@ -133,6 +190,7 @@ import { compile } from '@r0kshan/cairn';
             }
 
             selection = [];
+            $maxItems.addClass('d-none');
             renderSelectionList();
             regenerate();
         });
@@ -149,54 +207,17 @@ import { compile } from '@r0kshan/cairn';
             $loading.removeClass('d-none');
         }
 
-        // Le SVG produit par Cairn n'a qu'un `viewBox`, sans `width`/`height` explicites :
-        // sans intervention, le navigateur l'étire pour remplir toute la largeur du
-        // conteneur (donc du texte agrandi artificiellement). On fige sa taille naturelle et
-        // on laisse `#cairn-diagram` (overflow: auto) défiler si le diagramme est plus grand.
-        function pinSvgToNaturalSize(svgEl) {
-            if (!svgEl || !svgEl.viewBox || !svgEl.viewBox.baseVal) {
-                return;
-            }
-
-            const viewBox = svgEl.viewBox.baseVal;
-
-            if (viewBox.width > 0 && viewBox.height > 0) {
-                svgEl.setAttribute('width', viewBox.width);
-                svgEl.setAttribute('height', viewBox.height);
-                svgEl.style.maxWidth = 'none';
-            }
-        }
-
-        // Codes de diagnostic Cairn sans objet pour Mercator : non actionnables (rien dans le
-        // modèle de données ne permet de les corriger), donc masqués pour ne pas polluer l'UI.
-        //   W0540 - "system-to-system flow without protocol" : application_flows n'a pas de
-        //           colonne protocole/format (voir §3 de la spec), ce warning serait toujours présent.
-        const IGNORED_DIAGNOSTIC_CODES = ['W0540'];
-
-        function renderDiagnostics(diagnostics) {
-            $diagnostics.empty();
-
-            const relevant = (diagnostics || []).filter(function (d) {
-                return IGNORED_DIAGNOSTIC_CODES.indexOf(d.code) === -1;
-            });
-
-            const errors = relevant.filter(function (d) { return d.severity === 'error'; });
-            const warnings = relevant.filter(function (d) { return d.severity === 'warning'; });
-
-            errors.forEach(function (d) {
-                $diagnostics.append($('<div>', { class: 'alert alert-danger py-1 px-2 mb-1 small' }).text(d.message));
-            });
-
-            warnings.forEach(function (d) {
-                $diagnostics.append($('<div>', { class: 'alert alert-warning py-1 px-2 mb-1 small' }).text(d.message));
-            });
-
-            $diagnostics.toggleClass('d-none', errors.length === 0 && warnings.length === 0);
-        }
-
         function regenerate() {
             if (selection.length === 0) {
                 showPrompt();
+
+                return;
+            }
+
+            // A diagram saved before the limit was lowered: no preview until objects are removed.
+            if (selection.length > maxItems) {
+                showPrompt();
+                $maxItems.text(i18n.maxItems).removeClass('d-none');
 
                 return;
             }
@@ -214,6 +235,7 @@ import { compile } from '@r0kshan/cairn';
                     selection: selection.map(function (item) {
                         return { type: item.type, id: item.id };
                     }),
+                    title: $title.length ? $title.val() : null,
                 }),
             })
                 .then(function (response) {
@@ -232,26 +254,30 @@ import { compile } from '@r0kshan/cairn';
                         return;
                     }
 
-                    return compile(payload.dsl).then(function (result) {
-                        $diagram.empty();
-                        renderDiagnostics(result.diagnostics);
-
-                        if (result.svg === null) {
-                            return;
-                        }
-
-                        $diagram.html(result.svg);
-                        pinSvgToNaturalSize($diagram.find('svg')[0]);
-                    });
+                    return renderDsl(payload.dsl, { diagramEl: $diagram[0], diagnosticsEl: $diagnostics[0] });
                 })
                 .catch(function () {
                     $loading.addClass('d-none');
-                    $diagnostics
-                        .empty()
-                        .removeClass('d-none')
-                        .append($('<div>', { class: 'alert alert-danger py-1 px-2 mb-1 small' }).text(i18n.errorGenerate));
+                    renderError(i18n.errorGenerate, $diagnostics[0]);
                 });
         }
+
+        // Only type and id are posted: labels are resolved again by the server at display time.
+        const selectionInput = document.getElementById('selection_json');
+
+        if (selectionInput && selectionInput.form) {
+            selectionInput.form.addEventListener('submit', function () {
+                selectionInput.value = JSON.stringify(selection.map(function (item) {
+                    return { type: item.type, id: item.id };
+                }));
+            });
+        }
+
+        $title.on('change', function () {
+            if (selection.length > 0) {
+                regenerate();
+            }
+        });
 
         renderSelectionList();
         regenerate();

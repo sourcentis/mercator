@@ -166,7 +166,7 @@
         @include('partials.datatable', [
             'id'         => '#dataTable',
             'title'      => trans('cruds.bpmn.title_singular'),
-            'URL'        => route('admin.graphs.massDestroy'),
+            'URL'        => route('admin.bpmn.massDestroy'),
             'canDelete'  => auth()->user()->can('graph_delete') ? true : false,
             'hasButtons' => false,
         ])

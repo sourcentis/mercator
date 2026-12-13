@@ -154,6 +154,15 @@ class GraphController extends Controller
     {
         abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
+        // Links to a Graph (show-link, global search, audit log) all lead here, whatever its
+        // class: send BPMN and Cairn diagrams to their own page.
+        if ($graph->class === 2) {
+            return redirect()->route('admin.bpmn.show', $graph->id);
+        }
+        if ($graph->class === Graph::CLASS_CAIRN) {
+            return redirect()->route('admin.cairn.show', $graph->id);
+        }
+
         abort_if($graph->class !== 1, Response::HTTP_NOT_ACCEPTABLE, '406 Not a graph');
 
         // get nodes and edges from the explorer
@@ -165,6 +174,8 @@ class GraphController extends Controller
     public function destroy(Graph $graph)
     {
         abort_if(Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        // Only maps: BPMN and Cairn diagrams are deleted from their own screens.
+        abort_if((int) $graph->class !== 1, Response::HTTP_NOT_FOUND);
 
         $graph->delete();
 
@@ -173,7 +184,8 @@ class GraphController extends Controller
 
     public function massDestroy(MassDestroyGraphRequest $request)
     {
-        Graph::query()->whereIn('id', request('ids'))->get()->each->delete();
+        // Only maps: BPMN and Cairn diagrams cannot be deleted through this route.
+        Graph::query()->where('class', '=', 1)->whereIn('id', $request->input('ids', []))->get()->each->delete();
 
         return response(null, Response::HTTP_NO_CONTENT);
     }

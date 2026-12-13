@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Controllers\Admin\CairnController;
 use App\Http\Controllers\BPMNController;
 use App\Models\Activity;
 use App\Models\Actor;
@@ -166,19 +167,21 @@ class TrashMode
     ];
 
     /**
-     * Contrôleurs hors du namespace Admin dont la liste et les fiches relèvent aussi du mode
-     * corbeille. Leur liste n'est pas la liste « canonique » du modèle (voir indexRoutes()).
+     * Contrôleurs dont le modèle ne se déduit pas de leur nom (BPMN hors du namespace Admin,
+     * Cairn dans Admin mais sur le modèle Graph), et dont la liste et les fiches relèvent aussi
+     * du mode corbeille. Leur liste n'est pas la liste « canonique » du modèle (voir indexRoutes()).
      *
      * @var array<class-string, class-string<Model>>
      */
     public const EXTRA_CONTROLLERS = [
         BPMNController::class => Graph::class,
+        CairnController::class => Graph::class,
     ];
 
     /**
      * Modèles affichés dans plusieurs listes : une ligne par liste dans la vue d'ensemble de la
-     * corbeille, chacune avec son filtre. Les graphes sont des cartes (class 1, liste des cartes)
-     * ou des BPMN (class 2, liste des BPMN).
+     * corbeille, chacune avec son filtre. Les graphes sont des cartes (class 1, liste des cartes),
+     * des BPMN (class 2, liste des BPMN) ou des diagrammes Cairn (class 3, liste des diagrammes Cairn).
      *
      * @var array<class-string<Model>, list<array{label: string, route: string, where: array<string, mixed>}>>
      */
@@ -186,6 +189,7 @@ class TrashMode
         Graph::class => [
             ['label' => 'cruds.graph.title', 'route' => 'admin.graphs.index', 'where' => ['class' => 1]],
             ['label' => 'cruds.bpmn.title', 'route' => 'admin.bpmn.index', 'where' => ['class' => 2]],
+            ['label' => 'cruds.cairn.title', 'route' => 'admin.cairn.index', 'where' => ['class' => 3]],
         ],
     ];
 

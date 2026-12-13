@@ -8,6 +8,7 @@ use App\Models\Database;
 use App\Models\Entity;
 use App\Models\User;
 use App\Services\Cairn\CairnApplicationDiagramService;
+use App\Services\Cairn\CairnSelection;
 use Database\Seeders\PermissionRoleTableSeeder;
 use Database\Seeders\PermissionsTableSeeder;
 use Database\Seeders\RolesTableSeeder;
@@ -27,13 +28,13 @@ beforeEach(function () {
 });
 
 describe('authorization', function () {
-    test('search is forbidden without cairn_access', function () {
+    test('search is forbidden without graph_access', function () {
         $this->actingAs(User::factory()->create())
             ->getJson('/admin/cairn/search?type=application&search=a')
             ->assertForbidden();
     });
 
-    test('generate is forbidden without cairn_access', function () {
+    test('generate is forbidden without graph_access', function () {
         $this->actingAs(User::factory()->create())
             ->postJson('/admin/cairn/generate', ['selection' => []])
             ->assertForbidden();
@@ -124,5 +125,29 @@ describe('generate', function () {
             ->and($response->json('dsl'))
             ->toContain('application APP_'.$app->id.' "Direct App"')
             ->toContain('module APPSERV_'.$service->id.' "Direct Service"');
+    });
+
+    test('uses the posted title as the diagram title', function () {
+        $app = Application::factory()->create(['external' => null]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/admin/cairn/generate', [
+                'selection' => [['type' => 'application', 'id' => $app->id]],
+                'title' => 'Draft Diagram',
+            ])
+            ->assertOk()
+            ->assertJsonPath('dsl', fn (string $dsl) => str_starts_with($dsl, 'diagram application "Draft Diagram"'));
+    });
+
+    test('rejects a selection above the limit', function () {
+        $selection = array_map(
+            fn (int $id) => ['type' => 'application', 'id' => $id],
+            range(1, CairnSelection::MAX_ITEMS + 1)
+        );
+
+        $this->actingAs($this->admin)
+            ->postJson('/admin/cairn/generate', ['selection' => $selection])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('selection');
     });
 });

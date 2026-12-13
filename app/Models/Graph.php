@@ -7,6 +7,7 @@ use App\Factories\GraphFactory;
 use App\Traits\Auditable;
 use App\Traits\Blameable;
 use App\Traits\HasUniqueIdentifier;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,9 @@ class Graph extends Model implements HasPrefix
     use Auditable, Blameable, HasFactory, HasUniqueIdentifier, SoftDeletes;
 
     public $table = 'graphs';
+
+    /** Cairn diagram (application view): content holds the object selection, see CairnSelection. */
+    public const CLASS_CAIRN = 3;
 
     public static string $prefix = 'GRAPH_';
 
@@ -83,6 +87,15 @@ class Graph extends Model implements HasPrefix
     public static function resetBpmnIndex(): void
     {
         self::$bpmnIndex = null;
+    }
+
+    /**
+     * @param  Builder<Graph>  $query
+     * @return Builder<Graph>
+     */
+    public function scopeCairn(Builder $query): Builder
+    {
+        return $query->where('class', self::CLASS_CAIRN);
     }
 
     protected static function newFactory(): Factory

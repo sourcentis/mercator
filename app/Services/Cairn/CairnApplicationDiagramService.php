@@ -10,6 +10,7 @@ use App\Models\ApplicationService;
 use App\Models\Cartographer;
 use App\Models\Database;
 use App\Models\Entity;
+use App\Models\Information;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,25 +20,32 @@ use Illuminate\Support\Collection;
  */
 class CairnApplicationDiagramService
 {
-    private const DIAGRAM_TITLE = 'Cairn - vue applicative';
+    // Vert, distinct du blanc des modules : un service applicatif est rendu comme un `module`
+    // Cairn (la vue `application` n'a pas de type service), seule sa couleur le distingue.
+    private const SERVICE_FILL_COLOR = '#E8F5E9';
 
-    private const BLOCK_FILL_COLOR = '#FFF9C4';
+    private const SERVICE_STROKE_COLOR = '#43A047';
 
-    private const BLOCK_STROKE_COLOR = '#C9A227';
+    // Garde-fous : profondeur de la hiérarchie des entités remontée, informations par flux.
+    private const MAX_ENTITY_DEPTH = 10;
 
-    private const BLOCK_LEGEND_NOTE = 'Le cadre jaune représente un groupe applicatif (bloc).';
+    private const MAX_FLOW_INFORMATIONS = 3;
 
-    // Gris neutre, volontairement distinct du jaune des groupes ApplicationBlock ci-dessus :
-    // un orphelin (service/module sans application propriétaire unique dans le graphe) n'est
-    // pas un vrai groupement, la couleur ne doit donc pas être confondue avec BLOCK_FILL_COLOR.
+    // Gris neutre, volontairement distinct du cadre `system` des blocs applicatifs : un
+    // orphelin (service/module sans application propriétaire unique dans le graphe) n'est
+    // pas un vrai groupement, la couleur ne doit donc pas être confondue avec celle d'un bloc.
     private const ORPHAN_FILL_COLOR = '#E8E8E8';
 
     private const ORPHAN_STROKE_COLOR = '#8A8A8A';
 
     /**
+     * Textes du diagramme (titre, groupe d'entités, liens d'usage, légende) et `style { lang }`
+     * suivent la langue de l'application ; Cairn ne gère que `fr` et `en`.
+     *
      * @param  array<int, array{type: string, id: int}>  $selection
+     * @param  string|null  $title  titre du diagramme (nom du diagramme enregistré), titre par défaut sinon
      */
-    public function build(array $selection): ?string
+    public function build(array $selection, ?string $title = null): ?string
     {
         if ($selection === []) {
             return null;
@@ -51,7 +59,7 @@ class CairnApplicationDiagramService
         $fluxIds = $this->idsOfType($selection, 'flux');
 
         $entities = $entityIds === [] ? collect() : Cartographer::scopedQuery(Entity::query())
-            ->select(['id', 'name'])
+            ->select(['id', 'name', 'parent_entity_id'])
             ->whereIn('id', $entityIds)
             ->with(['applications:id'])
             ->get();
@@ -103,6 +111,7 @@ class CairnApplicationDiagramService
 
         // --- collecte des flux (requête unique, §4) ---
         $flows = $this->collectFlows($appSeedIds, $svcSeedIds, $modSeedIds, $dbSeedIds, $fluxSelectedIds);
+        $informationNames = $this->loadInformationNames($flows);
 
         // --- registre des nœuds dessinés = graines + terminaux ---
         $drawnAppIds = $appSeedIds->all();
@@ -154,7 +163,7 @@ class CairnApplicationDiagramService
         $modules = $drawnModIds->isEmpty() ? collect() : Cartographer::scopedQuery(ApplicationModule::query())
             ->select(['id', 'name'])
             ->whereIn('id', $drawnModIds)
-            ->with(['applicationServices.applications:id'])
+            ->with(['applicationServices.applications:id', 'entities:id'])
             ->get()
             ->sortBy(fn (ApplicationModule $m) => mb_strtolower($m->name))
             ->values();
@@ -162,6 +171,7 @@ class CairnApplicationDiagramService
         $databases = $drawnDbIds->isEmpty() ? collect() : Cartographer::scopedQuery(Database::query())
             ->select(['id', 'name', 'external'])
             ->whereIn('id', $drawnDbIds)
+            ->with(['applications:id', 'entities:id'])
             ->get()
             ->sortBy(fn (Database $d) => mb_strtolower($d->name))
             ->values();
@@ -232,7 +242,8 @@ class CairnApplicationDiagramService
 
         // --- construction du DSL (§2/§3/§5/§6) ---
         $lines = [];
-        $lines[] = 'diagram application '.$this->quote(self::DIAGRAM_TITLE);
+        $title = $this->sanitizeLabel($title);
+        $lines[] = 'diagram application '.$this->quote($title !== '' ? $title : $this->sanitizeLabel(trans('cruds.cairn.dsl.title')));
         $lines[] = '';
 
         // Chaque conteneur est d'abord rendu isolément, puis rangé soit dans le groupe de
@@ -265,8 +276,8 @@ class CairnApplicationDiagramService
 
             $hasBlockGroup = true;
 
-            $lines[] = 'application BLOCK_'.$block->id.' '.$this->label($block->name).' {';
-            $lines[] = '  style { fill: '.self::BLOCK_FILL_COLOR.'  stroke: '.self::BLOCK_STROKE_COLOR.' }';
+            // Un bloc applicatif est un `system` Cairn : cadre natif, nommé « Système » dans la légende.
+            $lines[] = 'system BLOCK_'.$block->id.' '.$this->label($block->name).' {';
             foreach ($byBlock[$block->id] as $line) {
                 $lines[] = '  '.$line;
             }
@@ -281,8 +292,14 @@ class CairnApplicationDiagramService
             $lines[] = $type.' DB_'.$database->id.' '.$this->label($database->name);
         }
 
-        foreach ($entities as $entity) {
-            $lines[] = 'external ENTITY_'.$entity->id.' '.$this->label($entity->name);
+        // Les entités sont des acteurs : Cairn n'accepte un `actor` qu'à l'intérieur d'un
+        // `actor-group` (E0211 sinon). Le groupe racine les rassemble, la hiérarchie des
+        // entités (entité parente) est reproduite par des `actor-group` imbriqués.
+        if ($entities->isNotEmpty()) {
+            $lines[] = 'actor-group ENTITIES '.$this->label(trans('cruds.cairn.dsl.entities')).' {';
+            $ancestors = $this->loadEntityAncestors($entities);
+            array_push($lines, ...$this->renderEntityTree($entities, $ancestors, $this->entityParents($entities, $ancestors), null, 1));
+            $lines[] = '}';
         }
 
         $lines[] = '';
@@ -303,6 +320,8 @@ class CairnApplicationDiagramService
             };
         };
 
+        $linkedPairs = [];
+
         foreach ($flows as $flow) {
             $source = $flow->sourceId();
             $dest = $flow->destId();
@@ -320,26 +339,73 @@ class CairnApplicationDiagramService
                 continue;
             }
 
-            $label = $this->label($flow->name !== '' ? $flow->name : ($flow->type ?? ''));
-            $lines[] = $source.' -> '.$dest.' : '.$label;
+            $edge = ' : '.$this->flowLabel($flow, $informationNames);
+            $lines[] = $source.' -> '.$dest.$edge;
 
             if ($flow->bidirectional) {
-                $lines[] = $dest.' -> '.$source.' : '.$label;
+                $lines[] = $dest.' -> '.$source.$edge;
+            }
+
+            // Deux nœuds déjà reliés par un flux n'ont pas besoin d'un lien d'usage en plus.
+            $linkedPairs[$source.'|'.$dest] = true;
+            $linkedPairs[$dest.'|'.$source] = true;
+        }
+
+        // --- liens d'usage (pointillés) issus des relations Mercator, entre nœuds dessinés et
+        // seulement quand aucun flux explicite ne relie déjà les deux nœuds ---
+        $drawnEntityIds = $entities->pluck('id')->flip();
+        $usage = function (string $from, string $to) use (&$lines, &$linkedPairs): void {
+            if (isset($linkedPairs[$from.'|'.$to])) {
+                return;
+            }
+            $linkedPairs[$from.'|'.$to] = true;
+            $linkedPairs[$to.'|'.$from] = true;
+            $lines[] = $from.' -> '.$to.' : '.$this->label(trans('cruds.cairn.dsl.uses')).' { stroke: dotted }';
+        };
+
+        foreach ($databases as $database) {
+            foreach ($database->applications->pluck('id')->sort() as $appId) {
+                if ($applications->has($appId)) {
+                    $usage('APP_'.$appId, 'DB_'.$database->id);
+                }
             }
         }
 
         foreach ($entities as $entity) {
-            foreach ($entity->applications->pluck('id') as $appId) {
+            foreach ($entity->applications->pluck('id')->sort() as $appId) {
                 if ($applications->has($appId)) {
-                    $lines[] = 'ENTITY_'.$entity->id.' -> APP_'.$appId.' : "utilise" { stroke: dashed }';
+                    $usage('ENTITY_'.$entity->id, 'APP_'.$appId);
+                }
+            }
+        }
+
+        foreach ($databases as $database) {
+            foreach ($database->entities->pluck('id')->sort() as $entityId) {
+                if ($drawnEntityIds->has($entityId)) {
+                    $usage('ENTITY_'.$entityId, 'DB_'.$database->id);
+                }
+            }
+        }
+
+        foreach ($modules as $module) {
+            foreach ($module->entities->pluck('id')->sort() as $entityId) {
+                if ($drawnEntityIds->has($entityId)) {
+                    $usage('ENTITY_'.$entityId, 'MOD_'.$module->id);
                 }
             }
         }
 
         $legendNotes = [];
 
+        $hasServiceModule = collect($containers)
+            ->contains(fn (array $container) => collect($container['children'])->contains('type', 'service'));
+
+        if ($hasServiceModule) {
+            $legendNotes[] = trans('cruds.cairn.dsl.service_legend_note');
+        }
+
         if ($hasBlockGroup) {
-            $legendNotes[] = self::BLOCK_LEGEND_NOTE;
+            $legendNotes[] = trans('cruds.cairn.dsl.block_legend_note');
         }
 
         if ($orphanCount > 0) {
@@ -356,7 +422,7 @@ class CairnApplicationDiagramService
         }
 
         $lines[] = '';
-        $lines[] = 'style { lang: fr }';
+        $lines[] = 'style { lang: '.(str_starts_with(app()->getLocale(), 'fr') ? 'fr' : 'en').' }';
 
         return implode("\n", $lines)."\n";
     }
@@ -380,8 +446,14 @@ class CairnApplicationDiagramService
         $lines = ['application '.$containerId.' '.$this->label($model->name).' {'];
 
         foreach ($container['children'] as $child) {
-            $prefix = $child['type'] === 'service' ? 'APPSERV_' : 'MOD_';
-            $lines[] = '  module '.$prefix.$child['model']->id.' '.$this->label($child['model']->name);
+            if ($child['type'] === 'service') {
+                $lines[] = '  module APPSERV_'.$child['model']->id.' '.$this->label($child['model']->name)
+                    .' { style { fill: '.self::SERVICE_FILL_COLOR.'  stroke: '.self::SERVICE_STROKE_COLOR.' } }';
+
+                continue;
+            }
+
+            $lines[] = '  module MOD_'.$child['model']->id.' '.$this->label($child['model']->name);
         }
 
         $lines[] = '}';
@@ -444,7 +516,7 @@ class CairnApplicationDiagramService
 
         $flows = Cartographer::scopedQuery(ApplicationFlow::query())
             ->select([
-                'id', 'name', 'type', 'bidirectional',
+                'id', 'name', 'type', 'crypted', 'bidirectional',
                 'application_source_id', 'service_source_id', 'module_source_id', 'database_source_id',
                 'application_dest_id', 'service_dest_id', 'module_dest_id', 'database_dest_id',
             ])
@@ -460,6 +532,7 @@ class CairnApplicationDiagramService
                     ->orWhereIn('database_dest_id', $dbSeeds)
                     ->orWhereIn('id', $fluxSelected);
             })
+            ->with(['informations:id'])
             ->get();
 
         return $flows->sortBy(fn (ApplicationFlow $f) => mb_strtolower($f->name))->values();
@@ -495,6 +568,183 @@ class CairnApplicationDiagramService
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * Ancêtres visibles des entités sélectionnées (entité parente, puis sa parente…), par id.
+     * La remontée s'arrête au premier ancêtre invisible pour l'utilisateur (hors périmètre,
+     * supprimé) : son nom n'apparaît jamais, l'entité se rattache alors au groupe racine.
+     *
+     * @param  Collection<int, Entity>  $entities
+     * @return Collection<int, Entity>
+     */
+    private function loadEntityAncestors(Collection $entities): Collection
+    {
+        $ancestors = collect();
+        $pending = $entities->pluck('parent_entity_id')->filter()->unique()->values();
+
+        for ($depth = 0; $depth < self::MAX_ENTITY_DEPTH && $pending->isNotEmpty(); $depth++) {
+            $parents = Cartographer::scopedQuery(Entity::query())
+                ->select(['id', 'name', 'parent_entity_id'])
+                ->whereIn('id', $pending)
+                ->get();
+
+            foreach ($parents as $parent) {
+                $ancestors->put($parent->id, $parent);
+            }
+
+            $pending = $parents->pluck('parent_entity_id')
+                ->filter(fn ($id) => $id !== null && ! $ancestors->has($id))
+                ->unique()
+                ->values();
+        }
+
+        return $ancestors;
+    }
+
+    /**
+     * Groupe parent de chaque entité (sélectionnée ou ancêtre) : son entité parente si elle est
+     * visible, null (groupe racine) sinon. Un cycle dans les entités parentes (données
+     * incohérentes) est coupé, pour que chaque entité finisse rattachée au groupe racine.
+     *
+     * @param  Collection<int, Entity>  $entities
+     * @param  Collection<int, Entity>  $ancestors
+     * @return array<int, int|null>
+     */
+    private function entityParents(Collection $entities, Collection $ancestors): array
+    {
+        $parents = [];
+        foreach ($entities->concat($ancestors->values()) as $entity) {
+            $parentId = $entity->parent_entity_id;
+            $parents[$entity->id] = $parentId !== null && $ancestors->has($parentId) ? (int) $parentId : null;
+        }
+
+        foreach (array_keys($parents) as $id) {
+            $seen = [];
+            $current = $id;
+            while ($parents[$current] !== null) {
+                $seen[$current] = true;
+                if (isset($seen[$parents[$current]])) {
+                    $parents[$current] = null;
+                    break;
+                }
+                $current = $parents[$current];
+            }
+        }
+
+        return $parents;
+    }
+
+    /**
+     * Lignes DSL d'un niveau de la hiérarchie des entités : les entités sélectionnées rattachées
+     * à $parentId comme `actor`, puis chaque ancêtre de ce niveau comme `actor-group` contenant
+     * ses descendants. Une entité sélectionnée qui est aussi l'ancêtre d'une autre apparaît donc
+     * deux fois : comme acteur, et comme groupe de ses sous-entités.
+     *
+     * @param  Collection<int, Entity>  $entities  entités sélectionnées (acteurs), triées par nom
+     * @param  Collection<int, Entity>  $ancestors  ancêtres visibles, par id (groupes)
+     * @param  array<int, int|null>  $parents  résultat de entityParents()
+     * @return array<int, string>
+     */
+    private function renderEntityTree(Collection $entities, Collection $ancestors, array $parents, ?int $parentId, int $depth): array
+    {
+        $indent = str_repeat('  ', $depth);
+        $lines = [];
+
+        foreach ($entities->filter(fn (Entity $e) => $parents[$e->id] === $parentId) as $entity) {
+            $lines[] = $indent.'actor ENTITY_'.$entity->id.' '.$this->label($entity->name);
+        }
+
+        $groups = $ancestors
+            ->filter(fn (Entity $e) => $parents[$e->id] === $parentId)
+            ->sortBy(fn (Entity $e) => mb_strtolower($e->name));
+
+        foreach ($groups as $group) {
+            $children = $this->renderEntityTree($entities, $ancestors, $parents, $group->id, $depth + 1);
+
+            if ($children === []) {
+                continue;
+            }
+
+            $lines[] = $indent.'actor-group ENTGRP_'.$group->id.' '.$this->label($group->name).' {';
+            array_push($lines, ...$children);
+            $lines[] = $indent.'}';
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Noms des informations échangées par les flux, limités à celles que l'utilisateur voit.
+     *
+     * @param  Collection<int, ApplicationFlow>  $flows
+     * @return array<int, string>
+     */
+    private function loadInformationNames(Collection $flows): array
+    {
+        $ids = $flows->flatMap(fn (ApplicationFlow $flow) => $flow->informations->pluck('id'))->unique()->values();
+
+        if ($ids->isEmpty()) {
+            return [];
+        }
+
+        return Cartographer::scopedQuery(Information::query())
+            ->select(['id', 'name'])
+            ->whereIn('id', $ids)
+            ->pluck('name', 'id')
+            ->all();
+    }
+
+    /**
+     * « Info A, Info B, Info C (+2) » : informations visibles du flux, triées, tronquées.
+     *
+     * @param  array<int, string>  $informationNames
+     */
+    private function informationsLine(ApplicationFlow $flow, array $informationNames): string
+    {
+        $names = $flow->informations->pluck('id')
+            ->filter(fn ($id) => isset($informationNames[$id]))
+            ->map(fn ($id) => $this->sanitizeLabel($informationNames[$id]))
+            ->filter(fn (string $name) => $name !== '')
+            ->sortBy(fn (string $name) => mb_strtolower($name))
+            ->values();
+
+        $line = $names->take(self::MAX_FLOW_INFORMATIONS)->implode(', ');
+        $more = $names->count() - self::MAX_FLOW_INFORMATIONS;
+
+        return $more > 0 ? $line.' (+'.$more.')' : $line;
+    }
+
+    /**
+     * Libellé d'un flux suivi de sa partie technique Cairn `("nature", "chiffré")` : le nom du
+     * flux est le libellé, sa nature (`type`) et son chiffrement passent entre parenthèses, que
+     * Cairn affiche sous le libellé. Sans nom, la nature sert de libellé. Les informations
+     * échangées (visibles par l'utilisateur) forment une seconde ligne du libellé.
+     *
+     * @param  array<int, string>  $informationNames  noms des informations visibles, par id
+     */
+    private function flowLabel(ApplicationFlow $flow, array $informationNames): string
+    {
+        $name = $this->sanitizeLabel($flow->name);
+        $type = $this->sanitizeLabel($flow->type);
+        $informations = $this->informationsLine($flow, $informationNames);
+
+        $tech = [];
+        if ($name !== '' && $type !== '') {
+            $tech[] = $type;
+        }
+        if ($flow->crypted) {
+            $tech[] = $this->sanitizeLabel(trans('cruds.cairn.dsl.encrypted'));
+        }
+
+        $text = $name !== '' ? $name : $type;
+        if ($informations !== '') {
+            // `\n` : retour à la ligne dans un libellé Cairn.
+            $text = $text === '' ? $informations : $text.'\\n'.$informations;
+        }
+        $label = $this->quote($text);
+
+        return $tech === [] ? $label : $label.' ('.implode(', ', array_map(fn (string $value) => $this->quote($value), $tech)).')';
     }
 
     /**
