@@ -86,6 +86,8 @@ When the **Parents/children** box is ticked, **Add** also puts the direct parent
 | Database             | Applications                      | —                            |
 | Flow                 | Source and destination of the flow | —                           |
 
+An application, a service, a module or a database also adds its **application flows**: each flow the object is the source or the destination of, followed by the object at its other end, so that the flow is drawn.
+
 Objects already selected are not added twice, and those outside your perimeter are ignored. Each added object can then be removed on its own.
 
 When the Cairn notation detects an inconsistency, an error (red) or warning (orange) message is shown above the diagram.

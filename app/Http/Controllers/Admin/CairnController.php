@@ -164,8 +164,9 @@ class CairnController extends Controller
     }
 
     /**
-     * Direct parents then children of one object (editor "parents/children" option), each group
-     * sorted by name. Objects the user cannot see are left out.
+     * Direct parents, children, then application flows of one object (editor "parents/children"
+     * option): parents and children sorted by name, each flow followed by the object at its other
+     * end. Objects the user cannot see are left out.
      */
     public function related(Request $request, CairnRelatedObjects $related, CairnSelectionResolver $resolver): JsonResponse
     {
@@ -178,9 +179,19 @@ class CairnController extends Controller
             ->values()
             ->all();
 
+        // Flow then its other end, flows sorted by name; the resolver drops what is hidden.
+        $flows = collect($found['flows'])
+            ->map(fn (array $pair) => $resolver->resolve(CairnSelection::fromArray([$pair['flow'], $pair['peer']])))
+            ->filter(fn (array $pair) => count($pair) === 2)
+            ->sortBy(fn (array $pair) => mb_strtolower($pair[0]['text']))
+            ->flatten(1)
+            ->values()
+            ->all();
+
         return response()->json([
             ...$resolveGroup($found['parents']),
             ...$resolveGroup($found['children']),
+            ...$flows,
         ]);
     }
 

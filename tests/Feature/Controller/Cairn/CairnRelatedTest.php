@@ -110,6 +110,55 @@ test('a flow brings its source and destination', function () {
     ]);
 });
 
+/** Flow between two objects, given as [type, id] pairs; every other end column is null. */
+function cairnFlowBetween(array $source, array $dest, string $name): ApplicationFlow
+{
+    $columns = [];
+    foreach (['source' => $source, 'dest' => $dest] as $side => [$type, $id]) {
+        foreach (['application', 'service', 'module', 'database'] as $column) {
+            $columns[$column.'_'.$side.'_id'] = $column === $type ? $id : null;
+        }
+    }
+
+    return ApplicationFlow::factory()->create($columns + ['name' => $name]);
+}
+
+test('an application brings its flows, each followed by the object at its other end', function () {
+    $app = Application::factory()->create(['name' => 'Payroll']);
+    $accounting = Application::factory()->create(['name' => 'Accounting']);
+    $bank = Database::factory()->create(['name' => 'Bank DB']);
+    $out = cairnFlowBetween(['application', $app->id], ['application', $accounting->id], 'Entries');
+    $in = cairnFlowBetween(['database', $bank->id], ['application', $app->id], 'Balances');
+    cairnFlowBetween(['application', $accounting->id], ['database', $bank->id], 'Unrelated');
+
+    expect(cairnRelated('application', $app->id))->toBe([
+        'flux#'.$in->id.' Balances',
+        'database#'.$bank->id.' Bank DB',
+        'flux#'.$out->id.' Entries',
+        'application#'.$accounting->id.' Accounting',
+    ]);
+});
+
+test('a service brings its flows after its parents and children', function () {
+    $app = Application::factory()->create(['name' => 'Payroll']);
+    $service = ApplicationService::factory()->create(['name' => 'Payroll API']);
+    $module = ApplicationModule::factory()->create(['name' => 'Payslips']);
+    $app->services()->attach($service->id);
+    $flow = cairnFlowBetween(['service', $service->id], ['module', $module->id], 'Print');
+
+    expect(cairnRelated('service', $service->id))->toBe([
+        'application#'.$app->id.' Payroll',
+        'flux#'.$flow->id.' Print',
+        'module#'.$module->id.' Payslips',
+    ]);
+});
+
+test('an entity brings no flow', function () {
+    $entity = Entity::factory()->create(['name' => 'Division']);
+
+    expect(cairnRelated('entity', $entity->id))->toBe([]);
+});
+
 test('an unknown type, a missing object or a deleted relative returns nothing of them', function () {
     $app = Application::factory()->create();
     $service = ApplicationService::factory()->create(['name' => 'Gone Service']);
@@ -132,6 +181,7 @@ test('relatives of another perimeter are never named, nor those of a hidden obje
     $foreignApp = Application::factory()->create(['name' => 'Foreign App']);
     $visibleDb = Database::factory()->create(['name' => 'Visible DB']);
     $app->databases()->attach($foreignDb->id);
+    cairnFlowBetween(['application', $app->id], ['application', $foreignApp->id], 'Foreign Flow');
     $foreignApp->databases()->attach($visibleDb->id);
     DB::table('databases')->where('id', $foreignDb->id)->update(['perimeter_id' => $p2->id]);
     DB::table('applications')->where('id', $foreignApp->id)->update(['perimeter_id' => $p2->id]);
@@ -147,7 +197,9 @@ test('relatives of another perimeter are never named, nor those of a hidden obje
         ->and(cairnRelated('application', $foreignApp->id))->toBe([]);
 
     $this->getJson(route('admin.cairn.related', ['type' => 'application', 'id' => $app->id]))
-        ->assertDontSee('Foreign DB');
+        ->assertDontSee('Foreign DB')
+        ->assertDontSee('Foreign App')
+        ->assertDontSee('Foreign Flow');
 });
 
 test('the related endpoint is forbidden without graph_access', function () {
