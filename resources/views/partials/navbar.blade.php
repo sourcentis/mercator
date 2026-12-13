@@ -112,7 +112,7 @@
                                 </li>
                             @endcan
                             @can('cairn_access')
-                                <li><a class="dropdown-item" href="/admin/cairn/create">
+                                <li><a class="dropdown-item" href="{{ route('admin.cairn.index') }}">
                                         <i class="bi bi-diagram-3-fill"></i>{{ trans('panel.menu.cairn') }}</a>
                                 </li>
                             @endcan

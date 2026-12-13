@@ -125,4 +125,16 @@ describe('generate', function () {
             ->toContain('application APP_'.$app->id.' "Direct App"')
             ->toContain('module APPSERV_'.$service->id.' "Direct Service"');
     });
+
+    test('uses the posted title as the diagram title', function () {
+        $app = Application::factory()->create(['external' => null]);
+
+        $this->actingAs($this->admin)
+            ->postJson('/admin/cairn/generate', [
+                'selection' => [['type' => 'application', 'id' => $app->id]],
+                'title' => 'Draft Diagram',
+            ])
+            ->assertOk()
+            ->assertJsonPath('dsl', fn (string $dsl) => str_starts_with($dsl, 'diagram application "Draft Diagram"'));
+    });
 });

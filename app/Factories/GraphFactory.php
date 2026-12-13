@@ -3,6 +3,7 @@
 namespace App\Factories;
 
 use App\Models\Graph;
+use App\Services\Cairn\CairnSelection;
 use App\Support\FakerPatterns;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
@@ -20,5 +21,18 @@ class GraphFactory extends Factory
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ];
+    }
+
+    /**
+     * Cairn diagram (class 3) whose content is the given selection.
+     *
+     * @param  list<array{type: string, id: int}>  $selection
+     */
+    public function cairn(array $selection = []): static
+    {
+        return $this->state(fn () => [
+            'class' => Graph::CLASS_CAIRN,
+            'content' => CairnSelection::fromArray($selection)->toContent(),
+        ]);
     }
 }

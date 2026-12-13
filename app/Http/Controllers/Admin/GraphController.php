@@ -154,6 +154,15 @@ class GraphController extends Controller
     {
         abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
+        // Links to a Graph (show-link, global search, audit log) all lead here, whatever its
+        // class: send BPMN and Cairn diagrams to their own page.
+        if ($graph->class === 2) {
+            return redirect()->route('admin.bpmn.show', $graph->id);
+        }
+        if ($graph->class === Graph::CLASS_CAIRN) {
+            return redirect()->route('admin.cairn.show', $graph->id);
+        }
+
         abort_if($graph->class !== 1, Response::HTTP_NOT_ACCEPTABLE, '406 Not a graph');
 
         // get nodes and edges from the explorer

@@ -7,6 +7,7 @@ use App\Models\ApplicationModule;
 use App\Models\ApplicationService;
 use App\Models\Database;
 use App\Models\Entity;
+use App\Models\Information;
 use App\Models\User;
 use App\Services\Cairn\CairnApplicationDiagramService;
 use Database\Seeders\PermissionRoleTableSeeder;
@@ -27,6 +28,9 @@ beforeEach(function () {
     $this->actingAs(User::query()->where('login', 'admin@admin.com')->first());
 
     $this->service = new CairnApplicationDiagramService;
+
+    // The texts of the diagram follow the application locale: these tests check the French ones.
+    app()->setLocale('fr');
 });
 
 test('empty selection produces no DSL', function () {
@@ -77,12 +81,29 @@ test('a database is mapped to a datastore', function () {
     expect($dsl)->toContain('datastore DB_'.$database->id.' "Orders DB"');
 });
 
-test('an entity is mapped to an external node', function () {
+test('an entity is mapped to an actor, inside the entities actor-group', function () {
     $entity = Entity::factory()->create(['name' => 'Partner Org']);
+    $other = Entity::factory()->create(['name' => 'Another Org']);
 
-    $dsl = $this->service->build([['type' => 'entity', 'id' => $entity->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'entity', 'id' => $entity->id],
+        ['type' => 'entity', 'id' => $other->id],
+    ]);
 
-    expect($dsl)->toContain('external ENTITY_'.$entity->id.' "Partner Org"');
+    expect($dsl)->toContain("actor-group ENTITIES \"Entités\" {\n"
+        .'  actor ENTITY_'.$other->id." \"Another Org\"\n"
+        .'  actor ENTITY_'.$entity->id." \"Partner Org\"\n"
+        .'}')
+        ->and(substr_count($dsl, 'actor-group'))->toBe(1)
+        ->and($dsl)->not->toContain('external ENTITY_');
+});
+
+test('no actor-group is emitted without entities', function () {
+    $app = Application::factory()->create(['name' => 'Lonely App', 'external' => null]);
+
+    $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+
+    expect($dsl)->not->toContain('actor-group');
 });
 
 test('a service with zero owning applications present in the graph becomes its own root-level application box', function () {
@@ -303,7 +324,7 @@ test('no gray style and no legend note when there is no orphan', function () {
 
     expect($dsl)
         ->not->toContain('#E8E8E8')
-        ->not->toContain('legend {');
+        ->not->toContain(trans('cruds.cairn.fields.orphan_legend_note'));
 });
 
 test('a real application never gets the orphan gray style', function () {
@@ -563,4 +584,299 @@ test('ends with the fixed style block', function () {
     $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
 
     expect(trim($dsl))->toEndWith('style { lang: fr }');
+});
+
+describe('flow technical part', function () {
+    beforeEach(function () {
+        $this->appA = Application::factory()->create(['external' => null]);
+        $this->appB = Application::factory()->create(['external' => null]);
+        $this->flow = fn (array $attributes) => ApplicationFlow::factory()->create($attributes + [
+            'bidirectional' => false,
+            'application_source_id' => $this->appA->id,
+            'application_dest_id' => $this->appB->id,
+        ]);
+        $this->edge = fn () => 'APP_'.$this->appA->id.' -> APP_'.$this->appB->id.' : ';
+    });
+
+    test('the nature and the encryption of a flow go into the technical part', function () {
+        ($this->flow)(['name' => 'Orders', 'type' => 'API', 'crypted' => true]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(($this->edge)().'"Orders" ("API", "chiffré")'."\n");
+    });
+
+    test('a flow with a name and no nature nor encryption has no technical part', function () {
+        ($this->flow)(['name' => 'Orders', 'type' => null, 'crypted' => false]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(($this->edge)().'"Orders"'."\n");
+    });
+
+    test('without a name, the nature is the label and is not repeated', function () {
+        ($this->flow)(['name' => '', 'type' => 'File transfer', 'crypted' => true]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(($this->edge)().'"File transfer" ("chiffré")'."\n");
+    });
+
+    test('the technical part is sanitized', function () {
+        ($this->flow)(['name' => 'Orders', 'type' => "Bad\"Type\n#2", 'crypted' => false]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(($this->edge)().'"Orders" ("BadType 2")'."\n");
+    });
+});
+
+describe('diagram title and language', function () {
+    test('the given title is used as the diagram title, sanitized', function () {
+        $app = Application::factory()->create(['external' => null]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]], 'My "Saved" #Diagram');
+
+        expect($dsl)->toStartWith('diagram application "My Saved Diagram"');
+    });
+
+    test('an empty title falls back to the default title', function () {
+        $app = Application::factory()->create(['external' => null]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]], '  ');
+
+        expect($dsl)->toStartWith('diagram application "Cairn - vue applicative"');
+    });
+
+    test('texts and Cairn language follow the English locale', function () {
+        app()->setLocale('en');
+        $entity = Entity::factory()->create(['name' => 'Partner Org']);
+        $app = Application::factory()->create(['external' => null]);
+        $entity->applications()->attach($app->id);
+
+        $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $entity->id],
+            ['type' => 'application', 'id' => $app->id],
+        ]);
+
+        expect($dsl)
+            ->toStartWith('diagram application "Cairn - application view"')
+            ->toContain('actor-group ENTITIES "Entities" {')
+            ->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "uses" { stroke: dashed }')
+            ->and(trim($dsl))->toEndWith('style { lang: en }');
+    });
+});
+
+describe('usage links from Mercator relations', function () {
+    test('an application using a drawn database gets a dashed link to it', function () {
+        $app = Application::factory()->create(['external' => null]);
+        $database = Database::factory()->create(['external' => null]);
+        $database->applications()->attach($app->id);
+
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $app->id],
+            ['type' => 'database', 'id' => $database->id],
+        ]);
+
+        expect($dsl)->toContain('APP_'.$app->id.' -> DB_'.$database->id.' : "utilise" { stroke: dashed }');
+    });
+
+    test('no usage link when a flow already connects the two nodes', function () {
+        $app = Application::factory()->create(['external' => null]);
+        $database = Database::factory()->create(['external' => null]);
+        $database->applications()->attach($app->id);
+        ApplicationFlow::factory()->create([
+            'name' => 'Writes',
+            'bidirectional' => false,
+            'database_source_id' => $database->id,
+            'application_dest_id' => $app->id,
+        ]);
+
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $app->id],
+            ['type' => 'database', 'id' => $database->id],
+        ]);
+
+        expect($dsl)->toContain('DB_'.$database->id.' -> APP_'.$app->id.' : "Writes"')
+            ->not->toContain('"utilise"');
+    });
+
+    test('no usage link towards an application that is not drawn', function () {
+        $app = Application::factory()->create(['external' => null]);
+        $database = Database::factory()->create(['external' => null]);
+        $database->applications()->attach($app->id);
+
+        $dsl = $this->service->build([['type' => 'database', 'id' => $database->id]]);
+
+        expect($dsl)->not->toContain('APP_'.$app->id);
+    });
+
+    test('an entity using a drawn database or module gets a dashed link to it', function () {
+        $entity = Entity::factory()->create();
+        $database = Database::factory()->create(['external' => null]);
+        $module = ApplicationModule::factory()->create();
+        $database->entities()->attach($entity->id);
+        $module->entities()->attach($entity->id);
+
+        $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $entity->id],
+            ['type' => 'database', 'id' => $database->id],
+            ['type' => 'module', 'id' => $module->id],
+        ]);
+
+        expect($dsl)
+            ->toContain('ENTITY_'.$entity->id.' -> DB_'.$database->id.' : "utilise" { stroke: dashed }')
+            ->toContain('ENTITY_'.$entity->id.' -> MOD_'.$module->id.' : "utilise" { stroke: dashed }');
+    });
+
+    test('an entity not in the selection gets no usage link', function () {
+        $entity = Entity::factory()->create(['name' => 'Unselected Org']);
+        $database = Database::factory()->create(['external' => null]);
+        $database->entities()->attach($entity->id);
+
+        $dsl = $this->service->build([['type' => 'database', 'id' => $database->id]]);
+
+        expect($dsl)->not->toContain('ENTITY_'.$entity->id)->not->toContain('Unselected Org');
+    });
+});
+
+describe('application services', function () {
+    test('a service is drawn as a green module, with a legend note', function () {
+        $app = Application::factory()->create(['external' => null, 'application_block_id' => null]);
+        $service = ApplicationService::factory()->create(['name' => 'Billing Service']);
+        $module = ApplicationModule::factory()->create(['name' => 'Billing Module']);
+        $app->services()->attach($service);
+        $service->modules()->attach($module);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+
+        expect($dsl)
+            ->toContain('  module APPSERV_'.$service->id.' "Billing Service" { style { fill: #E8F5E9  stroke: #43A047 } }')
+            ->toContain('  module MOD_'.$module->id.' "Billing Module"'."\n")
+            ->toContain('note "Les modules verts représentent des services applicatifs."');
+    });
+
+    test('no service legend note without a service', function () {
+        $app = Application::factory()->create(['external' => null, 'application_block_id' => null]);
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+
+        expect($dsl)->not->toContain('#E8F5E9')->not->toContain('services applicatifs');
+    });
+});
+
+describe('entity hierarchy', function () {
+    test('parent entities become nested actor-groups', function () {
+        $root = Entity::factory()->create(['name' => 'Group']);
+        $division = Entity::factory()->create(['name' => 'Division', 'parent_entity_id' => $root->id]);
+        $team = Entity::factory()->create(['name' => 'Team', 'parent_entity_id' => $division->id]);
+        $alone = Entity::factory()->create(['name' => 'Alone']);
+
+        $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $team->id],
+            ['type' => 'entity', 'id' => $alone->id],
+        ]);
+
+        expect($dsl)->toContain(
+            "actor-group ENTITIES \"Entités\" {\n"
+            .'  actor ENTITY_'.$alone->id." \"Alone\"\n"
+            .'  actor-group ENTGRP_'.$root->id." \"Group\" {\n"
+            .'    actor-group ENTGRP_'.$division->id." \"Division\" {\n"
+            .'      actor ENTITY_'.$team->id." \"Team\"\n"
+            ."    }\n"
+            ."  }\n"
+            .'}'
+        );
+    });
+
+    test('a selected entity that is also the parent of another one is an actor and a group', function () {
+        $parent = Entity::factory()->create(['name' => 'Head Office']);
+        $child = Entity::factory()->create(['name' => 'Branch', 'parent_entity_id' => $parent->id]);
+
+        $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $parent->id],
+            ['type' => 'entity', 'id' => $child->id],
+        ]);
+
+        expect($dsl)->toContain(
+            '  actor ENTITY_'.$parent->id." \"Head Office\"\n"
+            .'  actor-group ENTGRP_'.$parent->id." \"Head Office\" {\n"
+            .'    actor ENTITY_'.$child->id." \"Branch\"\n"
+            ."  }\n"
+        );
+    });
+
+    test('a deleted parent is never named and the entity falls back to the root group', function () {
+        $parent = Entity::factory()->create(['name' => 'Gone Parent']);
+        $child = Entity::factory()->create(['name' => 'Orphan Child', 'parent_entity_id' => $parent->id]);
+        $parent->delete();
+
+        $dsl = $this->service->build([['type' => 'entity', 'id' => $child->id]]);
+
+        expect($dsl)
+            ->toContain("actor-group ENTITIES \"Entités\" {\n  actor ENTITY_".$child->id." \"Orphan Child\"\n}")
+            ->not->toContain('Gone Parent')
+            ->not->toContain('ENTGRP_');
+    });
+
+    test('a cycle in parent entities does not lose any entity', function () {
+        $a = Entity::factory()->create(['name' => 'Cycle A']);
+        $b = Entity::factory()->create(['name' => 'Cycle B', 'parent_entity_id' => $a->id]);
+        $a->update(['parent_entity_id' => $b->id]);
+
+        $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $a->id],
+            ['type' => 'entity', 'id' => $b->id],
+        ]);
+
+        expect($dsl)
+            ->toContain('actor ENTITY_'.$a->id.' "Cycle A"')
+            ->toContain('actor ENTITY_'.$b->id.' "Cycle B"');
+    });
+});
+
+describe('flow informations', function () {
+    beforeEach(function () {
+        $this->appA = Application::factory()->create(['external' => null]);
+        $this->appB = Application::factory()->create(['external' => null]);
+        $this->infoFlow = ApplicationFlow::factory()->create([
+            'name' => 'Orders',
+            'type' => null,
+            'crypted' => false,
+            'bidirectional' => false,
+            'application_source_id' => $this->appA->id,
+            'application_dest_id' => $this->appB->id,
+        ]);
+    });
+
+    test('the exchanged informations are a second line of the flow label', function () {
+        foreach (['Invoice', 'Customer'] as $name) {
+            $this->infoFlow->informations()->attach(Information::factory()->create(['name' => $name])->id);
+        }
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain('APP_'.$this->appA->id.' -> APP_'.$this->appB->id.' : "Orders\nCustomer, Invoice"'."\n");
+    });
+
+    test('the informations are truncated after three', function () {
+        foreach (['Delta', 'Alpha', 'Echo', 'Charlie', 'Bravo'] as $name) {
+            $this->infoFlow->informations()->attach(Information::factory()->create(['name' => $name])->id);
+        }
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(' : "Orders\nAlpha, Bravo, Charlie (+2)"'."\n");
+    });
+
+    test('a deleted information is never named', function () {
+        $kept = Information::factory()->create(['name' => 'Kept Info']);
+        $gone = Information::factory()->create(['name' => 'Gone Info']);
+        $this->infoFlow->informations()->attach([$kept->id, $gone->id]);
+        $gone->delete();
+
+        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+
+        expect($dsl)->toContain(' : "Orders\nKept Info"'."\n")->not->toContain('Gone Info');
+    });
 });

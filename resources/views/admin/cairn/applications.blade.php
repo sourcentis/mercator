@@ -1,23 +1,15 @@
 {{--
-    Canevas Cairn (vue applicative). Partial destiné à être inclus par les vues create/edit du
-    contrôleur resourceful CairnController :
+    Cairn canvas (application view): object selection and client-side rendering. Included by
+    admin/cairn/edit (create, edit and clone), which loads resources/js/cairn.js:
 
-        @include('admin.cairn.applications', ['initialSelection' => $cairn->selection ?? []])
-
-    La page qui l'inclut doit charger le module Vite associé, par exemple :
-
-        @section('scripts')
-            @parent
-            @vite(['resources/js/cairn.js'])
-        @endsection
+        @include('admin.cairn.applications', ['initialSelection' => $initialSelection])
 --}}
 <div id="cairn-app"
      data-search-url="{{ route('admin.cairn.search') }}"
      data-generate-url="{{ route('admin.cairn.generate') }}"
      data-initial-selection="{{ json_encode($initialSelection ?? []) }}"
      data-i18n-no-selection="{{ trans('cruds.cairn.fields.no_selection') }}"
-     data-i18n-error-generate="{{ trans('cruds.cairn.fields.error_generate') }}"
-     data-i18n-remove="{{ trans('global.delete') }}">
+     data-i18n-error-generate="{{ trans('cruds.cairn.fields.error_generate') }}">
 
     <div class="card mb-3">
         <div class="card-header">
@@ -45,14 +37,18 @@
                     <button type="button" id="cairn-clear" class="btn btn-danger flex-fill">{{ trans('cruds.cairn.fields.clear') }}</button>
                 </div>
             </div>
+            <div class="mt-3">
+                <label for="cairn-selection" class="form-label">{{ trans('cruds.cairn.fields.selection') }}</label>
+                {{-- Display only (no name attribute): the selection is posted through selection_json. --}}
+                <select id="cairn-selection" class="form-control" multiple></select>
+            </div>
         </div>
-        <ul id="cairn-selection-list" class="list-group list-group-flush"></ul>
     </div>
 
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             {{ trans('cruds.cairn.fields.diagram') }}
-            <a href="https://github.com/R0kshan/cairn/" target="_blank" rel="noopener noreferrer" class="small">
+            <a href="{{ str_starts_with(app()->getLocale(), 'fr') ? 'https://sourcentis.github.io/mercator/fr/cairn/' : 'https://sourcentis.github.io/mercator/cairn/' }}" target="_blank" rel="noopener noreferrer" class="small">
                 <i class="bi bi-box-arrow-up-right"></i> {{ trans('cruds.cairn.fields.documentation') }}
             </a>
         </div>
@@ -64,7 +60,8 @@
             <div id="cairn-prompt" class="text-center text-muted py-5">
                 {{ trans('cruds.cairn.fields.prompt_empty') }}
             </div>
-            <div id="cairn-diagram" style="overflow: auto;"></div>
+            {{-- contain: inline-size keeps the natural-size SVG from widening the page: it scrolls here instead. --}}
+            <div id="cairn-diagram" style="overflow: auto; contain: inline-size;"></div>
         </div>
     </div>
 </div>
