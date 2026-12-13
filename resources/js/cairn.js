@@ -127,7 +127,9 @@ import { renderDsl, renderError } from './cairn/render.js';
 
             $object.val(null).trigger('change');
 
-            if (!$withRelated.prop('checked')) {
+            // A flow is only drawn between its two ends: adding a flow always adds its source
+            // and its destination, which are its only related objects.
+            if (type !== 'flux' && !$withRelated.prop('checked')) {
                 if (added) {
                     renderSelectionList();
                     regenerate();

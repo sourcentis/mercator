@@ -124,7 +124,7 @@ The diagram holds **only the objects of the list**: no neighbouring object is ad
 | **Application flow**         | When its source **and** its destination are in the list, whether the flow itself is or not |
 | **"uses" usage link**        | When both objects it links are in the list                                   |
 
-A selected flow with one end outside the list is therefore not drawn. To complete a selection quickly, tick **Parents/children** before **Add**: the direct parents and children of the object are added to the list, for instance the services and databases of an application, or the source and destination of a flow.
+Adding a flow always adds its source and its destination to the list, even without ticking **Parents/children**. If one of them is removed afterwards, the flow is no longer drawn. To complete a selection quickly, tick **Parents/children** before **Add**: the direct parents and children of the object are added to the list, for instance the services, databases and flows of an application.
 
 ### Nesting of services and modules
 
@@ -245,8 +245,7 @@ The entity is linked by a dotted arrow to each of the added applications.
 
 > *"Between which components does the Payroll-Export flow go?"*
 
-1. Object type: **Application flows**, object: `Payroll-Export`
-2. Tick **Parents/children** ➡️ **Add**
+1. Object type: **Application flows**, object: `Payroll-Export` ➡️ **Add**
 
 The source and destination of the flow are added to the list: the diagram shows both objects and the arrow between them.
 
