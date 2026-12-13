@@ -1,8 +1,10 @@
 # Cairn Diagram
 
-The **Cairn diagram** automatically generates an application view from a selection of mapped objects: applications, application services, modules, databases, flows and entities.
+The **Cairn diagram** automatically generates an application view from a selection of mapped objects: entities, applications, application services, modules, databases and flows.
 
 Unlike [maps](maps.md), which you compose by hand, the Cairn diagram is **computed**: you pick a few starting objects, Mercator infers the related objects and the flows between them, and the diagram is drawn using the [Cairn](https://github.com/R0kshan/cairn/) notation.
+
+Diagrams are **saved**: each one has a name and a category, and is listed like [maps](maps.md) and [BPMN diagrams](bpmn.md). Only the **selection** of objects is saved: the drawing is computed again every time it is displayed, so it always reflects the current state of the map.
 
 This mode is ideal for:
 
@@ -11,133 +13,253 @@ This mode is ideal for:
 - documenting an application scope without drawing every box;
 - checking the consistency of the flows recorded in the map.
 
-🔍 See also the [Exploration and Dependencies](features.md) tools
+🔍 See also the [Exploration and Dependencies](features.md) tool
 
 ## Access
 
-The tool is available under *Tools ➡️ Cairn diagram*.
+The tool is available from *Tools ➡️ Cairn diagram*. The **Tools** menu is only visible with the `tools_access` permission.
 
-It requires the `cairn_access` permission, which can be ticked in the **Tools** section of the [role management](roles.md) page. The **Tools** menu itself is only visible with the `tools_access` permission.
+Cairn diagrams use the `cairn_access` permission **and** the map permissions (`graph_*`), which are set on the [role management](roles.md) page:
+
+| Action                                   | Required permissions                     |
+|------------------------------------------|------------------------------------------|
+| See the list, a diagram, its preview     | `cairn_access` and `graph_access`        |
+| Create or copy a diagram                 | `cairn_access` and `graph_create`        |
+| Edit a diagram                           | `cairn_access` and `graph_edit`          |
+| Delete a diagram                         | `cairn_access` and `graph_delete`        |
 
 When upgrading to the version that introduces this tool, the `cairn_access` permission is automatically granted to every role that already has `explore_access`.
 
-Proposed and drawn objects follow the user's [perimeter](perimeters.md) and [cartographer](cartographers.md) rights: an object outside the perimeter appears neither in the search nor in the diagram.
+As for maps, diagrams have no owner: every authorised user sees and edits every Cairn diagram.
 
 ---
 
-## Interface
+## Diagram list
 
-| UI Element             | Type            | Role                                                                     |
-|------------------------|-----------------|--------------------------------------------------------------------------|
-| **Object type**        | Dropdown list   | Type of object to search for (entity, application, service, module, database, flow) |
-| **Object**             | Searchable list | Selects the object to add (search on name, 50 results maximum)           |
-| **Add**                | Blue button     | Adds the object to the selection                                         |
-| **Clear**              | Red button      | Empties the whole selection                                              |
-| **Selected objects**   | List            | Starting objects of the diagram, each with a remove button               |
-| **Diagram**            | Drawing area    | Generated diagram, scrollable when wider than the page                   |
-| **Documentation**      | Link            | Opens the Cairn notation documentation                                   |
+The list takes up the left part of the screen; clicking a row shows a **preview** of the diagram on the right.
+
+[<img src="/mercator/images/cairn-list.png" width="700">](images/cairn-list.png)
+
+| Interface element | Purpose                                                        |
+|-------------------|----------------------------------------------------------------|
+| **Add**           | Creates a new diagram                                          |
+| **Name**          | Opens the diagram page                                         |
+| **Type**          | Free category of the diagram                                   |
+| **Edit**          | Opens the diagram editor                                       |
+| **Delete**        | Deletes the diagram (after confirmation)                       |
+| **Copy**          | Opens the editor with a copy of the selected diagram           |
+| <i class="bi bi-download"></i> | Downloads the selected diagram as SVG             |
+
+Several diagrams can be deleted at once by ticking them in the list.
+
+---
+
+## Creating or editing a diagram
+
+[<img src="/mercator/images/cairn-edit.png" width="700">](images/cairn-edit.png)
+
+| Interface element    | Type                 | Purpose                                                                  |
+|----------------------|----------------------|--------------------------------------------------------------------------|
+| **Name**             | Text (64 characters) | Name of the diagram, also used as the title of the drawing               |
+| **Type**             | Free list            | Category of the diagram: pick an existing category or type a new one     |
+| **Object type**      | Drop-down list       | Type of object to search for (entity, application, service, module, database, flow) |
+| **Object**           | Searchable list      | Selects the object to add (search on the name, 50 results at most)       |
+| **Add**              | Blue button          | Adds the object to the selection                                         |
+| **Clear**            | Red button           | Empties the whole selection                                              |
+| **Selected objects** | Tags                 | Starting objects of the diagram; the cross of a tag removes the object   |
+| **Diagram**          | Drawing area         | Preview of the diagram, scrolling when wider than the page               |
+| **Save**             | Button               | Saves the name, the category and the selection                           |
 
 The diagram is **recomputed on every change** to the selection: there is no generate button.
 
-If the Cairn notation detects an inconsistency, an error (red) or warning (orange) message is displayed above the diagram.
+A selection holds at least **one** object and at most **200**.
+
+When the Cairn notation detects an inconsistency, an error (red) or warning (orange) message is shown above the diagram.
+
+### Copying a diagram
+
+The **Copy** button opens the editor with the name, category and selection of the original diagram. The new diagram is only created when it is saved.
 
 ---
 
-## Building the Diagram
+## Diagram page
 
-### What Each Object Type Adds
+The diagram page shows the diagram in full size, with the **Edit**, **Copy**, **Delete** and <i class="bi bi-download"></i> (SVG download) buttons.
+
+[<img src="/mercator/images/cairn-show.png" width="700">](images/cairn-show.png)
+
+Below the diagram, the **Objects of the diagram** card lists the selected objects, each with a link to its page.
+
+---
+
+## How the diagram is built
+
+Example of a generated diagram (the "Payroll chain" diagram of the screenshots above):
+
+[<img src="/mercator/images/cairn-diagram.svg" width="800">](images/cairn-diagram.svg)
+
+### What each object type adds
 
 | Selected object         | What is drawn                                                                                 |
 |-------------------------|-----------------------------------------------------------------------------------------------|
 | **Application**         | The application, its application services and the modules of those services, plus all their flows |
-| **Entity**              | The entity (external node) and every application it uses, expanded as above                  |
+| **Entity**              | The entity (actor), its parent entities and every application it uses, expanded as above      |
 | **Application service** | The service alone (without its modules) and its flows                                         |
 | **Application module**  | The module and its flows                                                                      |
 | **Database**            | The database and its flows                                                                    |
 | **Application flow**    | Both ends of the flow and the arrow between them                                              |
 
-### Objects at the End of Flows
+### Objects at the end of flows
 
 When a flow links a selected object to another object, the latter is **drawn** so that the arrow has a destination, but it is **not expanded**: its own services, modules and flows are not added.
 
 To expand that object, simply add it to the selection.
 
-### Nesting of Services and Modules
+### Nesting of services and modules
 
-A service or module is drawn **inside** its application when that application is itself present in the diagram.
+A service or module is drawn **inside** its application when that application is itself present in the diagram. Services are **green**, modules are white; a legend note says so.
 
-If it has no owning application in the diagram, or several, it is drawn as a standalone **grey box**. A legend note explains this.
+When it has no owning application in the diagram, or several, it is drawn as a standalone **grey box**. A legend note says so.
 
-### Application Blocks
+### Application groups
 
-Applications that belong to an **application block** are grouped in a **yellow** frame carrying the block's name. A legend note explains this.
+Applications that belong to an **application block** are grouped in a **yellow** frame bearing the name of the block. A legend note says so.
+
+### Entities
+
+Entities are drawn as **actors**, grouped in an "Entities" frame. The **entity hierarchy** (parent entity) is reproduced with nested frames: an entity appears in the frame of its parent entity, itself in the frame of its own parent, and so on.
+
+When a selected entity is also the parent of another selected entity, it appears twice: as an actor, and as the frame grouping its sub-entities.
+
+### Usage links
+
+On top of flows, **dashed "uses" arrows** reproduce the relations recorded in the map between drawn objects:
+
+| From         | To                 | Relation in Mercator                     |
+|--------------|--------------------|------------------------------------------|
+| Entity       | Application        | Entities using the application           |
+| Application  | Database           | Databases of the application             |
+| Entity       | Database           | Entities using the database              |
+| Entity       | Application module | Entities of the module                   |
+
+A usage link never adds an object to the diagram: it only links objects that are already drawn. It is not drawn when a flow already links the two objects.
 
 ---
 
 ## Representation
 
-| Mercator object            | Representation in the diagram                                        |
-|----------------------------|----------------------------------------------------------------------|
-| Application block          | Yellow frame containing its applications                             |
-| Application                | Box containing its services and modules                              |
-| External application       | External node (if it contains no drawn service or module)            |
-| Application service / module | Box nested inside its application, or grey box when orphaned       |
-| Database                   | Data store                                                           |
-| External database          | External node                                                        |
-| Entity                     | External node, linked to its applications by a dashed "utilise" (uses) arrow |
-| Application flow           | Arrow from source to destination, labelled with the flow's name (or its type) |
-| Bidirectional flow         | Two arrows, one in each direction                                    |
+The sheet below shows each component as Mercator draws it:
 
-An application or database is considered **external** when its *External* attribute contains the word "extern" (case-insensitive), for example "External" or "Externe".
+[<img src="/mercator/images/cairn-components.svg" width="700">](images/cairn-components.svg)
 
-A flow whose source or destination is not drawn (object outside the perimeter or deleted) is not displayed.
+| Mercator object             | Representation in the diagram                                        |
+|-----------------------------|----------------------------------------------------------------------|
+| Application block           | Yellow frame containing its applications                             |
+| Application                 | Box containing its services and modules                              |
+| External application        | External node (when it contains no drawn service or module)          |
+| Application service         | Green box nested in its application, or grey box when orphaned       |
+| Application module          | White box nested in its application, or grey box when orphaned       |
+| Database                    | Datastore                                                            |
+| External database           | External node                                                        |
+| Entity                      | Actor, in the frame of its parent entity                             |
+| Application flow            | Arrow from the source to the destination (see below)                 |
+| Bidirectional flow          | Two arrows, one in each direction                                    |
+
+An application or a database is considered **external** when its *External* attribute contains the word "extern" (case-insensitive), for instance "External" or "Externe".
+
+### Flow labels
+
+The label of a flow is made of:
+
+1. its **name** (or, failing that, its nature);
+2. on a second line, the **exchanged information**, sorted by name; beyond three, only their number is shown, for instance `Customer, Invoice, Order (+2)`;
+3. in parentheses below the label, its **nature** (for instance "API") and the word **encrypted** when the flow is encrypted.
+
+A flow with one end not drawn (object outside the perimeter or deleted) is not shown.
+
+### Title and language
+
+The title of the diagram is its **name**. The texts added by Mercator (default title, "Entities" frame, "uses", "encrypted", legend) and those of the Cairn notation follow the user's language (English or French).
+
+---
+
+## Visibility and hidden objects
+
+The objects offered, drawn and listed follow the user's [perimeter](perimeters.md) and [cartographer](cartographers.md) rights: an object outside the perimeter appears neither in the search, nor in the diagram, nor in the list of objects, and its name is never shown. The same applies to parent entities and exchanged information.
+
+Two users with different perimeters may therefore see the same diagram differently.
+
+When a selected object has been deleted or is no longer visible, it is ignored. A banner then shows how many objects are no longer visible, without naming them. Saving the diagram from the editor removes those objects from the selection.
+
+---
+
+## Trash
+
+In [trash](admin.md#trash) mode, the Cairn diagram list only shows deleted diagrams, which can be viewed, previewed and restored. The trash overview gives them their own row, separate from maps and BPMN diagrams.
 
 ---
 
 ## Examples
 
-### Architecture of an Application
+### Architecture of an application
 
 > *"What are the components of HR-Solution and what does it exchange with?"*
 
-1. Object type: **Applications**
-2. Object: `HR-Solution` ➡️ **Add**
+1. **Add** a diagram, named for instance `HR-Solution - architecture`
+2. Object type: **Applications**
+3. Object: `HR-Solution` ➡️ **Add**
+4. **Save**
 
-The diagram shows HR-Solution with its services and modules, plus every application and database it exchanges flows with.
+The diagram shows HR-Solution with its services and modules, along with every application and database it exchanges flows with.
 
-### Exchanges Between Two Applications
+### Exchanges between two applications
 
 > *"How do HR-Solution and Payroll communicate?"*
 
-1. Add the application `HR-Solution`
-2. Add the application `Payroll`
+1. Add the `HR-Solution` application
+2. Add the `Payroll` application
 
-Both applications are expanded; the flows linking them appear between their services and modules.
+Both applications are expanded; the flows between them appear between their services and modules.
 
-### Applications Used by an Entity
+### Applications used by an entity
 
-> *"Which applications does the Finance Department use?"*
+> *"Which applications does the Finance department use?"*
 
 1. Object type: **Entities**
-2. Object: `Finance Department` ➡️ **Add**
+2. Object: `Finance department` ➡️ **Add**
 
-The entity is linked by a dashed arrow to each of its applications, which are expanded with their flows.
+The entity appears in the frame of its parent entity, linked by a dashed arrow to each of its applications, which are expanded with their flows.
 
-### A Specific Flow
+### A specific flow
 
-> *"Between which components does the Salary-Export flow run?"*
+> *"Between which components does the Payroll-Export flow go?"*
 
-1. Object type: **Application Flows**
-2. Object: `Salary-Export` ➡️ **Add**
+1. Object type: **Application flows**
+2. Object: `Payroll-Export` ➡️ **Add**
 
-Only the two ends of the flow and the arrow between them are drawn.
+Only both ends of the flow and the arrow between them are drawn.
 
 ---
 
-## Best Practices
+## Good practices
 
 - **Start small**: one or two applications are often enough; then add the objects at the end of flows to expand them.
+- **Name and categorise diagrams**: the name is the title of the drawing, the category (*Type*) groups diagrams in the list.
 - **Record application ↔ service ↔ module links**: without them, services and modules appear in grey, outside their application.
-- **Name your flows**: the flow name is used as the arrow label; otherwise its type is used.
-- **Use application blocks** to visually group the applications of the same domain.
-- **Fill in the *External* attribute** of applications and databases hosted outside the organisation to distinguish them in the diagram.
+- **Name flows and record their nature, encryption and exchanged information**: they make up the label of the arrow.
+- **Record usage links** (entities using applications, databases of applications) so that they appear as dashed arrows.
+- **Record the parent entity** of entities so that their organisation appears in the diagram.
+- **Use application blocks** to visually group the applications of a same domain.
+- **Fill in the *External* attribute** of applications and databases hosted outside the organisation to tell them apart in the diagram.
+
+---
+
+## Going further
+
+The notation and the rendering engine come from the open source [Cairn](https://github.com/R0kshan/cairn/) project.
+
+The Cairn application view offers other components that Mercator does not use yet (system, message queue, logos…), as in this example taken from the project documentation:
+
+[<img src="/mercator/images/cairn-example.svg" width="700">](images/cairn-example.svg)
+
+*Example from the [Cairn](https://github.com/R0kshan/cairn/blob/main/examples/application-small.cairn) project, under the [Apache 2.0](https://github.com/R0kshan/cairn/blob/main/LICENSE) licence.*
