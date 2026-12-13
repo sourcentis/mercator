@@ -86,6 +86,8 @@ Quand la case **Parents/enfants** est cochée, **Ajouter** place aussi dans la s
 | Base de données     | Applications                           | —                               |
 | Flux                | Source et destination du flux          | —                               |
 
+Une application, un service, un module ou une base de données ajoute aussi ses **flux applicatifs** : chaque flux dont l'objet est la source ou la destination, suivi de l'objet à son autre extrémité, pour que le flux soit dessiné.
+
 Les objets déjà sélectionnés ne sont pas ajoutés une deuxième fois, et ceux hors de votre périmètre sont ignorés. Chaque objet ajouté peut ensuite être retiré individuellement.
 
 Si la notation Cairn détecte une incohérence, un message d'erreur (rouge) ou d'avertissement (orange) s'affiche au-dessus du diagramme.
