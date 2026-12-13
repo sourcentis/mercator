@@ -16,11 +16,19 @@ class GraphFactory extends Factory
     {
         return [
             'name' => $this->faker->regexify(FakerPatterns::ORG_NAME),
+            // Map (class 1); see the cairn() state for Cairn diagrams.
+            'class' => 1,
             'type' => $this->faker->word(),
             'content' => $this->faker->word(),
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ];
+    }
+
+    /** BPMN diagram (class 2). */
+    public function bpmn(): static
+    {
+        return $this->state(fn () => ['class' => 2]);
     }
 
     /**

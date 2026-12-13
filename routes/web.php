@@ -534,6 +534,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['web.prote
     Route::put('bpmn/{id}', [BPMNController::class, 'update'])->name('bpmn.update');
     Route::get('bpmn/{id}', [BPMNController::class, 'show'])->name('bpmn.show');
     Route::delete('bpmn/destroy/{id}', [BPMNController::class, 'destroy'])->name('bpmn.destroy');
+    Route::delete('bpmn-destroy', [BPMNController::class, 'massDestroy'])->name('bpmn.massDestroy');
 
     // Clone a graph
     Route::get('bpmn/clone/{id}', [BPMNController::class, 'clone'])->name('bpmn.clone');

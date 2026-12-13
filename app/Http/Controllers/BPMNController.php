@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MassDestroyGraphRequest;
 use App\Models\Activity;
 use App\Models\Actor;
 use App\Models\Graph;
@@ -269,9 +270,17 @@ class BPMNController extends Controller
     {
         abort_if(Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
-        Graph::query()->findOrFail($request->id)->delete();
+        Graph::query()->where('class', '=', 2)->findOrFail($request->id)->delete();
 
         return redirect()->route('admin.bpmn.index');
+    }
+
+    public function massDestroy(MassDestroyGraphRequest $request): Response
+    {
+        // Only BPMN diagrams: maps and Cairn diagrams cannot be deleted through this route.
+        Graph::query()->where('class', '=', 2)->whereIn('id', $request->input('ids', []))->get()->each->delete();
+
+        return response(null, Response::HTTP_NO_CONTENT);
     }
 
     /*

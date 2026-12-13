@@ -174,6 +174,8 @@ class GraphController extends Controller
     public function destroy(Graph $graph)
     {
         abort_if(Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        // Only maps: BPMN and Cairn diagrams are deleted from their own screens.
+        abort_if((int) $graph->class !== 1, Response::HTTP_NOT_FOUND);
 
         $graph->delete();
 
@@ -182,7 +184,8 @@ class GraphController extends Controller
 
     public function massDestroy(MassDestroyGraphRequest $request)
     {
-        Graph::query()->whereIn('id', request('ids'))->get()->each->delete();
+        // Only maps: BPMN and Cairn diagrams cannot be deleted through this route.
+        Graph::query()->where('class', '=', 1)->whereIn('id', $request->input('ids', []))->get()->each->delete();
 
         return response(null, Response::HTTP_NO_CONTENT);
     }
