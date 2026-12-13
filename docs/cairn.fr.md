@@ -124,7 +124,7 @@ Le diagramme ne contient **que les objets de la liste** : aucun objet voisin n'e
 | **Flux applicatif**         | Lorsque sa source **et** sa destination sont dans la liste, que le flux y soit lui-même ou non |
 | **Lien d'usage** « utilise » | Lorsque les deux objets qu'il relie sont dans la liste                      |
 
-Un flux sélectionné dont une extrémité n'est pas dans la liste n'est donc pas dessiné. Pour compléter rapidement une sélection, cocher **Parents/enfants** avant **Ajouter** : les parents et enfants directs de l'objet sont ajoutés à la liste, par exemple les services et bases de données d'une application, ou la source et la destination d'un flux.
+Ajouter un flux ajoute toujours sa source et sa destination à la liste, même sans cocher **Parents/enfants**. Si l'une d'elles est ensuite retirée, le flux n'est plus dessiné. Pour compléter rapidement une sélection, cocher **Parents/enfants** avant **Ajouter** : les parents et enfants directs de l'objet sont ajoutés à la liste, par exemple les services, bases de données et flux d'une application.
 
 ### Imbrication des services et des modules
 
@@ -245,8 +245,7 @@ L'entité est reliée par une flèche en pointillés à chacune des applications
 
 > *« Entre quels composants passe le flux Export-Salaires ? »*
 
-1. Type d'objet : **Flux applicatifs**, objet : `Export-Salaires`
-2. Cocher **Parents/enfants** ➡️ **Ajouter**
+1. Type d'objet : **Flux applicatifs**, objet : `Export-Salaires` ➡️ **Ajouter**
 
 La source et la destination du flux sont ajoutées à la liste : le diagramme montre les deux objets et la flèche qui les relie.
 
