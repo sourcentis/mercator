@@ -2258,7 +2258,7 @@
 </tr>
 </tbody>
 </table>
-<p>Un flux sélectionné dont une extrémité n'est pas dans la liste n'est donc pas dessiné. Pour compléter rapidement une sélection, cocher <strong>Parents/enfants</strong> avant <strong>Ajouter</strong> : les parents et enfants directs de l'objet sont ajoutés à la liste, par exemple les services et bases de données d'une application, ou la source et la destination d'un flux.</p>
+<p>Ajouter un flux ajoute toujours sa source et sa destination à la liste, même sans cocher <strong>Parents/enfants</strong>. Si l'une d'elles est ensuite retirée, le flux n'est plus dessiné. Pour compléter rapidement une sélection, cocher <strong>Parents/enfants</strong> avant <strong>Ajouter</strong> : les parents et enfants directs de l'objet sont ajoutés à la liste, par exemple les services, bases de données et flux d'une application.</p>
 <h3 id="imbrication-des-services-et-des-modules">Imbrication des services et des modules<a class="headerlink" href="#imbrication-des-services-et-des-modules" title="Permanent link">&para;</a></h3>
 <p>Un service ou un module est dessiné <strong>à l'intérieur</strong> de son application lorsque cette application est elle-même présente dans le diagramme. Les services sont en <strong>vert</strong>, les modules en blanc ; une note de légende l'indique.</p>
 <p>S'il n'a aucune application propriétaire dans le diagramme, ou s'il en a plusieurs, il est dessiné comme une <strong>boîte grise</strong> indépendante. Une note de légende l'indique.</p>
@@ -2410,8 +2410,7 @@
 <p><em>« Entre quels composants passe le flux Export-Salaires ? »</em></p>
 </blockquote>
 <ol>
-<li>Type d'objet : <strong>Flux applicatifs</strong>, objet : <code>Export-Salaires</code></li>
-<li>Cocher <strong>Parents/enfants</strong> ➡️ <strong>Ajouter</strong></li>
+<li>Type d'objet : <strong>Flux applicatifs</strong>, objet : <code>Export-Salaires</code> ➡️ <strong>Ajouter</strong></li>
 </ol>
 <p>La source et la destination du flux sont ajoutées à la liste : le diagramme montre les deux objets et la flèche qui les relie.</p>
 <hr />

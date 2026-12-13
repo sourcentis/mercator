@@ -2258,7 +2258,7 @@
 </tr>
 </tbody>
 </table>
-<p>A selected flow with one end outside the list is therefore not drawn. To complete a selection quickly, tick <strong>Parents/children</strong> before <strong>Add</strong>: the direct parents and children of the object are added to the list, for instance the services and databases of an application, or the source and destination of a flow.</p>
+<p>Adding a flow always adds its source and its destination to the list, even without ticking <strong>Parents/children</strong>. If one of them is removed afterwards, the flow is no longer drawn. To complete a selection quickly, tick <strong>Parents/children</strong> before <strong>Add</strong>: the direct parents and children of the object are added to the list, for instance the services, databases and flows of an application.</p>
 <h3 id="nesting-of-services-and-modules">Nesting of services and modules<a class="headerlink" href="#nesting-of-services-and-modules" title="Permanent link">&para;</a></h3>
 <p>A service or module is drawn <strong>inside</strong> its application when that application is itself present in the diagram. Services are <strong>green</strong>, modules are white; a legend note says so.</p>
 <p>When it has no owning application in the diagram, or several, it is drawn as a standalone <strong>grey box</strong>. A legend note says so.</p>
@@ -2410,8 +2410,7 @@
 <p><em>"Between which components does the Payroll-Export flow go?"</em></p>
 </blockquote>
 <ol>
-<li>Object type: <strong>Application flows</strong>, object: <code>Payroll-Export</code></li>
-<li>Tick <strong>Parents/children</strong> ➡️ <strong>Add</strong></li>
+<li>Object type: <strong>Application flows</strong>, object: <code>Payroll-Export</code> ➡️ <strong>Add</strong></li>
 </ol>
 <p>The source and destination of the flow are added to the list: the diagram shows both objects and the arrow between them.</p>
 <hr />
