@@ -2,7 +2,7 @@
 
 The **Cairn diagram** automatically generates an application view from a selection of mapped objects: entities, applications, application services, modules, databases and flows.
 
-Unlike [maps](maps.md), which you compose by hand, the Cairn diagram is **computed**: you pick a few starting objects, Mercator infers the related objects and the flows between them, and the diagram is drawn using the [Cairn](https://github.com/R0kshan/cairn/) notation.
+Unlike [maps](maps.md), which you compose by hand, the Cairn diagram is **computed**: you pick the objects to show, Mercator draws the flows and usage links between them, and the diagram is drawn using the [Cairn](https://github.com/R0kshan/cairn/) notation.
 
 Diagrams are **saved**: each one has a name and a category, and is listed like [maps](maps.md) and [BPMN diagrams](bpmn.md). Only the **selection** of objects is saved: the drawing is computed again every time it is displayed, so it always reflects the current state of the map.
 
@@ -67,7 +67,7 @@ Several diagrams can be deleted at once by ticking them in the list.
 | **Parents/children** | Checkbox             | With **Add**, also adds the direct parents and children of the object (see below) |
 | **Add**              | Blue button          | Adds the object to the selection                                         |
 | **Clear**            | Red button           | Empties the whole selection                                              |
-| **Selected objects** | Tags                 | Starting objects of the diagram; the cross of a tag removes the object   |
+| **Selected objects** | Tags                 | Objects drawn in the diagram; the cross of a tag removes the object      |
 | **Diagram**          | Drawing area         | Preview of the diagram, scrolling when wider than the page               |
 | **Save**             | Button               | Saves the name, the category and the selection                           |
 
@@ -112,22 +112,17 @@ Example of a generated diagram (the "Payroll chain" diagram of the screenshots a
 
 [<img src="/mercator/images/cairn-diagram.svg" width="800">](images/cairn-diagram.svg)
 
-### What each object type adds
+### Only the selected objects are drawn
 
-| Selected object         | What is drawn                                                                                 |
-|-------------------------|-----------------------------------------------------------------------------------------------|
-| **Application**         | The application, its application services and the modules of those services, plus all their flows |
-| **Entity**              | The entity (actor), its parent entities and every application it uses, expanded as above      |
-| **Application service** | The service alone (without its modules) and its flows                                         |
-| **Application module**  | The module and its flows                                                                      |
-| **Database**            | The database and its flows                                                                    |
-| **Application flow**    | Both ends of the flow and the arrow between them                                              |
+The diagram holds **only the objects of the list**: no neighbouring object is added. Selecting an application draws neither its services nor its modules, selecting an entity does not draw its applications.
 
-### Objects at the end of flows
+| Diagram element              | When it is drawn                                                             |
+|------------------------------|------------------------------------------------------------------------------|
+| Object (entity, application, service, module, database) | When it is in the list                            |
+| **Application flow**         | When its source **and** its destination are in the list, whether the flow itself is or not |
+| **"uses" usage link**        | When both objects it links are in the list                                   |
 
-When a flow links a selected object to another object, the latter is **drawn** so that the arrow has a destination, but it is **not expanded**: its own services, modules and flows are not added.
-
-To expand that object, simply add it to the selection.
+A selected flow with one end outside the list is therefore not drawn. To complete a selection quickly, tick **Parents/children** before **Add**: the direct parents and children of the object are added to the list, for instance the services and databases of an application, or the source and destination of a flow.
 
 ### Nesting of services and modules
 
@@ -141,7 +136,7 @@ Applications that belong to an **application block** are grouped in a Cairn **sy
 
 ### Entities
 
-Entities are drawn as **actors**, grouped in an "Entities" frame. The **entity hierarchy** (parent entity) is reproduced with nested frames: an entity appears in the frame of its parent entity, itself in the frame of its own parent, and so on.
+Entities are drawn as **actors**, grouped in an "Entities" frame. The **entity hierarchy** is reproduced between selected entities: an entity appears in the frame of its closest selected ancestor (its parent entity, or higher up when the parent entity is not in the list). Parent entities that are not in the list are never drawn.
 
 When a selected entity is also the parent of another selected entity, it appears twice: as an actor, and as the frame grouping its sub-entities.
 
@@ -175,7 +170,7 @@ The sheet below shows each component as Mercator draws it:
 | Application module          | White box nested in its application, or grey box when orphaned       |
 | Database                    | Datastore                                                            |
 | External database           | External node                                                        |
-| Entity                      | Actor, in the frame of its parent entity                             |
+| Entity                      | Actor, in the frame of its closest selected ancestor entity          |
 | Application flow            | Arrow from the source to the destination (see below)                 |
 | Bidirectional flow          | Two arrows, one in each direction                                    |
 
@@ -217,14 +212,14 @@ In [trash](admin.md#trash) mode, the Cairn diagram list only shows deleted diagr
 
 ### Architecture of an application
 
-> *"What are the components of HR-Solution and what does it exchange with?"*
+> *"What are the components of HR-Solution?"*
 
 1. **Add** a diagram, named for instance `HR-Solution - architecture`
-2. Object type: **Applications**
-3. Object: `HR-Solution` ➡️ **Add**
-4. **Save**
+2. Object type: **Applications**, object: `HR-Solution`
+3. Tick **Parents/children** ➡️ **Add**
+4. Add the modules of each service the same way, then **Save**
 
-The diagram shows HR-Solution with its services and modules, along with every application and database it exchanges flows with.
+The diagram shows HR-Solution with its services, their modules and its databases, and the flows between them.
 
 ### Exchanges between two applications
 
@@ -233,31 +228,31 @@ The diagram shows HR-Solution with its services and modules, along with every ap
 1. Add the `HR-Solution` application
 2. Add the `Payroll` application
 
-Both applications are expanded; the flows between them appear between their services and modules.
+Only the direct flows between the two applications are drawn. To see the exchanges between their services and modules, add those services and modules too.
 
 ### Applications used by an entity
 
 > *"Which applications does the Finance department use?"*
 
-1. Object type: **Entities**
-2. Object: `Finance department` ➡️ **Add**
+1. Object type: **Entities**, object: `Finance department` ➡️ **Add**
+2. Add the applications of the entity
 
-The entity appears in the frame of its parent entity, linked by a dotted arrow to each of its applications, which are expanded with their flows.
+The entity is linked by a dotted arrow to each of the added applications.
 
 ### A specific flow
 
 > *"Between which components does the Payroll-Export flow go?"*
 
-1. Object type: **Application flows**
-2. Object: `Payroll-Export` ➡️ **Add**
+1. Object type: **Application flows**, object: `Payroll-Export`
+2. Tick **Parents/children** ➡️ **Add**
 
-Only both ends of the flow and the arrow between them are drawn.
+The source and destination of the flow are added to the list: the diagram shows both objects and the arrow between them.
 
 ---
 
 ## Good practices
 
-- **Start small**: one or two applications are often enough; then add the objects at the end of flows to expand them.
+- **Start small**: a few objects are often enough; use **Parents/children** to complete the selection, then remove what is not useful.
 - **Name and categorise diagrams**: the name is the title of the drawing, the category (*Type*) groups diagrams in the list.
 - **Record application ↔ service ↔ module links**: without them, services and modules appear in grey, outside their application.
 - **Name flows and record their nature, encryption and exchanged information**: they make up the label of the arrow.
