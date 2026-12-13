@@ -114,12 +114,13 @@ describe('generate', function () {
         $service = ApplicationService::factory()->create(['name' => 'Direct Service']);
         $app->services()->attach($service);
 
+        $selection = [['type' => 'application', 'id' => $app->id], ['type' => 'service', 'id' => $service->id]];
+
         $response = $this->actingAs($this->admin)
-            ->postJson('/admin/cairn/generate', ['selection' => [['type' => 'application', 'id' => $app->id]]])
+            ->postJson('/admin/cairn/generate', ['selection' => $selection])
             ->assertOk();
 
-        $expected = (new CairnApplicationDiagramService)
-            ->build([['type' => 'application', 'id' => $app->id]]);
+        $expected = (new CairnApplicationDiagramService)->build($selection);
 
         expect($response->json('dsl'))->toBe($expected)
             ->and($response->json('dsl'))

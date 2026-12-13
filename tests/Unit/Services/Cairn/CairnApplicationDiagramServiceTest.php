@@ -54,7 +54,10 @@ test('a service is mapped to a nested module inside its application', function (
     $service = ApplicationService::factory()->create(['name' => 'Billing Service']);
     $app->services()->attach($service);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $app->id],
+        ['type' => 'service', 'id' => $service->id],
+    ]);
 
     expect($dsl)
         ->toContain('application APP_'.$app->id)
@@ -68,9 +71,13 @@ test('a module is mapped to a nested module inside its service application', fun
     $app->services()->attach($service);
     $service->modules()->attach($module);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $app->id],
+        ['type' => 'module', 'id' => $module->id],
+    ]);
 
-    expect($dsl)->toContain('module MOD_'.$module->id.' "Payment Module"');
+    expect($dsl)->toContain('module MOD_'.$module->id.' "Payment Module"')
+        ->not->toContain('APPSERV_'.$service->id);
 });
 
 test('a database is mapped to a datastore', function () {
@@ -215,7 +222,10 @@ test('an application with external set but with drawn children stays an applicat
     $service = ApplicationService::factory()->create();
     $app->services()->attach($service);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $app->id],
+        ['type' => 'service', 'id' => $service->id],
+    ]);
 
     expect($dsl)
         ->toContain('application APP_'.$app->id.' "SaaS App" {')
@@ -377,7 +387,10 @@ test('an entity linked to a drawn application produces a dotted structural edge'
     $app = Application::factory()->create(['external' => null]);
     $entity->applications()->attach($app);
 
-    $dsl = $this->service->build([['type' => 'entity', 'id' => $entity->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'entity', 'id' => $entity->id],
+        ['type' => 'application', 'id' => $app->id],
+    ]);
 
     expect($dsl)->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "utilise" { stroke: dotted }');
 });
@@ -392,7 +405,10 @@ test('a bidirectional flow produces two edges', function () {
         'application_dest_id' => $appB->id,
     ]);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $appA->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $appA->id],
+        ['type' => 'application', 'id' => $appB->id],
+    ]);
 
     expect($dsl)
         ->toContain('APP_'.$appA->id.' -> APP_'.$appB->id.' : "Sync"')
@@ -409,7 +425,10 @@ test('a non-bidirectional flow produces a single edge', function () {
         'application_dest_id' => $appB->id,
     ]);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $appA->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $appA->id],
+        ['type' => 'application', 'id' => $appB->id],
+    ]);
 
     expect(substr_count($dsl, 'OneWay'))->toBe(1);
 });
@@ -437,7 +456,10 @@ test('flow labels are sanitized too', function () {
         'application_dest_id' => $appB->id,
     ]);
 
-    $dsl = $this->service->build([['type' => 'application', 'id' => $appA->id]]);
+    $dsl = $this->service->build([
+        ['type' => 'application', 'id' => $appA->id],
+        ['type' => 'application', 'id' => $appB->id],
+    ]);
 
     expect($dsl)->toContain('"BadLabel Here"');
 });
@@ -456,7 +478,7 @@ test('an application and a database sharing the same numeric id get distinct UID
         ->toContain('DB_'.$database->id);
 });
 
-test('selecting an application expands its services and their modules as seeds', function () {
+test('selecting an application draws neither its services nor their modules', function () {
     $app = Application::factory()->create(['external' => null]);
     $service = ApplicationService::factory()->create();
     $module = ApplicationModule::factory()->create();
@@ -466,21 +488,24 @@ test('selecting an application expands its services and their modules as seeds',
     $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
 
     expect($dsl)
-        ->toContain('module APPSERV_'.$service->id)
-        ->toContain('module MOD_'.$module->id);
+        ->toContain('application APP_'.$app->id)
+        ->not->toContain('APPSERV_'.$service->id)
+        ->not->toContain('MOD_'.$module->id);
 });
 
-test('selecting an entity expands all its applications as seeds', function () {
+test('selecting an entity does not draw its applications', function () {
     $entity = Entity::factory()->create();
     $app = Application::factory()->create(['name' => 'Entity App', 'external' => null]);
     $entity->applications()->attach($app);
 
     $dsl = $this->service->build([['type' => 'entity', 'id' => $entity->id]]);
 
-    expect($dsl)->toContain('application APP_'.$app->id.' "Entity App"');
+    expect($dsl)->toContain('actor ENTITY_'.$entity->id)
+        ->not->toContain('Entity App')
+        ->not->toContain('APP_'.$app->id);
 });
 
-test('a flow terminal is drawn but not expanded (non-recursive)', function () {
+test('a flow towards an object outside the selection is not drawn, nor that object', function () {
     $seedApp = Application::factory()->create(['external' => null]);
     $terminalApp = Application::factory()->create(['external' => null]);
     $terminalService = ApplicationService::factory()->create();
@@ -495,11 +520,13 @@ test('a flow terminal is drawn but not expanded (non-recursive)', function () {
     $dsl = $this->service->build([['type' => 'application', 'id' => $seedApp->id]]);
 
     expect($dsl)
-        ->toContain('APP_'.$terminalApp->id)
-        ->not->toContain('APPSERV_'.$terminalService->id);
+        ->toContain('application APP_'.$seedApp->id)
+        ->not->toContain('APP_'.$terminalApp->id)
+        ->not->toContain('APPSERV_'.$terminalService->id)
+        ->not->toContain(' -> ');
 });
 
-test('a service joins its parent application container when that application is present via a flow terminal, without pulling sibling services', function () {
+test('a selected service joins its selected parent application, without pulling sibling services', function () {
     $seedApp = Application::factory()->create(['external' => null]);
     $app = Application::factory()->create(['external' => null]);
     $selectedService = ApplicationService::factory()->create();
@@ -507,17 +534,9 @@ test('a service joins its parent application container when that application is 
     $app->services()->attach($selectedService);
     $app->services()->attach($siblingService);
 
-    // `$app` n'est présent que comme terminal de flux (donc jamais expansé) : sans le fix,
-    // seul un vrai APP_<id> pour `$app` prouve que la présence "graphe" est bien respectée,
-    // et l'absence du sibling prouve qu'un terminal ne tire toujours rien.
-    ApplicationFlow::factory()->create([
-        'bidirectional' => false,
-        'application_source_id' => $seedApp->id,
-        'application_dest_id' => $app->id,
-    ]);
-
     $dsl = $this->service->build([
         ['type' => 'application', 'id' => $seedApp->id],
+        ['type' => 'application', 'id' => $app->id],
         ['type' => 'service', 'id' => $selectedService->id],
     ]);
 
@@ -543,7 +562,7 @@ test('a service whose sole linked application is not itself present in the graph
         ->not->toContain('APPX_');
 });
 
-test('selecting a flux directly draws both endpoints as terminals', function () {
+test('a selected flux is drawn only when both of its ends are selected', function () {
     $appA = Application::factory()->create(['external' => null]);
     $appB = Application::factory()->create(['external' => null]);
     $flow = ApplicationFlow::factory()->create([
@@ -553,12 +572,16 @@ test('selecting a flux directly draws both endpoints as terminals', function () 
         'application_dest_id' => $appB->id,
     ]);
 
-    $dsl = $this->service->build([['type' => 'flux', 'id' => $flow->id]]);
-
-    expect($dsl)
-        ->toContain('APP_'.$appA->id)
-        ->toContain('APP_'.$appB->id)
-        ->toContain('APP_'.$appA->id.' -> APP_'.$appB->id.' : "DirectFlux"');
+    expect($this->service->build([['type' => 'flux', 'id' => $flow->id]]))->toBeNull()
+        ->and($this->service->build([
+            ['type' => 'flux', 'id' => $flow->id],
+            ['type' => 'application', 'id' => $appA->id],
+        ]))->not->toContain('DirectFlux')
+        ->and($this->service->build([
+            ['type' => 'flux', 'id' => $flow->id],
+            ['type' => 'application', 'id' => $appA->id],
+            ['type' => 'application', 'id' => $appB->id],
+        ]))->toContain('APP_'.$appA->id.' -> APP_'.$appB->id.' : "DirectFlux"');
 });
 
 test('a database selected alone is drawn without pulling unrelated flows', function () {
@@ -602,7 +625,10 @@ describe('flow technical part', function () {
     test('the nature and the encryption of a flow go into the technical part', function () {
         ($this->flow)(['name' => 'Orders', 'type' => 'API', 'crypted' => true]);
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(($this->edge)().'"Orders" ("API", "chiffré")'."\n");
     });
@@ -610,7 +636,10 @@ describe('flow technical part', function () {
     test('a flow with a name and no nature nor encryption has no technical part', function () {
         ($this->flow)(['name' => 'Orders', 'type' => null, 'crypted' => false]);
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(($this->edge)().'"Orders"'."\n");
     });
@@ -618,7 +647,10 @@ describe('flow technical part', function () {
     test('without a name, the nature is the label and is not repeated', function () {
         ($this->flow)(['name' => '', 'type' => 'File transfer', 'crypted' => true]);
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(($this->edge)().'"File transfer" ("chiffré")'."\n");
     });
@@ -626,7 +658,10 @@ describe('flow technical part', function () {
     test('the technical part is sanitized', function () {
         ($this->flow)(['name' => 'Orders', 'type' => "Bad\"Type\n#2", 'crypted' => false]);
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(($this->edge)().'"Orders" ("BadType 2")'."\n");
     });
@@ -749,7 +784,11 @@ describe('application services', function () {
         $app->services()->attach($service);
         $service->modules()->attach($module);
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $app->id],
+            ['type' => 'service', 'id' => $service->id],
+            ['type' => 'module', 'id' => $module->id],
+        ]);
 
         expect($dsl)
             ->toContain('  module APPSERV_'.$service->id.' "Billing Service" { style { fill: #E8F5E9  stroke: #43A047 } }')
@@ -767,13 +806,14 @@ describe('application services', function () {
 });
 
 describe('entity hierarchy', function () {
-    test('parent entities become nested actor-groups', function () {
+    test('a selected ancestor becomes a group, unselected intermediates are skipped', function () {
         $root = Entity::factory()->create(['name' => 'Group']);
         $division = Entity::factory()->create(['name' => 'Division', 'parent_entity_id' => $root->id]);
         $team = Entity::factory()->create(['name' => 'Team', 'parent_entity_id' => $division->id]);
         $alone = Entity::factory()->create(['name' => 'Alone']);
 
         $dsl = $this->service->build([
+            ['type' => 'entity', 'id' => $root->id],
             ['type' => 'entity', 'id' => $team->id],
             ['type' => 'entity', 'id' => $alone->id],
         ]);
@@ -781,13 +821,23 @@ describe('entity hierarchy', function () {
         expect($dsl)->toContain(
             "actor-group ENTITIES \"Entités\" {\n"
             .'  actor ENTITY_'.$alone->id." \"Alone\"\n"
+            .'  actor ENTITY_'.$root->id." \"Group\"\n"
             .'  actor-group ENTGRP_'.$root->id." \"Group\" {\n"
-            .'    actor-group ENTGRP_'.$division->id." \"Division\" {\n"
-            .'      actor ENTITY_'.$team->id." \"Team\"\n"
-            ."    }\n"
+            .'    actor ENTITY_'.$team->id." \"Team\"\n"
             ."  }\n"
             .'}'
-        );
+        )->not->toContain('Division');
+    });
+
+    test('unselected parent entities are never drawn', function () {
+        $root = Entity::factory()->create(['name' => 'Group']);
+        $team = Entity::factory()->create(['name' => 'Team', 'parent_entity_id' => $root->id]);
+
+        $dsl = $this->service->build([['type' => 'entity', 'id' => $team->id]]);
+
+        expect($dsl)->toContain("actor-group ENTITIES \"Entités\" {\n  actor ENTITY_".$team->id." \"Team\"\n}")
+            ->not->toContain('Group"')
+            ->not->toContain('ENTGRP_');
     });
 
     test('a selected entity that is also the parent of another one is an actor and a group', function () {
@@ -855,7 +905,10 @@ describe('flow informations', function () {
             $this->infoFlow->informations()->attach(Information::factory()->create(['name' => $name])->id);
         }
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain('APP_'.$this->appA->id.' -> APP_'.$this->appB->id.' : "Orders\nCustomer, Invoice"'."\n");
     });
@@ -865,7 +918,10 @@ describe('flow informations', function () {
             $this->infoFlow->informations()->attach(Information::factory()->create(['name' => $name])->id);
         }
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(' : "Orders\nAlpha, Bravo, Charlie (+2)"'."\n");
     });
@@ -876,7 +932,10 @@ describe('flow informations', function () {
         $this->infoFlow->informations()->attach([$kept->id, $gone->id]);
         $gone->delete();
 
-        $dsl = $this->service->build([['type' => 'application', 'id' => $this->appA->id]]);
+        $dsl = $this->service->build([
+            ['type' => 'application', 'id' => $this->appA->id],
+            ['type' => 'application', 'id' => $this->appB->id],
+        ]);
 
         expect($dsl)->toContain(' : "Orders\nKept Info"'."\n")->not->toContain('Gone Info');
     });
