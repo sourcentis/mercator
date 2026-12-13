@@ -64,84 +64,19 @@ class CairnApplicationDiagramService
             ->with(['applications:id'])
             ->get();
 
-        // --- expansion en graines (§4) ---
-        $appSeedIds = collect($applicationIds)
-            ->concat($entities->flatMap(fn (Entity $entity) => $entity->applications->pluck('id')))
-            ->unique()
-            ->values();
-
-        // Les services tirés par une application graine (§4 : "l'app + ses services + les
-        // modules de ces services") tirent aussi leurs modules. Un service sélectionné seul
-        // reste isolé et ne tire pas ses modules (défaut modifiable) : les deux origines sont
-        // donc suivies séparément.
-        $svcFromAppExpansion = collect();
-
-        if ($appSeedIds->isNotEmpty()) {
-            $seedApplications = Cartographer::scopedQuery(Application::query())
-                ->select(['id'])
-                ->whereIn('id', $appSeedIds)
-                ->with(['services:id'])
-                ->get();
-
-            $svcFromAppExpansion = $seedApplications
-                ->flatMap(fn (Application $app) => $app->services->pluck('id'))
-                ->unique()
-                ->values();
-        }
-
-        $svcSeedIds = collect($serviceIds)->concat($svcFromAppExpansion)->unique()->values();
-
-        $modSeedIds = collect($moduleIds);
-
-        if ($svcFromAppExpansion->isNotEmpty()) {
-            $seedServices = Cartographer::scopedQuery(ApplicationService::query())
-                ->select(['id'])
-                ->whereIn('id', $svcFromAppExpansion)
-                ->with(['modules:id'])
-                ->get();
-
-            $modSeedIds = $modSeedIds
-                ->concat($seedServices->flatMap(fn (ApplicationService $svc) => $svc->modules->pluck('id')))
-                ->unique()
-                ->values();
-        }
-
-        $dbSeedIds = collect($databaseIds)->unique()->values();
+        // --- objets dessinés = objets sélectionnés, et eux seuls ---
+        // Aucun voisin n'est ajouté : ni les applications d'une entité, ni les services d'une
+        // application, ni les extrémités d'un flux. Un flux n'est tracé que si ses deux
+        // extrémités font partie de la sélection.
+        $drawnAppIds = collect($applicationIds)->unique()->values();
+        $drawnSvcIds = collect($serviceIds)->unique()->values();
+        $drawnModIds = collect($moduleIds)->unique()->values();
+        $drawnDbIds = collect($databaseIds)->unique()->values();
         $fluxSelectedIds = collect($fluxIds)->unique()->values();
 
-        // --- collecte des flux (requête unique, §4) ---
-        $flows = $this->collectFlows($appSeedIds, $svcSeedIds, $modSeedIds, $dbSeedIds, $fluxSelectedIds);
+        // --- collecte des flux (requête unique) ---
+        $flows = $this->collectFlows($drawnAppIds, $drawnSvcIds, $drawnModIds, $drawnDbIds, $fluxSelectedIds);
         $informationNames = $this->loadInformationNames($flows);
-
-        // --- registre des nœuds dessinés = graines + terminaux ---
-        $drawnAppIds = $appSeedIds->all();
-        $drawnSvcIds = $svcSeedIds->all();
-        $drawnModIds = $modSeedIds->all();
-        $drawnDbIds = $dbSeedIds->all();
-
-        foreach ($flows as $flow) {
-            foreach (['source', 'dest'] as $side) {
-                $endpoint = $this->endpoint($flow, $side);
-
-                if ($endpoint === null) {
-                    continue;
-                }
-
-                [$type, $id] = $endpoint;
-                match ($type) {
-                    'application' => $drawnAppIds[] = $id,
-                    'service' => $drawnSvcIds[] = $id,
-                    'module' => $drawnModIds[] = $id,
-                    'database' => $drawnDbIds[] = $id,
-                    default => null,
-                };
-            }
-        }
-
-        $drawnAppIds = collect($drawnAppIds)->unique()->values();
-        $drawnSvcIds = collect($drawnSvcIds)->unique()->values();
-        $drawnModIds = collect($drawnModIds)->unique()->values();
-        $drawnDbIds = collect($drawnDbIds)->unique()->values();
 
         // --- chargement batch des modèles dessinés (§ requêtes économes) ---
         // Requêtes scopées par cartographe : un id présent dans les graines/terminaux mais
@@ -297,8 +232,9 @@ class CairnApplicationDiagramService
         // entités (entité parente) est reproduite par des `actor-group` imbriqués.
         if ($entities->isNotEmpty()) {
             $lines[] = 'actor-group ENTITIES '.$this->label(trans('cruds.cairn.dsl.entities')).' {';
-            $ancestors = $this->loadEntityAncestors($entities);
-            array_push($lines, ...$this->renderEntityTree($entities, $ancestors, $this->entityParents($entities, $ancestors), null, 1));
+            $parents = $this->entityParents($entities);
+            $ancestors = $entities->filter(fn (Entity $e) => in_array($e->id, $parents, true))->keyBy('id');
+            array_push($lines, ...$this->renderEntityTree($entities, $ancestors, $parents, null, 1));
             $lines[] = '}';
         }
 
@@ -603,20 +539,32 @@ class CairnApplicationDiagramService
     }
 
     /**
-     * Groupe parent de chaque entité (sélectionnée ou ancêtre) : son entité parente si elle est
-     * visible, null (groupe racine) sinon. Un cycle dans les entités parentes (données
-     * incohérentes) est coupé, pour que chaque entité finisse rattachée au groupe racine.
+     * Groupe parent de chaque entité sélectionnée : son ancêtre sélectionné le plus proche, null
+     * (groupe racine) s'il n'y en a pas. Les ancêtres non sélectionnés ne sont jamais dessinés,
+     * ils servent seulement à relier une entité à un ancêtre sélectionné plus haut. La remontée
+     * s'arrête au premier ancêtre invisible pour l'utilisateur, et un cycle (données
+     * incohérentes) est coupé pour que chaque entité finisse rattachée au groupe racine.
      *
      * @param  Collection<int, Entity>  $entities
-     * @param  Collection<int, Entity>  $ancestors
      * @return array<int, int|null>
      */
-    private function entityParents(Collection $entities, Collection $ancestors): array
+    private function entityParents(Collection $entities): array
     {
+        $selected = $entities->keyBy('id');
+        $known = $this->loadEntityAncestors($entities)->union($selected);
+
         $parents = [];
-        foreach ($entities->concat($ancestors->values()) as $entity) {
-            $parentId = $entity->parent_entity_id;
-            $parents[$entity->id] = $parentId !== null && $ancestors->has($parentId) ? (int) $parentId : null;
+        foreach ($selected as $id => $entity) {
+            $parents[$id] = null;
+            $current = $entity->parent_entity_id;
+
+            for ($depth = 0; $current !== null && $depth < self::MAX_ENTITY_DEPTH && $known->has($current); $depth++) {
+                if ($selected->has($current)) {
+                    $parents[$id] = (int) $current;
+                    break;
+                }
+                $current = $known->get($current)->parent_entity_id;
+            }
         }
 
         foreach (array_keys($parents) as $id) {

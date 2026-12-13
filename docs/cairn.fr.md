@@ -2,7 +2,7 @@
 
 Le **diagramme Cairn** génère automatiquement une vue applicative à partir d'une sélection d'objets de la cartographie : entités, applications, services applicatifs, modules, bases de données et flux.
 
-Contrairement aux [cartes](maps.fr.md), qui se composent à la main, le diagramme Cairn est **calculé** : on choisit quelques objets de départ, Mercator en déduit les objets liés et les flux qui les relient, puis le diagramme est dessiné selon la notation [Cairn](https://github.com/R0kshan/cairn/).
+Contrairement aux [cartes](maps.fr.md), qui se composent à la main, le diagramme Cairn est **calculé** : on choisit les objets à représenter, Mercator trace les flux et les liens d'usage qui les relient, puis le diagramme est dessiné selon la notation [Cairn](https://github.com/R0kshan/cairn/).
 
 Les diagrammes sont **enregistrés** : chacun porte un nom et une catégorie, et se retrouve dans une liste, comme les [cartes](maps.fr.md) et les [diagrammes BPMN](bpmn.fr.md). Seule la **sélection** d'objets est enregistrée : le dessin est recalculé à chaque affichage, il reflète donc toujours l'état actuel de la cartographie.
 
@@ -67,7 +67,7 @@ Plusieurs diagrammes peuvent être supprimés en une fois en les cochant dans la
 | **Parents/enfants**     | Case à cocher        | Avec **Ajouter**, ajoute aussi les parents et les enfants directs de l'objet (voir ci-dessous) |
 | **Ajouter**             | Bouton bleu          | Ajoute l'objet à la sélection                                            |
 | **Effacer**             | Bouton rouge         | Vide toute la sélection                                                  |
-| **Objets sélectionnés** | Étiquettes           | Objets de départ du diagramme ; la croix d'une étiquette retire l'objet  |
+| **Objets sélectionnés** | Étiquettes           | Objets dessinés dans le diagramme ; la croix d'une étiquette retire l'objet |
 | **Diagramme**           | Zone de dessin       | Aperçu du diagramme, avec défilement s'il dépasse la largeur de la page  |
 | **Enregistrer**         | Bouton               | Enregistre le nom, la catégorie et la sélection                          |
 
@@ -112,22 +112,17 @@ Exemple de diagramme généré (diagramme « Chaîne de paie » des captures ci-
 
 [<img src="/mercator/fr/images/cairn-diagram.svg" width="800">](images/cairn-diagram.fr.svg)
 
-### Ce que chaque type d'objet ajoute
+### Seuls les objets sélectionnés sont dessinés
 
-| Objet sélectionné       | Ce qui est dessiné                                                                            |
-|-------------------------|-----------------------------------------------------------------------------------------------|
-| **Application**         | L'application, ses services applicatifs et les modules de ces services, ainsi que tous leurs flux |
-| **Entité**              | L'entité (acteur), ses entités parentes et toutes les applications qu'elle utilise, développées comme ci-dessus |
-| **Service applicatif**  | Le service seul (sans ses modules) et ses flux                                                |
-| **Module applicatif**   | Le module et ses flux                                                                         |
-| **Base de données**     | La base de données et ses flux                                                                |
-| **Flux applicatif**     | Les deux extrémités du flux et la flèche qui les relie                                        |
+Le diagramme ne contient **que les objets de la liste** : aucun objet voisin n'est ajouté. Sélectionner une application ne dessine ni ses services ni ses modules, sélectionner une entité ne dessine pas ses applications.
 
-### Les objets au bout des flux
+| Élément du diagramme        | Quand il est dessiné                                                         |
+|-----------------------------|------------------------------------------------------------------------------|
+| Objet (entité, application, service, module, base de données) | Lorsqu'il est dans la liste                   |
+| **Flux applicatif**         | Lorsque sa source **et** sa destination sont dans la liste, que le flux y soit lui-même ou non |
+| **Lien d'usage** « utilise » | Lorsque les deux objets qu'il relie sont dans la liste                      |
 
-Lorsqu'un flux relie un objet sélectionné à un autre objet, ce dernier est **dessiné** pour que la flèche ait une destination, mais il **n'est pas développé** : ses propres services, modules et flux ne sont pas ajoutés.
-
-Pour développer cet objet, il suffit de l'ajouter à la sélection.
+Un flux sélectionné dont une extrémité n'est pas dans la liste n'est donc pas dessiné. Pour compléter rapidement une sélection, cocher **Parents/enfants** avant **Ajouter** : les parents et enfants directs de l'objet sont ajoutés à la liste, par exemple les services et bases de données d'une application, ou la source et la destination d'un flux.
 
 ### Imbrication des services et des modules
 
@@ -141,7 +136,7 @@ Les applications qui appartiennent à un **bloc applicatif** sont regroupées da
 
 ### Entités
 
-Les entités sont dessinées comme des **acteurs**, regroupés dans un cadre « Entités ». La **hiérarchie des entités** (entité parente) est reproduite par des cadres imbriqués : une entité apparaît dans le cadre de son entité parente, lui-même dans celui de sa propre parente, et ainsi de suite.
+Les entités sont dessinées comme des **acteurs**, regroupés dans un cadre « Entités ». La **hiérarchie des entités** est reproduite entre entités sélectionnées : une entité apparaît dans le cadre de son ancêtre sélectionné le plus proche (entité parente, ou plus haut si l'entité parente n'est pas dans la liste). Les entités parentes qui ne sont pas dans la liste ne sont jamais dessinées.
 
 Lorsqu'une entité sélectionnée est aussi la parente d'une autre entité sélectionnée, elle apparaît deux fois : comme acteur, et comme cadre regroupant ses sous-entités.
 
@@ -175,7 +170,7 @@ La planche ci-dessous montre chaque composant tel que Mercator le dessine :
 | Module applicatif           | Boîte blanche imbriquée dans son application, ou boîte grise s'il est orphelin |
 | Base de données             | Stockage de données                                                  |
 | Base de données externe     | Nœud externe                                                         |
-| Entité                      | Acteur, dans le cadre de son entité parente                          |
+| Entité                      | Acteur, dans le cadre de son ancêtre sélectionné le plus proche      |
 | Flux applicatif             | Flèche de la source vers la destination (voir ci-dessous)            |
 | Flux bidirectionnel         | Deux flèches, une dans chaque sens                                   |
 
@@ -217,14 +212,14 @@ En mode [corbeille](admin.fr.md#corbeille), la liste des diagrammes Cairn n'affi
 
 ### Architecture d'une application
 
-> *« Quels sont les composants de RH-Solution et avec quoi échange-t-elle ? »*
+> *« Quels sont les composants de RH-Solution ? »*
 
 1. **Ajouter** un diagramme, nommé par exemple `RH-Solution - architecture`
-2. Type d'objet : **Applications**
-3. Objet : `RH-Solution` ➡️ **Ajouter**
-4. **Enregistrer**
+2. Type d'objet : **Applications**, objet : `RH-Solution`
+3. Cocher **Parents/enfants** ➡️ **Ajouter**
+4. Ajouter de la même façon les modules de chaque service, puis **Enregistrer**
 
-Le diagramme montre RH-Solution avec ses services et modules, ainsi que toutes les applications et bases de données avec lesquelles elle échange des flux.
+Le diagramme montre RH-Solution avec ses services, leurs modules et ses bases de données, ainsi que les flux qui les relient.
 
 ### Échanges entre deux applications
 
@@ -233,31 +228,31 @@ Le diagramme montre RH-Solution avec ses services et modules, ainsi que toutes l
 1. Ajouter l'application `RH-Solution`
 2. Ajouter l'application `Paie`
 
-Les deux applications sont développées ; les flux qui les relient apparaissent entre leurs services et modules.
+Seuls les flux directs entre les deux applications sont tracés. Pour voir les échanges entre leurs services et modules, ajouter aussi ces services et modules.
 
 ### Applications utilisées par une entité
 
 > *« Quelles applications utilise la Direction financière ? »*
 
-1. Type d'objet : **Entités**
-2. Objet : `Direction financière` ➡️ **Ajouter**
+1. Type d'objet : **Entités**, objet : `Direction financière` ➡️ **Ajouter**
+2. Ajouter les applications de l'entité
 
-L'entité apparaît dans le cadre de son entité parente, reliée par une flèche en pointillés à chacune de ses applications, qui sont développées avec leurs flux.
+L'entité est reliée par une flèche en pointillés à chacune des applications ajoutées.
 
 ### Un flux précis
 
 > *« Entre quels composants passe le flux Export-Salaires ? »*
 
-1. Type d'objet : **Flux applicatifs**
-2. Objet : `Export-Salaires` ➡️ **Ajouter**
+1. Type d'objet : **Flux applicatifs**, objet : `Export-Salaires`
+2. Cocher **Parents/enfants** ➡️ **Ajouter**
 
-Seules les deux extrémités du flux et la flèche qui les relie sont dessinées.
+La source et la destination du flux sont ajoutées à la liste : le diagramme montre les deux objets et la flèche qui les relie.
 
 ---
 
 ## Bonnes pratiques
 
-- **Commencer petit** : une ou deux applications suffisent souvent ; ajouter ensuite les objets au bout des flux pour les développer.
+- **Commencer petit** : quelques objets suffisent souvent ; utiliser **Parents/enfants** pour compléter la sélection, puis retirer ce qui n'est pas utile.
 - **Nommer et classer les diagrammes** : le nom sert de titre au dessin, la catégorie (*Type*) permet de regrouper les diagrammes dans la liste.
 - **Renseigner les liens application ↔ service ↔ module** : sans eux, les services et modules apparaissent en gris, hors de leur application.
 - **Nommer les flux et renseigner leur nature, leur chiffrement et les informations échangées** : ils forment le libellé de la flèche.
