@@ -19,16 +19,16 @@ Ce mode est idéal pour :
 
 L'outil est accessible via *Outils ➡️ Diagramme Cairn*. Le menu **Outils** n'est visible qu'avec la permission `tools_access`.
 
-Les diagrammes Cairn utilisent la permission `cairn_access` **et** les permissions des cartes (`graph_*`), qui se cochent sur la page de [gestion des rôles](roles.fr.md) :
+Les diagrammes Cairn utilisent les mêmes permissions que les cartes et les diagrammes BPMN (`graph_*`), qui se cochent sur la page de [gestion des rôles](roles.fr.md) :
 
-| Action                                     | Permissions nécessaires                      |
-|--------------------------------------------|----------------------------------------------|
-| Voir la liste, un diagramme, son aperçu    | `cairn_access` et `graph_access`             |
-| Créer ou copier un diagramme               | `cairn_access` et `graph_create`             |
-| Modifier un diagramme                      | `cairn_access` et `graph_edit`               |
-| Supprimer un diagramme                     | `cairn_access` et `graph_delete`             |
+| Action                                     | Permission nécessaire |
+|--------------------------------------------|-----------------------|
+| Voir la liste, un diagramme, son aperçu    | `graph_access`        |
+| Créer ou copier un diagramme               | `graph_create`        |
+| Modifier un diagramme                      | `graph_edit`          |
+| Supprimer un diagramme                     | `graph_delete`        |
 
-Lors de la mise à jour vers la version qui introduit cet outil, la permission `cairn_access` est automatiquement accordée à tous les rôles disposant déjà de `explore_access`.
+L'ancienne permission `cairn_access` n'existe plus : elle est supprimée lors de la mise à jour.
 
 Comme pour les cartes, il n'y a pas de propriétaire : tout utilisateur autorisé voit et modifie tous les diagrammes Cairn.
 
@@ -64,6 +64,7 @@ Plusieurs diagrammes peuvent être supprimés en une fois en les cochant dans la
 | **Type**                | Liste libre          | Catégorie du diagramme : choisir une catégorie existante ou en saisir une nouvelle |
 | **Type d'objet**        | Liste déroulante     | Type d'objet à rechercher (entité, application, service, module, base de données, flux) |
 | **Objet**               | Liste avec recherche | Sélectionne l'objet à ajouter (recherche sur le nom, 50 résultats maximum) |
+| **Parents/enfants**     | Case à cocher        | Avec **Ajouter**, ajoute aussi les parents et les enfants directs de l'objet (voir ci-dessous) |
 | **Ajouter**             | Bouton bleu          | Ajoute l'objet à la sélection                                            |
 | **Effacer**             | Bouton rouge         | Vide toute la sélection                                                  |
 | **Objets sélectionnés** | Étiquettes           | Objets de départ du diagramme ; la croix d'une étiquette retire l'objet  |
@@ -72,7 +73,20 @@ Plusieurs diagrammes peuvent être supprimés en une fois en les cochant dans la
 
 Le diagramme est **recalculé à chaque modification** de la sélection : il n'y a pas de bouton de génération.
 
-Une sélection contient au moins **un** objet et au plus **200**.
+Une sélection contient au moins **un** objet et au plus **50** : le diagramme est calculé dans le navigateur, et une sélection plus grande le rendrait trop lent. Au-delà, l'éditeur refuse les nouveaux objets et affiche un message ; un diagramme enregistré avant cette limite n'a pas d'aperçu tant qu'il n'a pas été réduit à 50 objets.
+
+Quand la case **Parents/enfants** est cochée, **Ajouter** place aussi dans la sélection, comme objets distincts, les parents et les enfants directs de l'objet (un seul niveau) :
+
+| Objet ajouté        | Parents ajoutés                        | Enfants ajoutés                 |
+|---------------------|----------------------------------------|---------------------------------|
+| Entité              | Entité parente                         | Entités rattachées              |
+| Application         | —                                      | Services et bases de données    |
+| Service applicatif  | Applications                           | Modules                         |
+| Module applicatif   | Services applicatifs                   | —                               |
+| Base de données     | Applications                           | —                               |
+| Flux                | Source et destination du flux          | —                               |
+
+Les objets déjà sélectionnés ne sont pas ajoutés une deuxième fois, et ceux hors de votre périmètre sont ignorés. Chaque objet ajouté peut ensuite être retiré individuellement.
 
 Si la notation Cairn détecte une incohérence, un message d'erreur (rouge) ou d'avertissement (orange) s'affiche au-dessus du diagramme.
 
@@ -123,7 +137,7 @@ S'il n'a aucune application propriétaire dans le diagramme, ou s'il en a plusie
 
 ### Groupes applicatifs
 
-Les applications qui appartiennent à un **bloc applicatif** sont regroupées dans un cadre **jaune** portant le nom du bloc. Une note de légende l'indique.
+Les applications qui appartiennent à un **bloc applicatif** sont regroupées dans un cadre **système** de Cairn (fond beige, bordure orange) portant le nom du bloc. La légende le nomme « Système », et une note précise que les systèmes représentent les blocs applicatifs.
 
 ### Entités
 
@@ -133,7 +147,7 @@ Lorsqu'une entité sélectionnée est aussi la parente d'une autre entité séle
 
 ### Liens d'usage
 
-En plus des flux, des **flèches pointillées « utilise »** reproduisent les relations de la cartographie entre objets dessinés :
+En plus des flux, des **flèches en pointillés « utilise »** (trait fait de points) reproduisent les relations de la cartographie entre objets dessinés. La légende les décrit comme une « Dépendance — sans appel direct » :
 
 | De           | Vers              | Relation dans Mercator                         |
 |--------------|-------------------|------------------------------------------------|
@@ -154,7 +168,7 @@ La planche ci-dessous montre chaque composant tel que Mercator le dessine :
 
 | Objet Mercator              | Représentation dans le diagramme                                     |
 |-----------------------------|----------------------------------------------------------------------|
-| Bloc applicatif             | Cadre jaune contenant ses applications                               |
+| Bloc applicatif             | Cadre « Système » (beige, bordure orange) contenant ses applications |
 | Application                 | Boîte contenant ses services et modules                              |
 | Application externe         | Nœud externe (si elle ne contient aucun service ni module dessiné)   |
 | Service applicatif          | Boîte verte imbriquée dans son application, ou boîte grise s'il est orphelin |
@@ -228,7 +242,7 @@ Les deux applications sont développées ; les flux qui les relient apparaissent
 1. Type d'objet : **Entités**
 2. Objet : `Direction financière` ➡️ **Ajouter**
 
-L'entité apparaît dans le cadre de son entité parente, reliée par une flèche pointillée à chacune de ses applications, qui sont développées avec leurs flux.
+L'entité apparaît dans le cadre de son entité parente, reliée par une flèche en pointillés à chacune de ses applications, qui sont développées avec leurs flux.
 
 ### Un flux précis
 
@@ -258,7 +272,7 @@ Seules les deux extrémités du flux et la flèche qui les relie sont dessinées
 
 La notation et le moteur de rendu sont ceux du projet open source [Cairn](https://github.com/R0kshan/cairn/).
 
-La vue applicative de Cairn propose d'autres composants que Mercator n'utilise pas encore (système, file de messages, logos…), comme dans cet exemple tiré de la documentation du projet :
+La vue applicative de Cairn propose d'autres composants que Mercator n'utilise pas encore (file de messages, logos…), comme dans cet exemple tiré de la documentation du projet :
 
 [<img src="/mercator/images/cairn-example.svg" width="700">](images/cairn-example.svg)
 

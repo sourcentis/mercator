@@ -19,16 +19,16 @@ This mode is ideal for:
 
 The tool is available from *Tools ➡️ Cairn diagram*. The **Tools** menu is only visible with the `tools_access` permission.
 
-Cairn diagrams use the `cairn_access` permission **and** the map permissions (`graph_*`), which are set on the [role management](roles.md) page:
+Cairn diagrams use the same permissions as maps and BPMN diagrams (`graph_*`), which are set on the [role management](roles.md) page:
 
-| Action                                   | Required permissions                     |
-|------------------------------------------|------------------------------------------|
-| See the list, a diagram, its preview     | `cairn_access` and `graph_access`        |
-| Create or copy a diagram                 | `cairn_access` and `graph_create`        |
-| Edit a diagram                           | `cairn_access` and `graph_edit`          |
-| Delete a diagram                         | `cairn_access` and `graph_delete`        |
+| Action                                   | Required permission |
+|------------------------------------------|---------------------|
+| See the list, a diagram, its preview     | `graph_access`      |
+| Create or copy a diagram                 | `graph_create`      |
+| Edit a diagram                           | `graph_edit`        |
+| Delete a diagram                         | `graph_delete`      |
 
-When upgrading to the version that introduces this tool, the `cairn_access` permission is automatically granted to every role that already has `explore_access`.
+The former `cairn_access` permission no longer exists: it is removed during the upgrade.
 
 As for maps, diagrams have no owner: every authorised user sees and edits every Cairn diagram.
 
@@ -64,6 +64,7 @@ Several diagrams can be deleted at once by ticking them in the list.
 | **Type**             | Free list            | Category of the diagram: pick an existing category or type a new one     |
 | **Object type**      | Drop-down list       | Type of object to search for (entity, application, service, module, database, flow) |
 | **Object**           | Searchable list      | Selects the object to add (search on the name, 50 results at most)       |
+| **Parents/children** | Checkbox             | With **Add**, also adds the direct parents and children of the object (see below) |
 | **Add**              | Blue button          | Adds the object to the selection                                         |
 | **Clear**            | Red button           | Empties the whole selection                                              |
 | **Selected objects** | Tags                 | Starting objects of the diagram; the cross of a tag removes the object   |
@@ -72,7 +73,20 @@ Several diagrams can be deleted at once by ticking them in the list.
 
 The diagram is **recomputed on every change** to the selection: there is no generate button.
 
-A selection holds at least **one** object and at most **200**.
+A selection holds at least **one** object and at most **50**: the diagram is computed in the browser, and a larger selection would make it too slow. Beyond that, the editor refuses new objects and shows a message; a diagram saved before this limit has no preview until it is brought down to 50 objects.
+
+When the **Parents/children** box is ticked, **Add** also puts the direct parents and children of the object (one level) in the selection, as separate objects:
+
+| Added object         | Parents added                     | Children added               |
+|----------------------|-----------------------------------|------------------------------|
+| Entity               | Parent entity                     | Attached entities            |
+| Application          | —                                 | Services and databases       |
+| Application service  | Applications                      | Modules                      |
+| Application module   | Application services              | —                            |
+| Database             | Applications                      | —                            |
+| Flow                 | Source and destination of the flow | —                           |
+
+Objects already selected are not added twice, and those outside your perimeter are ignored. Each added object can then be removed on its own.
 
 When the Cairn notation detects an inconsistency, an error (red) or warning (orange) message is shown above the diagram.
 
@@ -123,7 +137,7 @@ When it has no owning application in the diagram, or several, it is drawn as a s
 
 ### Application groups
 
-Applications that belong to an **application block** are grouped in a **yellow** frame bearing the name of the block. A legend note says so.
+Applications that belong to an **application block** are grouped in a Cairn **system** frame (beige fill, orange border) bearing the name of the block. The legend calls it "System", and a note states that systems represent application blocks.
 
 ### Entities
 
@@ -133,7 +147,7 @@ When a selected entity is also the parent of another selected entity, it appears
 
 ### Usage links
 
-On top of flows, **dashed "uses" arrows** reproduce the relations recorded in the map between drawn objects:
+On top of flows, **dotted "uses" arrows** reproduce the relations recorded in the map between drawn objects. The legend describes them as "Dependency — no direct call":
 
 | From         | To                 | Relation in Mercator                     |
 |--------------|--------------------|------------------------------------------|
@@ -154,7 +168,7 @@ The sheet below shows each component as Mercator draws it:
 
 | Mercator object             | Representation in the diagram                                        |
 |-----------------------------|----------------------------------------------------------------------|
-| Application block           | Yellow frame containing its applications                             |
+| Application block           | "System" frame (beige, orange border) containing its applications  |
 | Application                 | Box containing its services and modules                              |
 | External application        | External node (when it contains no drawn service or module)          |
 | Application service         | Green box nested in its application, or grey box when orphaned       |
@@ -228,7 +242,7 @@ Both applications are expanded; the flows between them appear between their serv
 1. Object type: **Entities**
 2. Object: `Finance department` ➡️ **Add**
 
-The entity appears in the frame of its parent entity, linked by a dashed arrow to each of its applications, which are expanded with their flows.
+The entity appears in the frame of its parent entity, linked by a dotted arrow to each of its applications, which are expanded with their flows.
 
 ### A specific flow
 
@@ -247,7 +261,7 @@ Only both ends of the flow and the arrow between them are drawn.
 - **Name and categorise diagrams**: the name is the title of the drawing, the category (*Type*) groups diagrams in the list.
 - **Record application ↔ service ↔ module links**: without them, services and modules appear in grey, outside their application.
 - **Name flows and record their nature, encryption and exchanged information**: they make up the label of the arrow.
-- **Record usage links** (entities using applications, databases of applications) so that they appear as dashed arrows.
+- **Record usage links** (entities using applications, databases of applications) so that they appear as dotted arrows.
 - **Record the parent entity** of entities so that their organisation appears in the diagram.
 - **Use application blocks** to visually group the applications of a same domain.
 - **Fill in the *External* attribute** of applications and databases hosted outside the organisation to tell them apart in the diagram.
@@ -258,7 +272,7 @@ Only both ends of the flow and the arrow between them are drawn.
 
 The notation and the rendering engine come from the open source [Cairn](https://github.com/R0kshan/cairn/) project.
 
-The Cairn application view offers other components that Mercator does not use yet (system, message queue, logos…), as in this example taken from the project documentation:
+The Cairn application view offers other components that Mercator does not use yet (message queue, logos…), as in this example taken from the project documentation:
 
 [<img src="/mercator/images/cairn-example.svg" width="700">](images/cairn-example.svg)
 
