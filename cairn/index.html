@@ -1716,34 +1716,34 @@
 <p>🔍 See also the <a href="../features/">Exploration and Dependencies</a> tool</p>
 <h2 id="access">Access<a class="headerlink" href="#access" title="Permanent link">&para;</a></h2>
 <p>The tool is available from <em>Tools ➡️ Cairn diagram</em>. The <strong>Tools</strong> menu is only visible with the <code>tools_access</code> permission.</p>
-<p>Cairn diagrams use the <code>cairn_access</code> permission <strong>and</strong> the map permissions (<code>graph_*</code>), which are set on the <a href="../roles/">role management</a> page:</p>
+<p>Cairn diagrams use the same permissions as maps and BPMN diagrams (<code>graph_*</code>), which are set on the <a href="../roles/">role management</a> page:</p>
 <table>
 <thead>
 <tr>
 <th>Action</th>
-<th>Required permissions</th>
+<th>Required permission</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>See the list, a diagram, its preview</td>
-<td><code>cairn_access</code> and <code>graph_access</code></td>
+<td><code>graph_access</code></td>
 </tr>
 <tr>
 <td>Create or copy a diagram</td>
-<td><code>cairn_access</code> and <code>graph_create</code></td>
+<td><code>graph_create</code></td>
 </tr>
 <tr>
 <td>Edit a diagram</td>
-<td><code>cairn_access</code> and <code>graph_edit</code></td>
+<td><code>graph_edit</code></td>
 </tr>
 <tr>
 <td>Delete a diagram</td>
-<td><code>cairn_access</code> and <code>graph_delete</code></td>
+<td><code>graph_delete</code></td>
 </tr>
 </tbody>
 </table>
-<p>When upgrading to the version that introduces this tool, the <code>cairn_access</code> permission is automatically granted to every role that already has <code>explore_access</code>.</p>
+<p>The former <code>cairn_access</code> permission no longer exists: it is removed during the upgrade.</p>
 <p>As for maps, diagrams have no owner: every authorised user sees and edits every Cairn diagram.</p>
 <hr />
 <h2 id="diagram-list">Diagram list<a class="headerlink" href="#diagram-list" title="Permanent link">&para;</a></h2>
@@ -1821,6 +1821,11 @@
 <td>Selects the object to add (search on the name, 50 results at most)</td>
 </tr>
 <tr>
+<td><strong>Parents/children</strong></td>
+<td>Checkbox</td>
+<td>With <strong>Add</strong>, also adds the direct parents and children of the object (see below)</td>
+</tr>
+<tr>
 <td><strong>Add</strong></td>
 <td>Blue button</td>
 <td>Adds the object to the selection</td>
@@ -1848,7 +1853,50 @@
 </tbody>
 </table>
 <p>The diagram is <strong>recomputed on every change</strong> to the selection: there is no generate button.</p>
-<p>A selection holds at least <strong>one</strong> object and at most <strong>200</strong>.</p>
+<p>A selection holds at least <strong>one</strong> object and at most <strong>50</strong>: the diagram is computed in the browser, and a larger selection would make it too slow. Beyond that, the editor refuses new objects and shows a message; a diagram saved before this limit has no preview until it is brought down to 50 objects.</p>
+<p>When the <strong>Parents/children</strong> box is ticked, <strong>Add</strong> also puts the direct parents and children of the object (one level) in the selection, as separate objects:</p>
+<table>
+<thead>
+<tr>
+<th>Added object</th>
+<th>Parents added</th>
+<th>Children added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entity</td>
+<td>Parent entity</td>
+<td>Attached entities</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>—</td>
+<td>Services and databases</td>
+</tr>
+<tr>
+<td>Application service</td>
+<td>Applications</td>
+<td>Modules</td>
+</tr>
+<tr>
+<td>Application module</td>
+<td>Application services</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Applications</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>Source and destination of the flow</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Objects already selected are not added twice, and those outside your perimeter are ignored. Each added object can then be removed on its own.</p>
 <p>When the Cairn notation detects an inconsistency, an error (red) or warning (orange) message is shown above the diagram.</p>
 <h3 id="copying-a-diagram">Copying a diagram<a class="headerlink" href="#copying-a-diagram" title="Permanent link">&para;</a></h3>
 <p>The <strong>Copy</strong> button opens the editor with the name, category and selection of the original diagram. The new diagram is only created when it is saved.</p>
@@ -1903,12 +1951,12 @@
 <p>A service or module is drawn <strong>inside</strong> its application when that application is itself present in the diagram. Services are <strong>green</strong>, modules are white; a legend note says so.</p>
 <p>When it has no owning application in the diagram, or several, it is drawn as a standalone <strong>grey box</strong>. A legend note says so.</p>
 <h3 id="application-groups">Application groups<a class="headerlink" href="#application-groups" title="Permanent link">&para;</a></h3>
-<p>Applications that belong to an <strong>application block</strong> are grouped in a <strong>yellow</strong> frame bearing the name of the block. A legend note says so.</p>
+<p>Applications that belong to an <strong>application block</strong> are grouped in a Cairn <strong>system</strong> frame (beige fill, orange border) bearing the name of the block. The legend calls it "System", and a note states that systems represent application blocks.</p>
 <h3 id="entities">Entities<a class="headerlink" href="#entities" title="Permanent link">&para;</a></h3>
 <p>Entities are drawn as <strong>actors</strong>, grouped in an "Entities" frame. The <strong>entity hierarchy</strong> (parent entity) is reproduced with nested frames: an entity appears in the frame of its parent entity, itself in the frame of its own parent, and so on.</p>
 <p>When a selected entity is also the parent of another selected entity, it appears twice: as an actor, and as the frame grouping its sub-entities.</p>
 <h3 id="usage-links">Usage links<a class="headerlink" href="#usage-links" title="Permanent link">&para;</a></h3>
-<p>On top of flows, <strong>dashed "uses" arrows</strong> reproduce the relations recorded in the map between drawn objects:</p>
+<p>On top of flows, <strong>dotted "uses" arrows</strong> reproduce the relations recorded in the map between drawn objects. The legend describes them as "Dependency — no direct call":</p>
 <table>
 <thead>
 <tr>
@@ -1955,7 +2003,7 @@
 <tbody>
 <tr>
 <td>Application block</td>
-<td>Yellow frame containing its applications</td>
+<td>"System" frame (beige, orange border) containing its applications</td>
 </tr>
 <tr>
 <td>Application</td>
@@ -2044,7 +2092,7 @@
 <li>Object type: <strong>Entities</strong></li>
 <li>Object: <code>Finance department</code> ➡️ <strong>Add</strong></li>
 </ol>
-<p>The entity appears in the frame of its parent entity, linked by a dashed arrow to each of its applications, which are expanded with their flows.</p>
+<p>The entity appears in the frame of its parent entity, linked by a dotted arrow to each of its applications, which are expanded with their flows.</p>
 <h3 id="a-specific-flow">A specific flow<a class="headerlink" href="#a-specific-flow" title="Permanent link">&para;</a></h3>
 <blockquote>
 <p><em>"Between which components does the Payroll-Export flow go?"</em></p>
@@ -2061,7 +2109,7 @@
 <li><strong>Name and categorise diagrams</strong>: the name is the title of the drawing, the category (<em>Type</em>) groups diagrams in the list.</li>
 <li><strong>Record application ↔ service ↔ module links</strong>: without them, services and modules appear in grey, outside their application.</li>
 <li><strong>Name flows and record their nature, encryption and exchanged information</strong>: they make up the label of the arrow.</li>
-<li><strong>Record usage links</strong> (entities using applications, databases of applications) so that they appear as dashed arrows.</li>
+<li><strong>Record usage links</strong> (entities using applications, databases of applications) so that they appear as dotted arrows.</li>
 <li><strong>Record the parent entity</strong> of entities so that their organisation appears in the diagram.</li>
 <li><strong>Use application blocks</strong> to visually group the applications of a same domain.</li>
 <li><strong>Fill in the <em>External</em> attribute</strong> of applications and databases hosted outside the organisation to tell them apart in the diagram.</li>
@@ -2069,7 +2117,7 @@
 <hr />
 <h2 id="going-further">Going further<a class="headerlink" href="#going-further" title="Permanent link">&para;</a></h2>
 <p>The notation and the rendering engine come from the open source <a href="https://github.com/R0kshan/cairn/">Cairn</a> project.</p>
-<p>The Cairn application view offers other components that Mercator does not use yet (system, message queue, logos…), as in this example taken from the project documentation:</p>
+<p>The Cairn application view offers other components that Mercator does not use yet (message queue, logos…), as in this example taken from the project documentation:</p>
 <p><a href="../images/cairn-example.svg"><img src="/mercator/images/cairn-example.svg" width="700"></a></p>
 <p><em>Example from the <a href="https://github.com/R0kshan/cairn/blob/main/examples/application-small.cairn">Cairn</a> project, under the <a href="https://github.com/R0kshan/cairn/blob/main/LICENSE">Apache 2.0</a> licence.</em></p>
 

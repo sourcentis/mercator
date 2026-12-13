@@ -1,103 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2563 475" font-family="Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2500 489" font-family="Helvetica,Arial,sans-serif">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 <path d="M0,0 L10,5 L0,10 z" fill="#5a6675"/></marker></defs>
-<rect width="2563" height="475" fill="#ffffff"/>
-<rect x="684" y="22" width="1469" height="277.6666666666667" rx="6" fill="#FFF9C4" stroke="#C9A227" stroke-width="1.2"/>
-<text x="694" y="40" font-size="13" font-weight="bold" fill="#17202c">Gestion administrative</text>
-<rect x="1690" y="100.66666666666669" width="156" height="190" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="1700" y="118.66666666666669" font-size="13" font-weight="bold" fill="#17202c">Paie</text>
-<rect x="698" y="49" width="565" height="190" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="708" y="67" font-size="13" font-weight="bold" fill="#17202c">RH-Solution</text>
+<rect width="2500" height="489" fill="#ffffff"/>
+<rect x="621" y="22" width="1472" height="277.6666666666667" rx="6" fill="#fbf4e9" stroke="#c17d1c" stroke-width="1.2"/>
+<text x="631" y="40" font-size="13" font-weight="bold" fill="#17202c">Gestion administrative</text>
+<rect x="1624" y="100.66666666666669" width="159" height="190" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="1634" y="118.66666666666669" font-size="13" font-weight="bold" fill="#17202c">Paie</text>
+<rect x="635" y="49" width="568" height="190" rx="6" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="645" y="67" font-size="13" font-weight="bold" fill="#17202c">RH-Solution</text>
 <rect x="10" y="159" width="288" height="162" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="20" y="177" font-size="13" font-weight="bold" fill="#17202c">Entités</text>
 <rect x="19" y="186" width="265" height="126" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="29" y="204" font-size="13" font-weight="bold" fill="#17202c">Groupe Hospitalier</text>
-<rect x="28" y="213" width="106" height="90" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
+<rect x="28" y="213" width="109" height="90" rx="6" fill="#e9f2fb" stroke="#1f77b4" stroke-width="1.2" stroke-dasharray="5 3"/>
 <text x="38" y="231" font-size="13" font-weight="bold" fill="#17202c">Direction des ressources humaines</text>
-<rect x="2036" y="147.66666666666669" width="108" height="38" rx="4" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
-<text x="2090" y="170.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Comptabilité</text>
-<rect x="1699" y="185.66666666666669" width="138" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
-<text x="1768" y="208.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Calcul de la paie</text>
-<rect x="1713" y="127.66666666666669" width="124" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
-<text x="1775" y="150.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Export bancaire</text>
-<rect x="1729" y="243.66666666666669" width="108" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1783" y="266.6666666666667" font-size="12.5" text-anchor="middle" fill="#17202c">Bulletins</text>
-<rect x="1112.6666666666667" y="192" width="108" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
-<text x="1166.6666666666667" y="215" font-size="12.5" text-anchor="middle" fill="#17202c">API RH</text>
-<rect x="1096" y="76" width="158" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
-<text x="1175" y="99" font-size="12.5" text-anchor="middle" fill="#17202c">Gestion des dossiers</text>
-<rect x="1146" y="134" width="108" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="1200" y="157" font-size="12.5" text-anchor="middle" fill="#17202c">Absences</text>
-<rect x="707" y="169.33333333333331" width="124" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
-<text x="769" y="192.33333333333331" font-size="12.5" text-anchor="middle" fill="#17202c">Dossiers agents</text>
-<rect x="2429" y="107" width="124" height="38" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
-<text x="2491" y="130" font-size="12.5" text-anchor="middle" fill="#17202c">Banque en ligne</text>
+<rect x="1973" y="147.66666666666669" width="108" height="38" rx="4" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
+<text x="2027" y="170.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Comptabilité</text>
+<rect x="1636" y="185.66666666666669" width="138" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
+<text x="1705" y="208.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Calcul de la paie</text>
+<rect x="1650" y="127.66666666666669" width="124" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
+<text x="1712" y="150.66666666666669" font-size="12.5" text-anchor="middle" fill="#17202c">Export bancaire</text>
+<rect x="1666" y="243.66666666666669" width="108" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1720" y="266.6666666666667" font-size="12.5" text-anchor="middle" fill="#17202c">Bulletins</text>
+<rect x="1049.6666666666667" y="192" width="108" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
+<text x="1103.6666666666667" y="215" font-size="12.5" text-anchor="middle" fill="#17202c">API RH</text>
+<rect x="1033" y="76" width="158" height="38" rx="4" fill="#E8F5E9" stroke="#43A047" stroke-width="1.3"/>
+<text x="1112" y="99" font-size="12.5" text-anchor="middle" fill="#17202c">Gestion des dossiers</text>
+<rect x="1083" y="134" width="108" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="1137" y="157" font-size="12.5" text-anchor="middle" fill="#17202c">Absences</text>
+<rect x="644" y="169.33333333333331" width="124" height="38" rx="4" fill="#ffffff" stroke="#48546a" stroke-width="1.3"/>
+<text x="706" y="192.33333333333331" font-size="12.5" text-anchor="middle" fill="#17202c">Dossiers agents</text>
+<rect x="2366" y="107" width="124" height="38" rx="4" fill="#f4eff8" stroke="#8659a6" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="2428" y="130" font-size="12.5" text-anchor="middle" fill="#17202c">Banque en ligne</text>
 <rect x="391" y="205" width="117" height="38" rx="4" fill="#e9f3fa" stroke="#2f83b6" stroke-width="1.2"/>
 <text x="449.5" y="228" font-size="12.5" text-anchor="middle" fill="#17202c">Portail Agents</text>
-<path d="M 2260 198 v 24 a 54 7 0 0 0 108 0 v -24" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="2314" cy="198" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="2314" y="217.5" font-size="12.5" text-anchor="middle" fill="#17202c">BDD Paie</text>
-<path d="M 2433 52 v 24 a 54 7 0 0 0 108 0 v -24" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<ellipse cx="2487" cy="52" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
-<text x="2487" y="71.5" font-size="12.5" text-anchor="middle" fill="#17202c">BDD RH</text>
+<path d="M 2197 198 v 24 a 54 7 0 0 0 108 0 v -24" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="2251" cy="198" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="2251" y="217.5" font-size="12.5" text-anchor="middle" fill="#17202c">BDD Paie</text>
+<path d="M 2370 52 v 24 a 54 7 0 0 0 108 0 v -24" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<ellipse cx="2424" cy="52" rx="54" ry="7" fill="#f4edf8" stroke="#8a53a8" stroke-width="1.3"/>
+<text x="2424" y="71.5" font-size="12.5" text-anchor="middle" fill="#17202c">BDD RH</text>
 <circle cx="81" cy="250" r="7" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <path d="M 70 272 q 11 -19 22 0" fill="none" stroke="#1f5e91" stroke-width="1.5"/>
 <text x="81" y="284" font-size="11" text-anchor="middle" fill="#20364c">Service paie</text>
-<path d="M 1254 153 L 1675 153 L 1675 198.33333333333337 L 1699 198.33333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1254 90 L 2178 90 L 2178 70 L 2433 70" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1783 281.6666666666667 L 1783 309.6666666666667 L 449.5 309.6666666666667 L 449.5 243" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 508 224 L 518 224 L 518 217 L 1112.6666666666667 217.33333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1220.6666666666667 211 L 1699 211" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1837 146.66666666666669 L 1861 146.66666666666669 L 1861 125.66666666666669 L 2429 126" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 831 188.33333333333331 L 1086 188.33333333333331 L 1086 204.66666666666666 L 1112.6666666666667 204.66666666666666" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1846 166.66666666666669 L 2036 166.66666666666669" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<path d="M 1846 156.66666666666669 L 1871 156.66666666666669 L 1871 136.66666666666669 L 2178 137 L 2178 204 L 2260 204" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-<path d="M 2144 166.66666666666669 L 2168 167 L 2168 216 L 2260 216" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-<path d="M 1263 85 L 1278 85 L 1278 58 L 2433 58" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-<path d="M 125 270 L 444.5 270 A 5 5 0 0 1 454.5 270 L 1675 270 L 1675 221 L 1690 221" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-<path d="M 125 258 L 313 258 L 313 218 L 391 218" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arr)"/>
-<text x="1464.5" y="149" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Absences</text>
-<text x="1464.5" y="163.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Jours d'absence</text>
-<text x="1464.5" y="178" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API)</text>
-<text x="1541.25" y="86" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archivage</text>
-<text x="1541.25" y="100.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent</text>
-<text x="1541.25" y="115" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SQL)</text>
-<text x="1116.25" y="312.9166666666667" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Bulletins de paie</text>
-<text x="1116.25" y="327.4166666666667" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
-<text x="585.5" y="213.16666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consultation dossier</text>
-<text x="585.5" y="227.66666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Identité agent</text>
-<text x="585.5" y="242.16666666666669" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
-<text x="1459.8333333333335" y="207" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Données agents</text>
-<text x="1459.8333333333335" y="221.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent, Jours d'absence (+1)</text>
-<text x="1459.8333333333335" y="236" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
-<text x="2347.5" y="121.83333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Export-Salaires</text>
-<text x="2347.5" y="136.33333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Virements</text>
-<text x="2347.5" y="150.83333333333334" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(Transfert de fichier, chiffré)</text>
-<text x="958.5" y="184.33333333333331" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Lecture des dossiers</text>
-<text x="958.5" y="198.83333333333331" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent</text>
-<text x="958.5" y="213.33333333333331" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API)</text>
-<text x="1941" y="162.66666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Écritures de paie</text>
-<text x="1941" y="177.16666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Écritures comptables</text>
-<text x="1941" y="191.66666666666669" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(Transfert de fichier)</text>
-<text x="2024.5" y="140.08333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
-<text x="2214" y="219.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
-<text x="1855.5" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
-<text x="900" y="273.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
+<path d="M 1191 153 L 1612 153 L 1612 198.33333333333337 L 1636 198.33333333333337" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1191 90 L 2115 90 L 2115 70 L 2370 70" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1702 243.66666666666669 L 1617 243.66666666666669 A 5 5 0 0 0 1607 243.66666666666669 L 467.5 243.33333333333334" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 508 224 L 747.3333333333334 224 L 1049.6666666666667 224" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1157.6666666666667 211 L 1636 211" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1730 127.66666666666669 L 1730 113 L 2366 113" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 768 175.33333333333331 L 1085.6666666666667 175.33333333333331 L 1085.6666666666667 192" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1783 166.66666666666669 L 1973 166.66666666666669" fill="none" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M 1783 156.66666666666669 L 1808 156.66666666666669 L 1808 136.66666666666669 L 2115 137 L 2115 204 L 2197 204" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<path d="M 2081 166.66666666666669 L 2105 167 L 2105 216 L 2197 216" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<path d="M 1200 85 L 1215 85 L 1215 58 L 2370 58" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<path d="M 125 270 L 1612 270 L 1612 221 L 1627 221" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<path d="M 125 258 L 313 258 L 313 218 L 391 218" fill="none" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<text x="1401.5" y="149" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Absences</text>
+<text x="1401.5" y="163.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Jours d'absence</text>
+<text x="1401.5" y="178" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API)</text>
+<text x="1478.25" y="86" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Archivage</text>
+<text x="1478.25" y="100.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent</text>
+<text x="1478.25" y="115" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(SQL)</text>
+<text x="1084.75" y="246.75" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Bulletins de paie</text>
+<text x="1084.75" y="261.25" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
+<text x="627.6666666666667" y="220" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Consultation dossier</text>
+<text x="627.6666666666667" y="234.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Identité agent</text>
+<text x="627.6666666666667" y="249" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
+<text x="1396.8333333333335" y="207" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Données agents</text>
+<text x="1396.8333333333335" y="221.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent, Jours d'absence (+1)</text>
+<text x="1396.8333333333335" y="236" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API, chiffré)</text>
+<text x="2284.5" y="109" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Export-Salaires</text>
+<text x="2284.5" y="123.5" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Virements</text>
+<text x="2284.5" y="138" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(Transfert de fichier, chiffré)</text>
+<text x="926.8333333333334" y="171.33333333333331" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Lecture des dossiers</text>
+<text x="926.8333333333334" y="185.83333333333331" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Contrat de travail, Identité agent</text>
+<text x="926.8333333333334" y="200.33333333333331" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(API)</text>
+<text x="1878" y="162.66666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Écritures de paie</text>
+<text x="1878" y="177.16666666666669" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Écritures comptables</text>
+<text x="1878" y="191.66666666666669" font-size="9" text-anchor="middle" fill="#79828f" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">(Transfert de fichier)</text>
+<text x="1961.5" y="140.08333333333334" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
+<text x="2151" y="219.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
+<text x="1792.5" y="61.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
+<text x="868.5" y="273.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
 <text x="352" y="221.25" font-size="11.5" text-anchor="middle" fill="#3a4553" font-style="italic" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">utilise</text>
-<line x1="20" y1="363" x2="2543" y2="363" stroke="#e6e9ee" stroke-width="1"/>
-<text x="20" y="385" font-size="11" font-weight="bold" fill="#3a4553">LÉGENDE</text>
-<rect x="150" y="375" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
-<text x="182" y="386" font-size="10" fill="#17202c">Application</text>
-<rect x="272" y="375" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
-<text x="304" y="386" font-size="10" fill="#17202c">Module applicatif</text>
-<rect x="425" y="375" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
-<text x="457" y="386" font-size="10" fill="#17202c">Système externe</text>
-<rect x="567" y="375" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
-<text x="599" y="386" font-size="10" fill="#17202c">Entrepôt / référentiel</text>
-<rect x="746" y="375" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
-<text x="778" y="386" font-size="10" fill="#17202c">Groupe d'acteurs</text>
-<line x1="150" y1="405" x2="176" y2="405" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="182" y="409" font-size="10" fill="#17202c">Flux applicatif — (protocole, format) sous le libellé</text>
-<text x="150" y="433" font-size="10" fill="#17202c" font-style="italic">Les modules verts représentent des services applicatifs.</text>
-<text x="150" y="453" font-size="10" fill="#17202c" font-style="italic">Le cadre jaune représente un groupe applicatif (bloc).</text>
+<line x1="20" y1="353" x2="2480" y2="353" stroke="#e6e9ee" stroke-width="1"/>
+<text x="20" y="375" font-size="11" font-weight="bold" fill="#3a4553">LÉGENDE</text>
+<rect x="150" y="365" width="26" height="14" rx="3" fill="#fbf4e9" stroke="#c17d1c"/>
+<text x="182" y="376" font-size="10" fill="#17202c">Système</text>
+<rect x="251" y="365" width="26" height="14" rx="3" fill="#e9f3fa" stroke="#2f83b6"/>
+<text x="283" y="376" font-size="10" fill="#17202c">Application</text>
+<rect x="373" y="365" width="26" height="14" rx="3" fill="#ffffff" stroke="#48546a"/>
+<text x="405" y="376" font-size="10" fill="#17202c">Module applicatif</text>
+<rect x="526" y="365" width="26" height="14" rx="3" fill="#f4eff8" stroke="#8659a6" stroke-dasharray="5 3"/>
+<text x="558" y="376" font-size="10" fill="#17202c">Système externe</text>
+<rect x="668" y="365" width="26" height="14" rx="3" fill="#f4edf8" stroke="#8a53a8"/>
+<text x="700" y="376" font-size="10" fill="#17202c">Entrepôt / référentiel</text>
+<rect x="847" y="365" width="26" height="14" rx="3" fill="#e9f2fb" stroke="#1f77b4" stroke-dasharray="5 3"/>
+<text x="879" y="376" font-size="10" fill="#17202c">Groupe d'acteurs</text>
+<line x1="150" y1="395" x2="176" y2="395" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="399" font-size="10" fill="#17202c">Flux applicatif — (protocole, format) sous le libellé</text>
+<line x1="150" y1="419" x2="176" y2="419" stroke="#5a6675" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="182" y="423" font-size="10" fill="#17202c">Appel synchrone (requête / réponse)</text>
+<line x1="396" y1="419" x2="422" y2="419" stroke="#5a6675" stroke-width="1.3" stroke-dasharray="2 2.5" marker-end="url(#arr)"/>
+<text x="428" y="423" font-size="10" fill="#17202c">Dépendance — sans appel direct</text>
+<text x="150" y="447" font-size="10" fill="#17202c" font-style="italic">Les modules verts représentent des services applicatifs.</text>
+<text x="150" y="467" font-size="10" fill="#17202c" font-style="italic">Les systèmes représentent les blocs applicatifs.</text>
 </svg>

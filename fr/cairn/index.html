@@ -1716,34 +1716,34 @@
 <p>🔍 Voir aussi l'outil <a href="../features/">Exploration et Dépendances</a></p>
 <h2 id="acces">Accès<a class="headerlink" href="#acces" title="Permanent link">&para;</a></h2>
 <p>L'outil est accessible via <em>Outils ➡️ Diagramme Cairn</em>. Le menu <strong>Outils</strong> n'est visible qu'avec la permission <code>tools_access</code>.</p>
-<p>Les diagrammes Cairn utilisent la permission <code>cairn_access</code> <strong>et</strong> les permissions des cartes (<code>graph_*</code>), qui se cochent sur la page de <a href="../roles/">gestion des rôles</a> :</p>
+<p>Les diagrammes Cairn utilisent les mêmes permissions que les cartes et les diagrammes BPMN (<code>graph_*</code>), qui se cochent sur la page de <a href="../roles/">gestion des rôles</a> :</p>
 <table>
 <thead>
 <tr>
 <th>Action</th>
-<th>Permissions nécessaires</th>
+<th>Permission nécessaire</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Voir la liste, un diagramme, son aperçu</td>
-<td><code>cairn_access</code> et <code>graph_access</code></td>
+<td><code>graph_access</code></td>
 </tr>
 <tr>
 <td>Créer ou copier un diagramme</td>
-<td><code>cairn_access</code> et <code>graph_create</code></td>
+<td><code>graph_create</code></td>
 </tr>
 <tr>
 <td>Modifier un diagramme</td>
-<td><code>cairn_access</code> et <code>graph_edit</code></td>
+<td><code>graph_edit</code></td>
 </tr>
 <tr>
 <td>Supprimer un diagramme</td>
-<td><code>cairn_access</code> et <code>graph_delete</code></td>
+<td><code>graph_delete</code></td>
 </tr>
 </tbody>
 </table>
-<p>Lors de la mise à jour vers la version qui introduit cet outil, la permission <code>cairn_access</code> est automatiquement accordée à tous les rôles disposant déjà de <code>explore_access</code>.</p>
+<p>L'ancienne permission <code>cairn_access</code> n'existe plus : elle est supprimée lors de la mise à jour.</p>
 <p>Comme pour les cartes, il n'y a pas de propriétaire : tout utilisateur autorisé voit et modifie tous les diagrammes Cairn.</p>
 <hr />
 <h2 id="liste-des-diagrammes">Liste des diagrammes<a class="headerlink" href="#liste-des-diagrammes" title="Permanent link">&para;</a></h2>
@@ -1821,6 +1821,11 @@
 <td>Sélectionne l'objet à ajouter (recherche sur le nom, 50 résultats maximum)</td>
 </tr>
 <tr>
+<td><strong>Parents/enfants</strong></td>
+<td>Case à cocher</td>
+<td>Avec <strong>Ajouter</strong>, ajoute aussi les parents et les enfants directs de l'objet (voir ci-dessous)</td>
+</tr>
+<tr>
 <td><strong>Ajouter</strong></td>
 <td>Bouton bleu</td>
 <td>Ajoute l'objet à la sélection</td>
@@ -1848,7 +1853,50 @@
 </tbody>
 </table>
 <p>Le diagramme est <strong>recalculé à chaque modification</strong> de la sélection : il n'y a pas de bouton de génération.</p>
-<p>Une sélection contient au moins <strong>un</strong> objet et au plus <strong>200</strong>.</p>
+<p>Une sélection contient au moins <strong>un</strong> objet et au plus <strong>50</strong> : le diagramme est calculé dans le navigateur, et une sélection plus grande le rendrait trop lent. Au-delà, l'éditeur refuse les nouveaux objets et affiche un message ; un diagramme enregistré avant cette limite n'a pas d'aperçu tant qu'il n'a pas été réduit à 50 objets.</p>
+<p>Quand la case <strong>Parents/enfants</strong> est cochée, <strong>Ajouter</strong> place aussi dans la sélection, comme objets distincts, les parents et les enfants directs de l'objet (un seul niveau) :</p>
+<table>
+<thead>
+<tr>
+<th>Objet ajouté</th>
+<th>Parents ajoutés</th>
+<th>Enfants ajoutés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entité</td>
+<td>Entité parente</td>
+<td>Entités rattachées</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>—</td>
+<td>Services et bases de données</td>
+</tr>
+<tr>
+<td>Service applicatif</td>
+<td>Applications</td>
+<td>Modules</td>
+</tr>
+<tr>
+<td>Module applicatif</td>
+<td>Services applicatifs</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Base de données</td>
+<td>Applications</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flux</td>
+<td>Source et destination du flux</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Les objets déjà sélectionnés ne sont pas ajoutés une deuxième fois, et ceux hors de votre périmètre sont ignorés. Chaque objet ajouté peut ensuite être retiré individuellement.</p>
 <p>Si la notation Cairn détecte une incohérence, un message d'erreur (rouge) ou d'avertissement (orange) s'affiche au-dessus du diagramme.</p>
 <h3 id="copier-un-diagramme">Copier un diagramme<a class="headerlink" href="#copier-un-diagramme" title="Permanent link">&para;</a></h3>
 <p>Le bouton <strong>Copier</strong> ouvre l'éditeur avec le nom, la catégorie et la sélection du diagramme d'origine. Le nouveau diagramme n'est créé qu'à l'enregistrement.</p>
@@ -1903,12 +1951,12 @@
 <p>Un service ou un module est dessiné <strong>à l'intérieur</strong> de son application lorsque cette application est elle-même présente dans le diagramme. Les services sont en <strong>vert</strong>, les modules en blanc ; une note de légende l'indique.</p>
 <p>S'il n'a aucune application propriétaire dans le diagramme, ou s'il en a plusieurs, il est dessiné comme une <strong>boîte grise</strong> indépendante. Une note de légende l'indique.</p>
 <h3 id="groupes-applicatifs">Groupes applicatifs<a class="headerlink" href="#groupes-applicatifs" title="Permanent link">&para;</a></h3>
-<p>Les applications qui appartiennent à un <strong>bloc applicatif</strong> sont regroupées dans un cadre <strong>jaune</strong> portant le nom du bloc. Une note de légende l'indique.</p>
+<p>Les applications qui appartiennent à un <strong>bloc applicatif</strong> sont regroupées dans un cadre <strong>système</strong> de Cairn (fond beige, bordure orange) portant le nom du bloc. La légende le nomme « Système », et une note précise que les systèmes représentent les blocs applicatifs.</p>
 <h3 id="entites">Entités<a class="headerlink" href="#entites" title="Permanent link">&para;</a></h3>
 <p>Les entités sont dessinées comme des <strong>acteurs</strong>, regroupés dans un cadre « Entités ». La <strong>hiérarchie des entités</strong> (entité parente) est reproduite par des cadres imbriqués : une entité apparaît dans le cadre de son entité parente, lui-même dans celui de sa propre parente, et ainsi de suite.</p>
 <p>Lorsqu'une entité sélectionnée est aussi la parente d'une autre entité sélectionnée, elle apparaît deux fois : comme acteur, et comme cadre regroupant ses sous-entités.</p>
 <h3 id="liens-dusage">Liens d'usage<a class="headerlink" href="#liens-dusage" title="Permanent link">&para;</a></h3>
-<p>En plus des flux, des <strong>flèches pointillées « utilise »</strong> reproduisent les relations de la cartographie entre objets dessinés :</p>
+<p>En plus des flux, des <strong>flèches en pointillés « utilise »</strong> (trait fait de points) reproduisent les relations de la cartographie entre objets dessinés. La légende les décrit comme une « Dépendance — sans appel direct » :</p>
 <table>
 <thead>
 <tr>
@@ -1955,7 +2003,7 @@
 <tbody>
 <tr>
 <td>Bloc applicatif</td>
-<td>Cadre jaune contenant ses applications</td>
+<td>Cadre « Système » (beige, bordure orange) contenant ses applications</td>
 </tr>
 <tr>
 <td>Application</td>
@@ -2044,7 +2092,7 @@
 <li>Type d'objet : <strong>Entités</strong></li>
 <li>Objet : <code>Direction financière</code> ➡️ <strong>Ajouter</strong></li>
 </ol>
-<p>L'entité apparaît dans le cadre de son entité parente, reliée par une flèche pointillée à chacune de ses applications, qui sont développées avec leurs flux.</p>
+<p>L'entité apparaît dans le cadre de son entité parente, reliée par une flèche en pointillés à chacune de ses applications, qui sont développées avec leurs flux.</p>
 <h3 id="un-flux-precis">Un flux précis<a class="headerlink" href="#un-flux-precis" title="Permanent link">&para;</a></h3>
 <blockquote>
 <p><em>« Entre quels composants passe le flux Export-Salaires ? »</em></p>
@@ -2069,7 +2117,7 @@
 <hr />
 <h2 id="pour-aller-plus-loin">Pour aller plus loin<a class="headerlink" href="#pour-aller-plus-loin" title="Permanent link">&para;</a></h2>
 <p>La notation et le moteur de rendu sont ceux du projet open source <a href="https://github.com/R0kshan/cairn/">Cairn</a>.</p>
-<p>La vue applicative de Cairn propose d'autres composants que Mercator n'utilise pas encore (système, file de messages, logos…), comme dans cet exemple tiré de la documentation du projet :</p>
+<p>La vue applicative de Cairn propose d'autres composants que Mercator n'utilise pas encore (file de messages, logos…), comme dans cet exemple tiré de la documentation du projet :</p>
 <p><a href="../../images/cairn-example.svg"><img src="/mercator/images/cairn-example.svg" width="700"></a></p>
 <p><em>Exemple issu du projet <a href="https://github.com/R0kshan/cairn/blob/main/examples/application-small.cairn">Cairn</a>, sous licence <a href="https://github.com/R0kshan/cairn/blob/main/LICENSE">Apache 2.0</a>.</em></p>
 
