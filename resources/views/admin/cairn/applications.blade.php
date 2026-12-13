@@ -6,6 +6,9 @@
 --}}
 <div id="cairn-app"
      data-search-url="{{ route('admin.cairn.search') }}"
+     data-related-url="{{ route('admin.cairn.related') }}"
+     data-max-items="{{ \App\Services\Cairn\CairnSelection::MAX_ITEMS }}"
+     data-i18n-max-items="{{ trans('cruds.cairn.fields.max_items', ['max' => \App\Services\Cairn\CairnSelection::MAX_ITEMS]) }}"
      data-generate-url="{{ route('admin.cairn.generate') }}"
      data-initial-selection="{{ json_encode($initialSelection ?? []) }}"
      data-i18n-no-selection="{{ trans('cruds.cairn.fields.no_selection') }}"
@@ -28,9 +31,15 @@
                         <option value="flux">{{ trans('cruds.applicationFlow.title') }}</option>
                     </select>
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label for="cairn-object" class="form-label">{{ trans('cruds.cairn.fields.object') }}</label>
                     <select id="cairn-object" class="form-control"></select>
+                </div>
+                <div class="col-md-auto">
+                    <div class="form-check mb-0">
+                        <input class="form-check-input" type="checkbox" id="cairn-with-related">
+                        <label class="form-check-label" for="cairn-with-related">{{ trans('cruds.cairn.fields.with_related') }}</label>
+                    </div>
                 </div>
                 <div class="col-md-2 d-flex gap-2">
                     <button type="button" id="cairn-add" class="btn btn-primary flex-fill">{{ trans('cruds.cairn.fields.add') }}</button>
@@ -41,6 +50,7 @@
                 <label for="cairn-selection" class="form-label">{{ trans('cruds.cairn.fields.selection') }}</label>
                 {{-- Display only (no name attribute): the selection is posted through selection_json. --}}
                 <select id="cairn-selection" class="form-control" multiple></select>
+                <div id="cairn-max-items" class="form-text text-danger d-none"></div>
             </div>
         </div>
     </div>

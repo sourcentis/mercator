@@ -229,7 +229,7 @@ test('an application belonging to an ApplicationBlock is nested inside a group n
     $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
 
     expect($dsl)
-        ->toContain('application BLOCK_'.$block->id.' "RH" {')
+        ->toContain('system BLOCK_'.$block->id.' "RH" {')
         ->toContain('application APP_'.$app->id.' "Payroll" {');
 
     $blockPos = strpos($dsl, 'BLOCK_'.$block->id);
@@ -267,20 +267,21 @@ test('an external application with an ApplicationBlock is still nested inside it
     $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
 
     expect($dsl)
-        ->toContain('application BLOCK_'.$block->id.' "SaaS Vendors" {')
+        ->toContain('system BLOCK_'.$block->id.' "SaaS Vendors" {')
         ->toContain('external APP_'.$app->id.' "CRM"');
 });
 
-test('an ApplicationBlock group has a light yellow fill and a legend note', function () {
+test('an ApplicationBlock is a Cairn system, with its native style and a legend note', function () {
     $block = ApplicationBlock::factory()->create(['name' => 'RH']);
     $app = Application::factory()->create(['name' => 'Payroll', 'external' => null, 'application_block_id' => $block->id]);
 
     $dsl = $this->service->build([['type' => 'application', 'id' => $app->id]]);
 
     expect($dsl)
-        ->toContain('style { fill: #FFF9C4  stroke: #C9A227 }')
+        ->toContain('system BLOCK_'.$block->id.' "RH" {'."\n".'  application APP_'.$app->id)
+        ->not->toContain('#FFF9C4')
         ->toContain('legend {')
-        ->toContain('note "Le cadre jaune représente un groupe applicatif (bloc)."');
+        ->toContain('note "Les systèmes représentent les blocs applicatifs."');
 });
 
 test('no legend note is added when no application belongs to a block', function () {
@@ -344,7 +345,7 @@ test('a real application never gets the orphan gray style', function () {
         ->toContain('application APPSERV_'.$orphanService->id.' "'.$orphanService->name.'" {'."\n  style { fill: #E8E8E8  stroke: #8A8A8A }\n}");
 });
 
-test('block yellow and orphan gray legend notes coexist in a single legend block when both are present', function () {
+test('block and orphan gray legend notes coexist in a single legend block when both are present', function () {
     app()->setLocale('fr');
     $block = ApplicationBlock::factory()->create(['name' => 'RH']);
     $app = Application::factory()->create(['name' => 'Payroll', 'external' => null, 'application_block_id' => $block->id]);
@@ -357,7 +358,7 @@ test('block yellow and orphan gray legend notes coexist in a single legend block
 
     expect(substr_count($dsl, 'legend {'))->toBe(1)
         ->and($dsl)
-        ->toContain('note "Le cadre jaune représente un groupe applicatif (bloc)."')
+        ->toContain('note "Les systèmes représentent les blocs applicatifs."')
         ->toContain('note "Les blocs gris représentent un service ou un module sans application propriétaire unique dans le graphe."');
 });
 
@@ -371,14 +372,14 @@ test('a database with external set becomes an external node instead of a datasto
         ->not->toContain('datastore DB_'.$database->id);
 });
 
-test('an entity linked to a drawn application produces a dashed structural edge', function () {
+test('an entity linked to a drawn application produces a dotted structural edge', function () {
     $entity = Entity::factory()->create();
     $app = Application::factory()->create(['external' => null]);
     $entity->applications()->attach($app);
 
     $dsl = $this->service->build([['type' => 'entity', 'id' => $entity->id]]);
 
-    expect($dsl)->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "utilise" { stroke: dashed }');
+    expect($dsl)->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "utilise" { stroke: dotted }');
 });
 
 test('a bidirectional flow produces two edges', function () {
@@ -662,13 +663,13 @@ describe('diagram title and language', function () {
         expect($dsl)
             ->toStartWith('diagram application "Cairn - application view"')
             ->toContain('actor-group ENTITIES "Entities" {')
-            ->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "uses" { stroke: dashed }')
+            ->toContain('ENTITY_'.$entity->id.' -> APP_'.$app->id.' : "uses" { stroke: dotted }')
             ->and(trim($dsl))->toEndWith('style { lang: en }');
     });
 });
 
 describe('usage links from Mercator relations', function () {
-    test('an application using a drawn database gets a dashed link to it', function () {
+    test('an application using a drawn database gets a dotted link to it', function () {
         $app = Application::factory()->create(['external' => null]);
         $database = Database::factory()->create(['external' => null]);
         $database->applications()->attach($app->id);
@@ -678,7 +679,7 @@ describe('usage links from Mercator relations', function () {
             ['type' => 'database', 'id' => $database->id],
         ]);
 
-        expect($dsl)->toContain('APP_'.$app->id.' -> DB_'.$database->id.' : "utilise" { stroke: dashed }');
+        expect($dsl)->toContain('APP_'.$app->id.' -> DB_'.$database->id.' : "utilise" { stroke: dotted }');
     });
 
     test('no usage link when a flow already connects the two nodes', function () {
@@ -711,7 +712,7 @@ describe('usage links from Mercator relations', function () {
         expect($dsl)->not->toContain('APP_'.$app->id);
     });
 
-    test('an entity using a drawn database or module gets a dashed link to it', function () {
+    test('an entity using a drawn database or module gets a dotted link to it', function () {
         $entity = Entity::factory()->create();
         $database = Database::factory()->create(['external' => null]);
         $module = ApplicationModule::factory()->create();
@@ -725,8 +726,8 @@ describe('usage links from Mercator relations', function () {
         ]);
 
         expect($dsl)
-            ->toContain('ENTITY_'.$entity->id.' -> DB_'.$database->id.' : "utilise" { stroke: dashed }')
-            ->toContain('ENTITY_'.$entity->id.' -> MOD_'.$module->id.' : "utilise" { stroke: dashed }');
+            ->toContain('ENTITY_'.$entity->id.' -> DB_'.$database->id.' : "utilise" { stroke: dotted }')
+            ->toContain('ENTITY_'.$entity->id.' -> MOD_'.$module->id.' : "utilise" { stroke: dotted }');
     });
 
     test('an entity not in the selection gets no usage link', function () {

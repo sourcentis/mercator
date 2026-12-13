@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateCairnRequest;
 use App\Models\Cartographer;
 use App\Models\Graph;
 use App\Services\Cairn\CairnApplicationDiagramService;
+use App\Services\Cairn\CairnRelatedObjects;
 use App\Services\Cairn\CairnSelection;
 use App\Services\Cairn\CairnSelectionResolver;
 use App\Support\ModelRegistry;
@@ -32,7 +33,7 @@ class CairnController extends Controller
 {
     public function index(): View
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $graphs = Graph::query()->cairn()
             ->select(['id', 'name', 'type', 'updated_at'])
@@ -44,14 +45,14 @@ class CairnController extends Controller
 
     public function create(): View
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         return $this->editView(new Graph, [], 0);
     }
 
     public function store(StoreCairnRequest $request): RedirectResponse
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $graph = new Graph;
         $this->fill($graph, $request);
@@ -63,7 +64,7 @@ class CairnController extends Controller
 
     public function show(Graph $graph, CairnSelectionResolver $resolver): View
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         $this->ensureCairn($graph);
 
         $selection = CairnSelection::fromContent($graph->content);
@@ -79,7 +80,7 @@ class CairnController extends Controller
 
     public function edit(Graph $graph, CairnSelectionResolver $resolver): View
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('edit-object', $graph), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('edit-object', $graph), Response::HTTP_FORBIDDEN, '403 Forbidden');
         $this->ensureCairn($graph);
 
         $selection = CairnSelection::fromContent($graph->content);
@@ -90,7 +91,7 @@ class CairnController extends Controller
 
     public function update(UpdateCairnRequest $request, Graph $graph): RedirectResponse
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('edit-object', $graph), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('edit-object', $graph), Response::HTTP_FORBIDDEN, '403 Forbidden');
         $this->ensureCairn($graph);
 
         $this->fill($graph, $request);
@@ -101,7 +102,7 @@ class CairnController extends Controller
 
     public function destroy(Graph $graph): RedirectResponse
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         $this->ensureCairn($graph);
 
         $graph->delete();
@@ -111,7 +112,7 @@ class CairnController extends Controller
 
     public function massDestroy(MassDestroyGraphRequest $request): HttpResponse
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_delete'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         // Only Cairn diagrams: maps and BPMN cannot be deleted through this route.
         Graph::query()->cairn()->whereIn('id', $request->input('ids', []))->get()->each->delete();
@@ -124,7 +125,7 @@ class CairnController extends Controller
      */
     public function clone(Graph $graph, CairnSelectionResolver $resolver): View
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_create'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         $this->ensureCairn($graph);
 
         $selection = CairnSelection::fromContent($graph->content);
@@ -143,7 +144,7 @@ class CairnController extends Controller
      */
     public function dsl(string $id, CairnApplicationDiagramService $service, CairnSelectionResolver $resolver): JsonResponse
     {
-        abort_if(Gate::denies('cairn_access') || Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         /** @var Graph $graph */
         $graph = Graph::query()
@@ -162,9 +163,30 @@ class CairnController extends Controller
         return response()->json(['dsl' => $dsl, 'hidden' => $hidden]);
     }
 
+    /**
+     * Direct parents then children of one object (editor "parents/children" option), each group
+     * sorted by name. Objects the user cannot see are left out.
+     */
+    public function related(Request $request, CairnRelatedObjects $related, CairnSelectionResolver $resolver): JsonResponse
+    {
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+
+        $found = $related->find((string) $request->string('type'), $request->integer('id'));
+
+        $resolveGroup = fn (array $items): array => collect($resolver->resolve(CairnSelection::fromArray($items)))
+            ->sortBy(fn (array $item) => mb_strtolower($item['text']))
+            ->values()
+            ->all();
+
+        return response()->json([
+            ...$resolveGroup($found['parents']),
+            ...$resolveGroup($found['children']),
+        ]);
+    }
+
     public function search(Request $request): JsonResponse
     {
-        abort_if(Gate::denies('cairn_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $modelClass = CairnSelection::TYPES[(string) $request->string('type')] ?? null;
 
@@ -195,10 +217,10 @@ class CairnController extends Controller
 
     public function generate(Request $request, CairnApplicationDiagramService $service): JsonResponse
     {
-        abort_if(Gate::denies('cairn_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_if(Gate::denies('graph_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
 
         $validated = $request->validate([
-            'selection' => ['array'],
+            'selection' => ['array', 'max:'.CairnSelection::MAX_ITEMS],
             'selection.*.type' => ['required_with:selection', 'string', 'in:'.implode(',', array_keys(CairnSelection::TYPES))],
             'selection.*.id' => ['required_with:selection', 'integer'],
             'title' => ['nullable', 'string', 'max:255'],

@@ -417,6 +417,8 @@ return [
     'cairn' => [
         'description' => 'Application flow diagram generated from a selection of objects (Cairn notation).',
         'fields' => [
+            'with_related' => 'Parents/children',
+            'max_items' => 'A diagram holds at most :max objects.',
             'type' => 'Object type',
             'object' => 'Object',
             'add' => 'Add',
@@ -435,7 +437,7 @@ return [
             'entities' => 'Entities',
             'uses' => 'uses',
             'encrypted' => 'encrypted',
-            'block_legend_note' => 'The yellow frame represents an application group (block).',
+            'block_legend_note' => 'Systems represent application blocks.',
             'service_legend_note' => 'Green modules are application services.',
         ],
         'title' => 'Cairn diagram',

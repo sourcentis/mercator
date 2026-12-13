@@ -392,6 +392,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['web.prote
     // Cairn diagrams (graphs.class = 3): literal routes first, so that they are not captured by
     // the cairn/{graph} segment of the resource.
     Route::get('cairn/search', [Admin\CairnController::class, 'search'])->name('cairn.search');
+    Route::get('cairn/related', [Admin\CairnController::class, 'related'])->name('cairn.related');
     Route::post('cairn/generate', [Admin\CairnController::class, 'generate'])->name('cairn.generate');
     Route::delete('cairn-destroy', [Admin\CairnController::class, 'massDestroy'])->name('cairn.massDestroy');
     Route::get('cairn/clone/{graph}', [Admin\CairnController::class, 'clone'])->name('cairn.clone');

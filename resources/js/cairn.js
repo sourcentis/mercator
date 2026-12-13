@@ -11,11 +11,14 @@ import { renderDsl, renderError } from './cairn/render.js';
         }
 
         const searchUrl = root.dataset.searchUrl;
+        const relatedUrl = root.dataset.relatedUrl;
+        const maxItems = parseInt(root.dataset.maxItems, 10) || 50;
         const generateUrl = root.dataset.generateUrl;
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const i18n = {
             noSelection: root.dataset.i18nNoSelection,
             errorGenerate: root.dataset.i18nErrorGenerate,
+            maxItems: root.dataset.i18nMaxItems,
         };
 
         let selection = [];
@@ -29,6 +32,8 @@ import { renderDsl, renderError } from './cairn/render.js';
         const $type = $('#cairn-type');
         const $object = $('#cairn-object');
         const $addButton = $('#cairn-add');
+        const $withRelated = $('#cairn-with-related');
+        const $maxItems = $('#cairn-max-items');
         const $clearButton = $('#cairn-clear');
         const $selected = $('#cairn-selection');
         const $diagram = $('#cairn-diagram');
@@ -90,6 +95,7 @@ import { renderDsl, renderError } from './cairn/render.js';
             selection = selection.filter(function (item) {
                 return item.type + '#' + item.id !== key;
             });
+            $maxItems.addClass('d-none');
             renderSelectionList();
             regenerate();
         });
@@ -116,21 +122,67 @@ import { renderDsl, renderError } from './cairn/render.js';
             }
 
             const id = parseInt(objectData.id, 10);
-            const exists = selection.some(function (item) {
-                return item.type === type && item.id === id;
-            });
-
-            if (exists) {
-                return;
-            }
-
-            selection.push({ type: type, id: id, text: objectData.text, typeLabel: typeLabel });
-            renderSelectionList();
+            $maxItems.addClass('d-none');
+            const added = addToSelection({ type: type, id: id, text: objectData.text, typeLabel: typeLabel });
 
             $object.val(null).trigger('change');
 
-            regenerate();
+            if (!$withRelated.prop('checked')) {
+                if (added) {
+                    renderSelectionList();
+                    regenerate();
+                }
+
+                return;
+            }
+
+            // Direct parents and children, already resolved and filtered by the server.
+            fetchRelated(type, id)
+                .then(function (related) {
+                    related.forEach(addToSelection);
+                })
+                .catch(function () {
+                    // The object itself stays added: only its related objects are missing.
+                })
+                .finally(function () {
+                    renderSelectionList();
+                    regenerate();
+                });
         });
+
+        // Adds an object unless it is already selected or the selection is full; returns
+        // whether it was added.
+        function addToSelection(item) {
+            const exists = selection.some(function (current) {
+                return current.type === item.type && current.id === item.id;
+            });
+
+            if (exists) {
+                return false;
+            }
+
+            if (selection.length >= maxItems) {
+                $maxItems.text(i18n.maxItems).removeClass('d-none');
+
+                return false;
+            }
+
+            selection.push({ type: item.type, id: item.id, text: item.text, typeLabel: item.typeLabel });
+
+            return true;
+        }
+
+        function fetchRelated(type, id) {
+            const url = relatedUrl + '?' + new URLSearchParams({ type: type, id: String(id) }).toString();
+
+            return fetch(url, { headers: { Accept: 'application/json' } }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('http_error');
+                }
+
+                return response.json();
+            });
+        }
 
         $clearButton.on('click', function () {
             if (selection.length === 0) {
@@ -138,6 +190,7 @@ import { renderDsl, renderError } from './cairn/render.js';
             }
 
             selection = [];
+            $maxItems.addClass('d-none');
             renderSelectionList();
             regenerate();
         });
@@ -157,6 +210,14 @@ import { renderDsl, renderError } from './cairn/render.js';
         function regenerate() {
             if (selection.length === 0) {
                 showPrompt();
+
+                return;
+            }
+
+            // A diagram saved before the limit was lowered: no preview until objects are removed.
+            if (selection.length > maxItems) {
+                showPrompt();
+                $maxItems.text(i18n.maxItems).removeClass('d-none');
 
                 return;
             }

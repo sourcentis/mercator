@@ -31,13 +31,9 @@ class CairnApplicationDiagramService
 
     private const MAX_FLOW_INFORMATIONS = 3;
 
-    private const BLOCK_FILL_COLOR = '#FFF9C4';
-
-    private const BLOCK_STROKE_COLOR = '#C9A227';
-
-    // Gris neutre, volontairement distinct du jaune des groupes ApplicationBlock ci-dessus :
-    // un orphelin (service/module sans application propriétaire unique dans le graphe) n'est
-    // pas un vrai groupement, la couleur ne doit donc pas être confondue avec BLOCK_FILL_COLOR.
+    // Gris neutre, volontairement distinct du cadre `system` des blocs applicatifs : un
+    // orphelin (service/module sans application propriétaire unique dans le graphe) n'est
+    // pas un vrai groupement, la couleur ne doit donc pas être confondue avec celle d'un bloc.
     private const ORPHAN_FILL_COLOR = '#E8E8E8';
 
     private const ORPHAN_STROKE_COLOR = '#8A8A8A';
@@ -280,8 +276,8 @@ class CairnApplicationDiagramService
 
             $hasBlockGroup = true;
 
-            $lines[] = 'application BLOCK_'.$block->id.' '.$this->label($block->name).' {';
-            $lines[] = '  style { fill: '.self::BLOCK_FILL_COLOR.'  stroke: '.self::BLOCK_STROKE_COLOR.' }';
+            // Un bloc applicatif est un `system` Cairn : cadre natif, nommé « Système » dans la légende.
+            $lines[] = 'system BLOCK_'.$block->id.' '.$this->label($block->name).' {';
             foreach ($byBlock[$block->id] as $line) {
                 $lines[] = '  '.$line;
             }
@@ -364,7 +360,7 @@ class CairnApplicationDiagramService
             }
             $linkedPairs[$from.'|'.$to] = true;
             $linkedPairs[$to.'|'.$from] = true;
-            $lines[] = $from.' -> '.$to.' : '.$this->label(trans('cruds.cairn.dsl.uses')).' { stroke: dashed }';
+            $lines[] = $from.' -> '.$to.' : '.$this->label(trans('cruds.cairn.dsl.uses')).' { stroke: dotted }';
         };
 
         foreach ($databases as $database) {

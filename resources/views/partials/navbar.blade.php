@@ -110,8 +110,7 @@
                                 <li><a class="dropdown-item" href="/admin/graphs">
                                         <i class="bi bi-map-fill"></i>{{ trans('cruds.graph.title') }}</a>
                                 </li>
-                            @endcan
-                            @can('cairn_access')
+
                                 <li><a class="dropdown-item" href="{{ route('admin.cairn.index') }}">
                                         <i class="bi bi-diagram-3-fill"></i>{{ trans('panel.menu.cairn') }}</a>
                                 </li>

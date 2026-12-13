@@ -421,6 +421,8 @@ return [
     'cairn' => [
         'description' => 'Diagramme des flux applicatifs généré à partir d\'une sélection d\'objets (notation Cairn).',
         'fields' => [
+            'with_related' => 'Parents/enfants',
+            'max_items' => 'Un diagramme contient au plus :max objets.',
             'type' => 'Type d\'objet',
             'object' => 'Objet',
             'add' => 'Ajouter',
@@ -439,7 +441,7 @@ return [
             'entities' => 'Entités',
             'uses' => 'utilise',
             'encrypted' => 'chiffré',
-            'block_legend_note' => 'Le cadre jaune représente un groupe applicatif (bloc).',
+            'block_legend_note' => 'Les systèmes représentent les blocs applicatifs.',
             'service_legend_note' => 'Les modules verts représentent des services applicatifs.',
         ],
         'title' => 'Diagramme Cairn',

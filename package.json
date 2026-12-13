@@ -39,7 +39,7 @@
     "@hpcc-js/wasm-graphviz": "^1.21.2",
     "@maxgraph/core": "^0.21.0",
     "@popperjs/core": "^2.11.8",
-    "@r0kshan/cairn": "1.0.0-RC11",
+    "@r0kshan/cairn": "1.0.0",
     "@sourcentis/bpmn-editor": "^1.7.0",
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.11.3",

@@ -24,7 +24,9 @@ final class CairnSelection
 
     public const VIEW = 'application';
 
-    public const MAX_ITEMS = 200;
+    // Kept low on purpose: Cairn lays the diagram out in the browser, and a few hundred
+    // objects take minutes to render.
+    public const MAX_ITEMS = 50;
 
     /** @var array<string, class-string> */
     public const TYPES = [

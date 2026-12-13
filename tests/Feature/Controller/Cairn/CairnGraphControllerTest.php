@@ -224,20 +224,32 @@ describe('other graph classes', function () {
 });
 
 describe('permissions', function () {
-    test('index is forbidden without cairn_access', function () {
-        $this->actingAs(cairnGraphUser(['graph_access', 'graph_create', 'graph_edit', 'graph_delete']))
-            ->get(route('admin.cairn.index'))
-            ->assertForbidden();
+    test('index, search and generate are forbidden without graph_access', function () {
+        $user = cairnGraphUser(['application_access']);
+
+        $this->actingAs($user)->get(route('admin.cairn.index'))->assertForbidden();
+        $this->actingAs($user)->getJson('/admin/cairn/search?type=application&search=a')->assertForbidden();
+        $this->actingAs($user)->postJson('/admin/cairn/generate', ['selection' => []])->assertForbidden();
     });
 
-    test('index is forbidden without graph_access', function () {
-        $this->actingAs(cairnGraphUser(['cairn_access']))
-            ->get(route('admin.cairn.index'))
-            ->assertForbidden();
+    test('the cairn_access permission no longer exists', function () {
+        expect(Permission::query()->where('title', 'cairn_access')->exists())->toBeFalse();
+    });
+
+    test('the migration removes cairn_access and its role grants from an existing database', function () {
+        $permission = Permission::query()->create(['title' => 'cairn_access']);
+        $role = Role::query()->first();
+        $role->permissions()->attach($permission->id);
+
+        (require database_path('migrations/2026_12_13_000000_remove_cairn_access_permission.php'))->up();
+
+        expect(Permission::query()->where('title', 'cairn_access')->exists())->toBeFalse()
+            ->and(DB::table('permission_role')->where('permission_id', $permission->id)->exists())->toBeFalse()
+            ->and($role->permissions()->where('title', 'graph_access')->exists())->toBeTrue();
     });
 
     test('create and store are forbidden without graph_create', function () {
-        $user = cairnGraphUser(['cairn_access', 'graph_access']);
+        $user = cairnGraphUser(['graph_access']);
 
         $this->actingAs($user)->get(route('admin.cairn.create'))->assertForbidden();
         $this->actingAs($user)
@@ -249,7 +261,7 @@ describe('permissions', function () {
 
     test('edit and update are forbidden without graph_edit', function () {
         $graph = Graph::factory()->cairn()->create(['name' => 'Untouched']);
-        $user = cairnGraphUser(['cairn_access', 'graph_access']);
+        $user = cairnGraphUser(['graph_access']);
 
         $this->actingAs($user)->get(route('admin.cairn.edit', $graph->id))->assertForbidden();
         $this->actingAs($user)
@@ -261,7 +273,7 @@ describe('permissions', function () {
 
     test('destroy and massDestroy are forbidden without graph_delete', function () {
         $graph = Graph::factory()->cairn()->create();
-        $user = cairnGraphUser(['cairn_access', 'graph_access', 'graph_edit']);
+        $user = cairnGraphUser(['graph_access', 'graph_edit']);
 
         $this->actingAs($user)->delete(route('admin.cairn.destroy', $graph->id))->assertForbidden();
         $this->actingAs($user)->delete(route('admin.cairn.massDestroy'), ['ids' => [$graph->id]])->assertForbidden();
@@ -269,9 +281,9 @@ describe('permissions', function () {
         expect(Graph::find($graph->id))->not->toBeNull();
     });
 
-    test('a user with cairn_access and the graph permissions can use every screen', function () {
+    test('a user with the graph permissions can use every screen', function () {
         $graph = Graph::factory()->cairn([['type' => 'application', 'id' => $this->billingApp->id]])->create();
-        $user = cairnGraphUser(['cairn_access', 'graph_access', 'graph_create', 'graph_edit', 'graph_delete', 'application_access']);
+        $user = cairnGraphUser(['graph_access', 'graph_create', 'graph_edit', 'graph_delete', 'application_access']);
 
         $this->actingAs($user)->get(route('admin.cairn.index'))->assertOk();
         $this->actingAs($user)->get(route('admin.cairn.show', $graph->id))->assertOk();
@@ -335,7 +347,7 @@ describe('dsl', function () {
             ['type' => 'application', 'id' => $foreign->id],
         ])->create();
 
-        $user = cairnGraphUser(['cairn_access', 'graph_access', 'graph_edit', 'application_access']);
+        $user = cairnGraphUser(['graph_access', 'graph_edit', 'application_access']);
         PerimeterSettings::setEnabled(true);
 
         $response = $this->actingAs($user)->get(route('admin.cairn.dsl', $graph->id))->assertOk();

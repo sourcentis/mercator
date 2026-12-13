@@ -4,7 +4,9 @@ import { compile } from '@r0kshan/cairn';
 // them, so they are hidden rather than cluttering the UI.
 //   W0540 - "system-to-system flow without protocol": application_flows has no protocol/format
 //           column (see §3 of the spec), this warning would always be present.
-const IGNORED_DIAGNOSTIC_CODES = ['W0540'];
+//   W0510 - "isolated element": a service, module or database without any flow is a normal
+//           state of the inventory, not a mistake in the diagram.
+const IGNORED_DIAGNOSTIC_CODES = ['W0540', 'W0510'];
 
 // The SVG produced by Cairn only has a `viewBox`, without explicit `width`/`height`: left alone,
 // the browser stretches it to the full width of its container (artificially enlarged text). Its
