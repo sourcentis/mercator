@@ -7,7 +7,6 @@ use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureActivePerimeter;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\ForceXForwardedProto;
-use App\Http\Middleware\LicenseWarning;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RefreshCartographerPermissions;
 use App\Http\Middleware\RefreshRolePermissions;
@@ -63,7 +62,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 ForceXForwardedProto::class,
                 UseCachedAuthUser::class,
                 SetLocale::class,
-                LicenseWarning::class,
                 SecurityHeaders::class,
                 CreateFreshApiToken::class, // ✅
                 RefreshCartographerPermissions::class,

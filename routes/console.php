@@ -47,12 +47,6 @@ Schedule::command('mercator:cpe-sync')
     ->withoutOverlapping()
     ->runInBackground();
 
-Schedule::command('license:check')
-    ->name('validate-license-daily')
-    ->dailyAt('00:30')
-    ->withoutOverlapping(60)
-    ->runInBackground();
-
 Schedule::command('mercator:remind-cartographers')
     ->name('remind-cartographers-daily')
     ->daily()
