@@ -4,7 +4,9 @@
 
 use App\Models\Application;
 use App\Models\Database as MercatorDatabase;
+use App\Models\Entity;
 use App\Models\LogicalServer;
+use App\Models\SavedQuery;
 use App\Models\User;
 use App\Services\QueryEngine\GraphResult;
 use App\Services\QueryEngine\ListResult;
@@ -922,8 +924,8 @@ describe('execute – lecture seule', function () {
 describe('execute – entités propriétaire et responsable', function () {
 
     it('lit le nom du responsable et du propriétaire via les relations', function () {
-        $it = App\Models\Entity::factory()->create(['name' => 'DSI']);
-        $owner = App\Models\Entity::factory()->create(['name' => 'Filiale A']);
+        $it = Entity::factory()->create(['name' => 'DSI']);
+        $owner = Entity::factory()->create(['name' => 'Filiale A']);
         Application::factory()->create(['name' => 'ERP', 'responsible_id' => $it->id, 'owner_id' => $owner->id]);
 
         $result = $this->resolver->execute([
@@ -938,7 +940,7 @@ describe('execute – entités propriétaire et responsable', function () {
     });
 
     it('filtre sur le nom de l\'entité responsable', function () {
-        $it = App\Models\Entity::factory()->create(['name' => 'DSI']);
+        $it = Entity::factory()->create(['name' => 'DSI']);
         Application::factory()->create(['name' => 'ERP', 'responsible_id' => $it->id]);
         Application::factory()->create(['name' => 'CRM', 'responsible_id' => null]);
 
@@ -950,5 +952,87 @@ describe('execute – entités propriétaire et responsable', function () {
         ]);
 
         expect($result->rows->pluck('name')->all())->toBe(['ERP']);
+    });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 14. Comparaison à une chaîne vide (#2818)
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('Comparaison à une chaîne vide', function () {
+
+    beforeEach(function () {
+        foreach (['null' => null, 'empty' => '', 'prod' => 'Prod', 'dev' => 'Dev'] as $name => $status) {
+            Application::factory()->create(['name' => $name, 'status' => $status]);
+        }
+
+        // Noms renvoyés par l'éditeur (DSL posté), l'API et la requête enregistrée (preview).
+        $this->namesByPath = function (array $filters): array {
+            $dsl = ['from' => 'applications', 'fields' => ['name'], 'filters' => $filters, 'output' => 'list'];
+
+            $this->post(route('admin.queries.store'), ['name' => 'web', 'query_json' => json_encode($dsl)])
+                ->assertSessionHasNoErrors();
+            $this->postJson('/api/queries', ['name' => 'api', 'query' => $dsl])->assertCreated();
+
+            $urls = [
+                'execute' => route('admin.queries.execute'),
+                'api' => '/api/queries/execute',
+                'run' => route('admin.queries.run', SavedQuery::query()->where('name', 'web')->firstOrFail()),
+                'run-api' => route('admin.queries.run', SavedQuery::query()->where('name', 'api')->firstOrFail()),
+            ];
+
+            return array_map(
+                fn (string $url) => collect($this->postJson($url, $dsl)->assertOk()->json('rows'))
+                    ->pluck('name')->sort()->values()->all(),
+                $urls
+            );
+        };
+    });
+
+    it('donne le même résultat par tous les chemins d\'exécution', function (array $filters, array $expected) {
+        expect(($this->namesByPath)($filters))->each->toBe($expected);
+    })->with([
+        '= ""' => [
+            [['field' => 'status', 'operator' => '=', 'value' => '']],
+            ['empty', 'null'],
+        ],
+        '!= ""' => [
+            [['field' => 'status', 'operator' => '!=', 'value' => '']],
+            ['dev', 'prod'],
+        ],
+        'IS NULL reste distinct de ""' => [
+            [['field' => 'status', 'operator' => '=', 'value' => null]],
+            ['null'],
+        ],
+        'groupe OR' => [
+            [['boolean' => 'and', 'group' => [
+                ['field' => 'status', 'operator' => 'like', 'value' => 'Prod'],
+                ['boolean' => 'or', 'field' => 'status', 'operator' => '=', 'value' => ''],
+            ]]],
+            ['empty', 'null', 'prod'],
+        ],
+    ]);
+
+    it('ne confond pas 0 et valeur absente sur une colonne numérique', function () {
+        makeServer(['name' => 'zero', 'cpu' => 0]);
+        makeServer(['name' => 'absent', 'cpu' => null]);
+
+        $names = fn (string $operator) => $this->resolver->execute([
+            'from' => 'logical-servers',
+            'filters' => [['field' => 'cpu', 'operator' => $operator, 'value' => '']],
+        ])->rows->pluck('name')->all();
+
+        expect($names('='))->toBe(['absent'])
+            ->and($names('!='))->toBe(['zero']);
+    });
+
+    it('continue de convertir les autres champs vides en null', function () {
+        $this->post(route('admin.queries.store'), [
+            'name' => 'q',
+            'description' => '',
+            'query_json' => json_encode(['from' => 'applications']),
+        ])->assertSessionHasNoErrors();
+
+        expect(SavedQuery::query()->firstOrFail()->description)->toBeNull();
     });
 });

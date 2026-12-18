@@ -76,6 +76,7 @@ The `WHERE` clause filters records based on conditions on the main model's field
 | Inequality | `!=` | `type != "virtual"` |
 | Comparison | `<`, `>`, `<=`, `>=` | `memory >= 16` |
 | Pattern match | `LIKE` | `operating_system LIKE "%Linux%"` |
+| Empty / not empty | `= ""` / `!= ""` | `status = ""` (no value: `NULL` or empty text) |
 | Value list | `IN` | `environment IN ("production", "staging")` |
 | Relation exists | `EXISTS` | `EXISTS applications` |
 | Relation absent | `NOT EXISTS` | `NOT EXISTS certificates` |

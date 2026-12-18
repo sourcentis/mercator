@@ -309,7 +309,8 @@
                 }
                 // NOT ordinaire (groupes logiques)
                 const inner = this.parseUnary();
-                return {boolean: 'not', group: Array.isArray(inner) ? inner : [inner]};
+                // NOT (...) : le groupe des parenthèses devient celui du NOT, sans niveau superflu
+                return {boolean: 'not', group: inner.group && inner.boolean === 'and' ? inner.group : [inner]};
             }
 
             // EXISTS <relation> [WHERE <conditions>]
@@ -359,8 +360,9 @@
 
         buildOrGroup(left, right) {
             const leftArr = Array.isArray(left) ? left : [left];
-            const rightItem = Array.isArray(right)
-                ? {boolean: 'or', group: right}
+            // Un groupe NOT porte déjà son « boolean » : l'écraser par 'or' perdrait la négation
+            const rightItem = Array.isArray(right) || right.boolean === 'not'
+                ? {boolean: 'or', group: Array.isArray(right) ? right : [right]}
                 : {...right, boolean: 'or'};
             return [...leftArr, rightItem];
         }
@@ -467,7 +469,9 @@
 
         return filters.map((f, i) => {
             const bool = (f.boolean ?? 'and').toUpperCase();
-            const prefix = i === 0 ? '' : `${bool} `;
+            // 'not' n'est pas un connecteur : un groupe NOT est toujours relié par AND
+            const link = bool === 'NOT' ? 'AND NOT ' : `${bool} `;
+            const prefix = i === 0 ? (bool === 'NOT' ? 'NOT ' : '') : link;
 
             // EXISTS / NOT EXISTS
             if (f.exists != null) {
@@ -508,7 +512,8 @@
         if (v === null) return 'NULL';
         if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
         if (typeof v === 'number') return String(v);
-        return `"${v}"`;
+        // Miroir du tokenizer, où \ protège le caractère suivant
+        return `"${String(v).replace(/[\\"]/g, '\\$&')}"`;
     }
 
     // ─────────────────────────────────────────────────────────────

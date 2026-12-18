@@ -306,6 +306,12 @@ class QueryResolver
             "Field [{$field}] cannot be used as a filter predicate."
         );
 
+        if ($value === '' && in_array($operator, ['=', '!='], true)) {
+            $this->applyEmptyFilter($builder, $field, $operator === '=', $isOr);
+
+            return;
+        }
+
         if ($isOr) {
             match ($operator) {
                 'in' => $builder->orWhereIn($field, (array) $value),
@@ -319,6 +325,26 @@ class QueryResolver
                 default => $builder->where($field, $operator, $value),
             };
         }
+    }
+
+    /**
+     * `champ = ""` : champ non renseigné, c'est-à-dire NULL ou chaîne vide ;
+     * `champ != ""` : l'inverse. Seules les colonnes texte peuvent contenir une chaîne
+     * vide : ailleurs, MySQL la comparerait à 0 et PostgreSQL la refuserait.
+     */
+    protected function applyEmptyFilter(Builder $builder, string $field, bool $empty, bool $isOr): void
+    {
+        $model = $builder->getModel();
+        $type = $model->getConnection()->getSchemaBuilder()->getColumnType($model->getTable(), $field);
+        $isText = preg_match('/char|text|enum/i', $type) === 1;
+
+        $builder->where(function (Builder $q) use ($field, $empty, $isText) {
+            $empty ? $q->whereNull($field) : $q->whereNotNull($field);
+
+            if ($isText) {
+                $q->where($field, $empty ? '=' : '!=', '', $empty ? 'or' : 'and');
+            }
+        }, boolean: $isOr ? 'or' : 'and');
     }
 
     // ─────────────────────────────────────────────────────────────

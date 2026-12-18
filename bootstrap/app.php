@@ -3,6 +3,7 @@
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AuthenticateApiOrWeb;
 use App\Http\Middleware\AuthGates;
+use App\Http\Middleware\ConvertEmptyStringsToNull;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureActivePerimeter;
 use App\Http\Middleware\ForceJsonResponse;
@@ -23,7 +24,6 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
