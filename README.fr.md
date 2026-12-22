@@ -126,6 +126,7 @@ Pour un environnement de production prêt à l'emploi avec HTTPS et une configur
 ## 📜 **Roadmap & Changelog**
 
 Restez informé des dernières améliorations et mises à jour dans la [Roadmap](https://github.com/sourcentis/mercator/blob/master/ROADMAP.md).
+Les changements de chaque version sont listés dans le [Changelog](CHANGELOG.md) *(en anglais)*.
 
 ## 📄 **Licence**
 
