@@ -172,6 +172,14 @@ class LoginController extends Controller
             /** @var LdapEntry $ldapUser */
             $ldapUser = $results->first();
 
+            if (! $this->entryMatchesIdentifier($ldapUser, $attrs, $appUsername)) {
+                Log::warning('LDAP entry does not exactly match the identifier (accents).', $searchContext + [
+                    'dn' => $ldapUser->getDn(),
+                ]);
+
+                return null;
+            }
+
             $connection = Container::getConnection();
             $dn = $ldapUser->getDn();
 
@@ -219,6 +227,23 @@ class LoginController extends Controller
     }
 
     /**
+     * L'annuaire (Active Directory notamment) peut ignorer les accents : "victim" y trouve "víctim".
+     * L'identifiant saisi servant ensuite à choisir le compte local, il doit être celui de l'entrée
+     * trouvée, à la casse et aux espaces près. Si l'annuaire ne renvoie aucun des attributs de login
+     * (droits de lecture restreints), la vérification est impossible et le résultat est accepté.
+     *
+     * @param  array<int, string>  $attrs
+     */
+    private function entryMatchesIdentifier(LdapEntry $entry, array $attrs, string $identifier): bool
+    {
+        $values = collect($attrs)
+            ->flatMap(fn (string $attr): array => (array) $entry->getAttribute($attr))
+            ->map(fn (mixed $value): string => Str::lower(Str::squish((string) $value)));
+
+        return $values->isEmpty() || $values->contains(Str::lower(Str::squish($identifier)));
+    }
+
+    /**
      * Login avec LDAP optionnel + fallback local (UNIQUEMENT via 'login').
      */
     protected function attemptLogin(Request $request): bool
@@ -243,7 +268,7 @@ class LoginController extends Controller
 
             if ($ldapUser) {
                 // Mapping local UNIQUEMENT par 'login'
-                $local = User::where('login', $identifier)->first();
+                $local = User::findByIdentifier('login', $identifier);
 
                 if (! $local) {
                     // Aide au diagnostic : un compte local existe-t-il sous un autre identifiant

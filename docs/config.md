@@ -179,6 +179,7 @@ Whatever the cause, the login page only shows a generic error message. The actua
 |---|---|---|
 | `LDAP user not found (or not member of LDAP_GROUP).` | Identifier absent from `LDAP_USERS_BASE_DN` for the `LDAP_LOGIN_ATTRIBUTES`, or user not in `LDAP_GROUP` | Check the search base, the attributes, and that `LDAP_GROUP` is the full DN of a group the user belongs to |
 | `LDAP identifier collision: multiple entries match.` | Several entries match the identifier (user and contact sharing a `mail` or `cn`) | Reduce `LDAP_LOGIN_ATTRIBUTES` and restrict `LDAP_USERS_BASE_DN` |
+| `LDAP entry does not exactly match the identifier (accents).` | The directory ignores accents and found an entry whose login attributes differ from the typed identifier | Type the identifier exactly as in the directory, accents included |
 | `LDAP bind refused for user.` | Wrong LDAP password; on Active Directory `ad_reason` gives the detail (locked, expired, disabled account…) | Check the account in the directory |
 | `LDAP service bind / connection failed.` | Wrong `LDAP_USERNAME` / `LDAP_PASSWORD` service account | Fix the service account credentials |
 | `LDAP error: … Can't contact LDAP server` | Server unreachable, wrong port, LDAPS certificate not trusted | Check `LDAP_HOST`, `LDAP_PORT`, the firewall and the certificate |

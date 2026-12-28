@@ -139,7 +139,8 @@ folder.
 ## 📜 **Roadmap and Changelog**
 
 Stay up to date with the latest improvements and updates in
-the [Roadmap](https://github.com/sourcentis/mercator/blob/master/ROADMAP.md). *(French version)*
+the [Roadmap](https://github.com/sourcentis/mercator/blob/master/ROADMAP.md) *(French version)*.
+The changes of each release are listed in the [Changelog](CHANGELOG.md).
 
 ## 📄 **License**
 

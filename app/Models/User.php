@@ -16,6 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
@@ -66,6 +67,26 @@ class User extends Authenticatable implements HasIconContract, OAuthenticatable
 
             return Hash::needsRehash($value) ? Hash::make($value) : $value;
         });
+    }
+
+    /**
+     * Recherche un utilisateur par login ou email pour l'authentification externe (SSO, LDAP),
+     * sans tenir compte de la casse.
+     *
+     * La collation de MySQL/MariaDB ignore aussi les accents ("á" = "a") : le résultat est donc
+     * revérifié en PHP, sinon un compte externe sosie ouvrirait la session d'un autre utilisateur.
+     * Une valeur vide ne correspond à personne (where(..., null) deviendrait "IS NULL").
+     */
+    public static function findByIdentifier(string $field, ?string $value): ?self
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        $users = self::query()->where($field, $value)->orderBy('id')->get();
+
+        return $users->first(fn (self $user): bool => $user->getAttribute($field) === $value)
+            ?? $users->first(fn (self $user): bool => Str::lower((string) $user->getAttribute($field)) === Str::lower($value));
     }
 
     /**
