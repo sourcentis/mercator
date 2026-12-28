@@ -252,7 +252,7 @@ API_RATE_LIMIT_DECAY=1
 APP_URL=https://mercator.example.com
 ```
 
-Utilisée dans les liens, les notifications, les URL d'export, etc.
+Utilisée dans les liens, les notifications, les URL d'export, etc. Ce doit être l'adresse publique de Mercator : les liens de réinitialisation du mot de passe sont toujours construits à partir d'elle.
 
 ### Mode débogage
 
@@ -424,6 +424,26 @@ volumes:
 
 ---
 
+## Reverse proxy
+
+Derrière un reverse proxy, Mercator voit l'adresse du proxy au lieu de celle du client. Les journaux de connexion et d'audit affichent alors tous la même adresse, et la limite de réinitialisation de mot de passe (10 requêtes par minute) est commune à tous les utilisateurs. Déclarez le proxy dans `.env` :
+
+```
+TRUSTED_PROXIES=10.0.0.2
+```
+
+| Valeur | Signification |
+|---|---|
+| vide (défaut) | Aucun proxy de confiance : `X-Forwarded-For` est ignoré |
+| `10.0.0.2`, `10.0.0.2,10.0.1.0/24` | Adresses ou plages CIDR des proxys |
+| `*` | Tout ce qui se connecte directement à Mercator, utile avec Docker quand l'adresse du proxy change |
+
+Le proxy doit envoyer l'en-tête `X-Forwarded-For` (Nginx : `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`).
+
+> ⚠️ N'utilisez `*` que si Mercator est inaccessible sans passer par le proxy. Sinon, un client pourrait choisir l'adresse IP sous laquelle il est vu. Pour la même raison, ne déclarez pas une plage qui contient aussi des utilisateurs.
+
+---
+
 ## Conseils pour le déploiement en production
 
 * Désactiver `APP_DEBUG`
@@ -462,6 +482,7 @@ volumes:
 | Durée de session | `SESSION_LIFETIME` | 120 | Durée de session en minutes |
 | Mode débogage | `APP_DEBUG` | false | Active ou désactive le mode débogage |
 | URL de l'application | `APP_URL` | https://mercator.example.com | URL de base utilisée dans les liens et les exports |
+| Proxys de confiance | `TRUSTED_PROXIES` | "" | Reverse proxys autorisés à fournir l'IP du client (voir [Reverse proxy](#reverse-proxy)) |
 | Content Security Policy | `CSP_MODE` | enforce | `enforce`, `report-only` ou `off` |
 | Environnement de l'instance | `APP_ENV` | Production | Définit l'environnement de cette instance Mercator |
 | Nom de l'application | `APP_NAME` | Mercator | Nom affiché, utile pour différencier les instances |

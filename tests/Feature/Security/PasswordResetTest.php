@@ -12,11 +12,12 @@ const RESET_LOOKALIKE = 'victim@ácme-corp.example';
 beforeEach(function () {
     config(['mail.from.address' => 'mercator@example.test']);
 
-    // Collects the recipients instead of talking to an SMTP server
+    // Collects the recipients and the bodies instead of talking to an SMTP server
     $this->recipients = $recipients = new ArrayObject;
-    $this->app->bind(PHPMailer::class, fn () => new class($recipients) extends PHPMailer
+    $this->bodies = $bodies = new ArrayObject;
+    $this->app->bind(PHPMailer::class, fn () => new class($recipients, $bodies) extends PHPMailer
     {
-        public function __construct(private ArrayObject $sentTo)
+        public function __construct(private ArrayObject $sentTo, private ArrayObject $sentBodies)
         {
             parent::__construct(true);
         }
@@ -26,6 +27,8 @@ beforeEach(function () {
             foreach ($this->getToAddresses() as [$address]) {
                 $this->sentTo->append($address);
             }
+
+            $this->sentBodies->append($this->Body);
 
             return true;
         }
@@ -84,6 +87,20 @@ test('a look-alike address never receives the reset link', function (string $add
 })->with([
     'accent in the domain' => RESET_LOOKALIKE,
     'accent in the local part' => 'víctim@acme-corp.example',
+]);
+
+test('the reset link uses APP_URL and not the host of the request', function (string $appUrl) {
+    config(['app.url' => $appUrl]);
+
+    $this->post('http://evil.example/forget-password', ['email' => RESET_EMAIL]);
+
+    $token = DB::table('password_resets')->where('email', RESET_EMAIL)->value('token');
+    expect($this->bodies)->toHaveCount(1)
+        ->and($this->bodies[0])->toContain("href='".rtrim($appUrl, '/')."/reset-password/{$token}'")
+        ->and($this->bodies[0])->not->toContain('evil.example');
+})->with([
+    'https://mercator.example.test',
+    'https://intranet.example.test/mercator/',
 ]);
 
 test('an unknown address gets the same answer and no mail', function () {

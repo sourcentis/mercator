@@ -14,6 +14,27 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Added
+
+- `TRUSTED_PROXIES` setting: addresses of the reverse proxies allowed to give
+  the IP address of the client.
+
+### Fixed
+
+- Behind a reverse proxy, the login and audit logs and the rate limits can use
+  the IP address of the client instead of the address of the proxy.
+
+### Security
+
+- Password reset links always use the address set in `APP_URL`.
+
+### Upgrade
+
+- Check that `APP_URL` is the public address of Mercator: it is now used for
+  password reset links.
+- Behind a reverse proxy, set `TRUSTED_PROXIES` to the address of the proxy.
+  Without it, the address of the proxy is still used, as before.
+
 ## [2026.12.28] - 2026-12-28
 
 ### Fixed

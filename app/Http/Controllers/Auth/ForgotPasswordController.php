@@ -84,6 +84,10 @@ class ForgotPasswordController extends Controller
             $mail->setFrom(config('mail.from.address'));
             $mail->addAddress($email);
 
+            // The host comes from APP_URL, never from the request: a forged Host header
+            // would send the token to another site.
+            $link = rtrim((string) config('app.url'), '/').route('reset.password.get', $token, false);
+
             // Content
             $mail->isHTML(true);                            // Set email format to HTML
             $mail->Subject = 'Mercator - Reset password';
@@ -91,7 +95,7 @@ class ForgotPasswordController extends Controller
                 '<html><body>'.
                 '<h1>Forget Password Email</h1>'.
                 'You can reset your password from the link:'.
-                "<a href='".route('reset.password.get', $token)."'>Reset Password</a>".
+                "<a href='".e($link)."'>Reset Password</a>".
                 '</body></html>';
 
             // DKIM (optionnel)

@@ -29,6 +29,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Middleware\SetCacheHeaders;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -49,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Middleware globaux
         $middleware->use([
+            TrustProxies::class,
             HandleCors::class,
             PreventRequestsDuringMaintenance::class,
             ValidatePostSize::class,
@@ -116,14 +118,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Le mode corbeille doit autoriser les objets supprimés avant la résolution des liaisons de route.
         $middleware->prependToPriorityList(SubstituteBindings::class, TrashModeMiddleware::class);
 
-        // Configurer les trusted proxies
-        $middleware->trustProxies(
-            at: '*',
-            headers: Request::HEADER_X_FORWARDED_FOR |
-            Request::HEADER_X_FORWARDED_HOST |
-            Request::HEADER_X_FORWARDED_PORT |
-            Request::HEADER_X_FORWARDED_PROTO
-        );
+        // Proxys de confiance : config/trustedproxy.php (TRUSTED_PROXIES).
+        // Seule l'IP du client est lue. X-Forwarded-Host ne doit pas l'être : il choisirait le
+        // domaine des liens générés, dont celui de réinitialisation du mot de passe.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $e, Illuminate\Http\Request $request) {
