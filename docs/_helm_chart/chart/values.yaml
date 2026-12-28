@@ -71,6 +71,7 @@ resources: {}
 
 debug: false
 environment: "development"
+# Public URL of Mercator (APP_URL). Must be set: password reset links are built from it.
 reverse_proxy: "http://localhost"
 use_demo_data: 1
 seed_database: 1

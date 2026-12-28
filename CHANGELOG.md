@@ -31,7 +31,8 @@ bumps are not listed.
 ### Upgrade
 
 - Check that `APP_URL` is the public address of Mercator: it is now used for
-  password reset links.
+  password reset links. With the Helm chart, it is the `reverse_proxy` value
+  (`http://localhost` by default).
 - Behind a reverse proxy, set `TRUSTED_PROXIES` to the address of the proxy.
   Without it, the address of the proxy is still used, as before.
 

@@ -205,6 +205,17 @@ MAIL_FROM_ADDRESS=noreply@example.com
 MAIL_FROM_NAME="Mercator"
 ```
 
+### Password Reset
+
+Users can request a new password from the login page, with the email address of their Mercator account:
+
+* the link is sent to the address stored in the account, and built from [`APP_URL`](#application-url);
+* it is valid for 60 minutes and can be used once;
+* a new link can be requested 15 minutes after the previous one: until then, the page shows the same message but no mail is sent;
+* each IP address is limited to 10 requests per minute. Behind a proxy, set [`TRUSTED_PROXIES`](#reverse-proxy) so that users do not share this limit.
+
+Only the Mercator password is changed, never the one of the LDAP directory or of Keycloak.
+
 ---
 
 ## Application-Level Settings
