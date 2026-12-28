@@ -50,7 +50,9 @@ abstract class BaseFormRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge($this->sanitize($this->all(), $this->htmlFields));
+        // input() and not all(): uploaded files must not be copied into the input,
+        // Laravel rejects fields present in both (Request::inputFileCollisions).
+        $this->merge($this->sanitize($this->input(), $this->htmlFields));
     }
 
     /**
