@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
@@ -295,6 +296,65 @@ it('finds user by email when login differs', function () {
     $this->assertAuthenticated();
     expect(Auth::user()->id)->toBe($user->id);
 });
+
+it('ignores case when matching the login or the email', function (string $nickname, string $email) {
+    $user = User::factory()->create(['login' => 'test.user', 'email' => 'test@example.com']);
+
+    Config::set('services.keycloak.enabled', true);
+    Config::set('services.keycloak.auto_provision', false);
+    mockSocialiteKeycloak(mockKeycloakUser(['nickname' => $nickname, 'email' => $email]));
+
+    $this->get(route('keycloak.callback'));
+
+    $this->assertAuthenticatedAs($user);
+})->with([
+    'login' => ['Test.User', 'other@example.com'],
+    'email' => ['other.login', 'Test@Example.com'],
+])->skip(fn () => ! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true), 'Case-insensitive collation only');
+
+it('does not log in as a user whose login or email only differs by accents', function (string $nickname, string $email) {
+    User::factory()->create(['login' => 'victim', 'email' => 'victim@acme.example']);
+
+    Config::set('services.keycloak.enabled', true);
+    Config::set('services.keycloak.auto_provision', false);
+    mockSocialiteKeycloak(mockKeycloakUser(['nickname' => $nickname, 'email' => $email]));
+
+    $this->get(route('keycloak.callback'))->assertRedirect(route('login'));
+
+    $this->assertGuest();
+})->with([
+    'login' => ['víctim', 'attacker@example.com'],
+    'email' => ['attacker', 'victim@ácme.example'],
+]);
+
+it('provisions a separate account for a look-alike login', function () {
+    $victim = User::factory()->create(['login' => 'victim', 'email' => 'victim@acme.example']);
+
+    Config::set('services.keycloak.enabled', true);
+    Config::set('services.keycloak.auto_provision', true);
+    mockSocialiteKeycloak(mockKeycloakUser(['nickname' => 'víctim', 'email' => 'attacker@example.com', 'name' => 'Other']));
+
+    $this->get(route('keycloak.callback'))->assertRedirect('/home');
+    $created = Auth::id();
+    expect($created)->not->toBe($victim->id);
+
+    // The next login finds the same account again
+    Auth::logout();
+    $this->get(route('keycloak.callback'))->assertRedirect('/home');
+    expect(Auth::id())->toBe($created);
+});
+
+it('does not match a user without email when keycloak provides no email', function (?string $nickname) {
+    User::factory()->create(['login' => 'no.email', 'email' => null]);
+
+    Config::set('services.keycloak.enabled', true);
+    Config::set('services.keycloak.auto_provision', false);
+    mockSocialiteKeycloak(mockKeycloakUser(['nickname' => $nickname, 'email' => null]));
+
+    $this->get(route('keycloak.callback'))->assertRedirect(route('login'));
+
+    $this->assertGuest();
+})->with(['with a login' => 'attacker', 'without login' => null]);
 
 // ============================================================================
 // Tests Audit Logs

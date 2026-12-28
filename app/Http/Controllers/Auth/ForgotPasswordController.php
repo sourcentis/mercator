@@ -18,6 +18,9 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 class ForgotPasswordController extends Controller
 {
+    /** Minimum delay between two reset mails for the same account. */
+    private const MAIL_INTERVAL_MINUTES = 15;
+
     /**
      * Show the reset password form
      */
@@ -32,11 +35,12 @@ class ForgotPasswordController extends Controller
     public function submitForgetPasswordForm(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email',
+            'email' => 'required|string|email',
         ]);
 
         // check users exists
-        if (! DB::table('users')->whereNull('deleted_at')->where('email', $request->email)->exists()) {
+        $user = $this->findUserByEmail($request->email);
+        if ($user === null) {
             // Log incident
             Log::warning('Unknown reset email used : '.$request->email);
 
@@ -44,21 +48,21 @@ class ForgotPasswordController extends Controller
             return back()->with('message', 'We have e-mailed your password reset link!');
         }
 
+        // From here on, only use the address stored for the user, never the submitted one:
+        // the database collation ignores accents, so they may be two different mailboxes.
+        $email = $user->email;
+
         // Limit number of mail sent per minute (nospam)
         $previousTokenCreationDate = DB::table('password_resets')
-            ->select('created_at')
-            ->where('email', $request->email)
-            ->first();
+            ->where('email', $email)
+            ->max('created_at');
 
-        if ($previousTokenCreationDate !== null) {
-            // Max one mail per 15 minutes
-            if (Carbon::now()->diffInMinutes($previousTokenCreationDate->created_at) < 15) {
-                // Log incident
-                Log::warning('Request reset email already sent to : '.$request->email);
+        if ($this->isYoungerThan($previousTokenCreationDate, self::MAIL_INTERVAL_MINUTES)) {
+            // Log incident
+            Log::warning('Request reset email already sent to : '.$email);
 
-                // return with same message
-                return back()->with('message', 'We have e-mailed your password reset link!');
-            }
+            // return with same message
+            return back()->with('message', 'We have e-mailed your password reset link!');
         }
 
         // Generate random token
@@ -66,11 +70,11 @@ class ForgotPasswordController extends Controller
 
         // Delete previous reset token
         DB::table('password_resets')
-            ->where('email', $request->email)
+            ->where('email', $email)
             ->delete();
 
         // Send Mail
-        $mail = new PHPMailer(true);
+        $mail = app(PHPMailer::class, ['exceptions' => true]);
 
         try {
             // Server settings
@@ -78,7 +82,7 @@ class ForgotPasswordController extends Controller
 
             // Recipients
             $mail->setFrom(config('mail.from.address'));
-            $mail->addAddress($request->email);
+            $mail->addAddress($email);
 
             // Content
             $mail->isHTML(true);                            // Set email format to HTML
@@ -100,7 +104,7 @@ class ForgotPasswordController extends Controller
             // Send email
             $mail->send();
 
-            Log::info("Message has been sent to {$request->email}");
+            Log::info("Message has been sent to {$email}");
         } catch (Exception $e) {
             Log::error("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
 
@@ -109,7 +113,7 @@ class ForgotPasswordController extends Controller
 
         // Save token in reset_password table
         DB::table('password_resets')->insert([
-            'email' => $request->email,
+            'email' => $email,
             'token' => $token,
             'created_at' => Carbon::now(),
         ]);
@@ -122,9 +126,7 @@ class ForgotPasswordController extends Controller
      */
     public function showResetPasswordForm($token): View
     {
-        // TODO: Get token expiration
-
-        // Show reset token form
+        // Show reset token form (token validity is checked on submit)
         return view('auth.passwords.reset', ['token' => $token]);
     }
 
@@ -134,31 +136,56 @@ class ForgotPasswordController extends Controller
     public function submitResetPasswordForm(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email|exists:users',
+            'email' => 'required|string|email|exists:users',
+            'token' => 'required|string',
             'password' => 'required|string|min:6|confirmed',
             'password_confirmation' => 'required',
         ]);
 
         // Check token from table
-        $updatePassword = DB::table('password_resets')
+        $reset = DB::table('password_resets')
             ->where([
                 'email' => $request->email,
                 'token' => $request->token,
             ])
             ->first();
 
-        if (! $updatePassword) {
-            return back()->withInput()->with('error', 'Invalid token!');
+        // The reset applies to the account the token was issued for
+        $user = $reset !== null
+            && hash_equals($reset->token, $request->token)
+            && $this->isYoungerThan($reset->created_at, (int) config('auth.passwords.users.expire', 60))
+                ? $this->findUserByEmail($reset->email)
+                : null;
+
+        if ($user === null) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => trans('passwords.token')]);
         }
 
         // Update password
-        $user = User::where('email', $request->email)
-            ->update(['password' => Hash::make($request->password)]);
+        $user->update(['password' => Hash::make($request->password)]);
 
         // Remove token from table
-        DB::table('password_resets')->where(['email' => $request->email])->delete();
+        DB::table('password_resets')->where('email', $reset->email)->delete();
 
         // Redirect
         return redirect('/login')->with('message', 'Your password has been changed!');
+    }
+
+    /**
+     * Find an active user by email, preferring the exact address when the
+     * database collation considers several addresses as equal.
+     */
+    private function findUserByEmail(string $email): ?User
+    {
+        $users = User::where('email', $email)->orderBy('id')->get();
+
+        return $users->firstWhere('email', $email) ?? $users->first();
+    }
+
+    private function isYoungerThan(?string $date, int $minutes): bool
+    {
+        return $date !== null && Carbon::parse($date)->isAfter(Carbon::now()->subMinutes($minutes));
     }
 }

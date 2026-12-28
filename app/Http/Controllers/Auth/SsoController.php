@@ -64,14 +64,21 @@ class SsoController extends Controller
         $email = $keycloakUser->getEmail();
         $name = $keycloakUser->getName() ?? $login;
 
+        if (blank($login)) {
+            Log::warning('Keycloak user has neither a username nor an email');
+
+            return redirect()->route('login')
+                ->with('error', 'Authentication failed.');
+        }
+
         // Récupérer les rôles de Keycloak
         $keycloakRoles = $keycloakUser instanceof AbstractUser
             ? ($keycloakUser->getRaw()['realm_access']['roles'] ?? [])
             : [];
 
         // Chercher l'utilisateur local par login OU par email
-        $existingUser = User::where('login', $login)->first()
-            ?? User::where('email', $email)->first();
+        $existingUser = User::findByIdentifier('login', $login)
+            ?? User::findByIdentifier('email', $email);
 
         if (! $existingUser) {
             if (! $autoProvision) {
@@ -93,7 +100,7 @@ class SsoController extends Controller
             $existingUser = User::create([
                 'name' => $name,
                 'email' => $email ?? "{$login}@localhost.local",
-                'login' => $login ?? $email,
+                'login' => $login,
                 'password' => Hash::make(Str::random(32)), // mot de passe inutilisable
             ]);
 

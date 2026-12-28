@@ -14,6 +14,31 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Password reset: a new link can be requested again 15 minutes after the
+  previous one; an unused link used to block all later requests.
+
+### Security
+
+- Password reset links are only sent to the address stored for the user
+  (GHSA-7wc8-3q5c-365f).
+- Password reset links expire after 60 minutes, and password reset requests are
+  rate limited.
+- Keycloak login: a local account is only matched when its login or email is
+  the same, accents included, and never through an empty email
+  (GHSA-8qfw-78cx-qmcc).
+- LDAP login: accents are significant when matching the typed identifier with
+  the directory entry and the local account (GHSA-8qfw-78cx-qmcc).
+
+### Upgrade
+
+- With Keycloak or LDAP, users whose login (or email, for Keycloak) differs from
+  their Mercator account by an accent are no longer matched: login is refused,
+  or a new account is created when auto-provisioning is enabled. Align both
+  values before upgrading.
+- Password reset links older than 60 minutes stop working; request a new one.
+
 ## [2026.12.18] - 2026-12-18
 
 ### Added
