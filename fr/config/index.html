@@ -1505,6 +1505,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Configuration de la messagerie">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reinitialisation-du-mot-de-passe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Réinitialisation du mot de passe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2057,6 +2074,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Configuration de la messagerie">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reinitialisation-du-mot-de-passe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Réinitialisation du mot de passe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2562,6 +2596,15 @@ MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=noreply@example.com
 MAIL_FROM_NAME="Mercator"
 </code></pre></div>
+<h3 id="reinitialisation-du-mot-de-passe">Réinitialisation du mot de passe<a class="headerlink" href="#reinitialisation-du-mot-de-passe" title="Permanent link">&para;</a></h3>
+<p>Un utilisateur peut demander un nouveau mot de passe depuis la page de connexion, avec l'adresse e-mail de son compte Mercator :</p>
+<ul>
+<li>le lien est envoyé à l'adresse enregistrée dans le compte, et construit à partir de <a href="#url-de-lapplication"><code>APP_URL</code></a> ;</li>
+<li>il est valable 60 minutes et ne sert qu'une fois ;</li>
+<li>un nouveau lien peut être demandé 15 minutes après le précédent : d'ici là, la page affiche le même message mais aucun e-mail n'est envoyé ;</li>
+<li>chaque adresse IP est limitée à 10 requêtes par minute. Derrière un proxy, renseignez <a href="#reverse-proxy"><code>TRUSTED_PROXIES</code></a> pour que les utilisateurs ne partagent pas cette limite.</li>
+</ul>
+<p>Seul le mot de passe Mercator est modifié, jamais celui de l'annuaire LDAP ou de Keycloak.</p>
 <hr />
 <h2 id="parametres-applicatifs">Paramètres applicatifs<a class="headerlink" href="#parametres-applicatifs" title="Permanent link">&para;</a></h2>
 <h3 id="nom-de-lapplication">Nom de l'application<a class="headerlink" href="#nom-de-lapplication" title="Permanent link">&para;</a></h3>

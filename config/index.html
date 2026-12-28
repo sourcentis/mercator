@@ -1505,6 +1505,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Email Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#password-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Password Reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2057,6 +2074,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Email Configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#password-reset" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Password Reset
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2562,6 +2596,15 @@ MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=noreply@example.com
 MAIL_FROM_NAME="Mercator"
 </code></pre></div>
+<h3 id="password-reset">Password Reset<a class="headerlink" href="#password-reset" title="Permanent link">&para;</a></h3>
+<p>Users can request a new password from the login page, with the email address of their Mercator account:</p>
+<ul>
+<li>the link is sent to the address stored in the account, and built from <a href="#application-url"><code>APP_URL</code></a>;</li>
+<li>it is valid for 60 minutes and can be used once;</li>
+<li>a new link can be requested 15 minutes after the previous one: until then, the page shows the same message but no mail is sent;</li>
+<li>each IP address is limited to 10 requests per minute. Behind a proxy, set <a href="#reverse-proxy"><code>TRUSTED_PROXIES</code></a> so that users do not share this limit.</li>
+</ul>
+<p>Only the Mercator password is changed, never the one of the LDAP directory or of Keycloak.</p>
 <hr />
 <h2 id="application-level-settings">Application-Level Settings<a class="headerlink" href="#application-level-settings" title="Permanent link">&para;</a></h2>
 <h3 id="application-name">Application Name<a class="headerlink" href="#application-name" title="Permanent link">&para;</a></h3>
