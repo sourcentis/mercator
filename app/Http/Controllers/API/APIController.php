@@ -91,7 +91,7 @@ abstract class APIController extends Controller
     protected function likeClause(Builder $query, string $field): string
     {
         $sql = "{$field} LIKE ?";
-        if ($query->getConnection()->getDriverName() === 'sqlite') {
+        if ($query->getModel()->getConnection()->getDriverName() === 'sqlite') {
             $sql .= " ESCAPE '\\'";
         }
 

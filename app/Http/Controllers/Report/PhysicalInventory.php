@@ -41,6 +41,15 @@ class PhysicalInventory extends Controller
         foreach ($sites as $site) {
             $this->addToInventory($inventory, $site);
 
+            // for all bays attached directly to the site
+            $siteBays = Bay::query()
+                ->where('site_id', '=', $site->id)
+                ->whereNull('building_id')
+                ->orderBy('name')->get();
+            foreach ($siteBays as $bay) {
+                $this->addToInventory($inventory, $site, null, $bay);
+            }
+
             // for all buildings
             $buildings = Building::query()
                 ->where('site_id', '=', $site->id)
@@ -123,10 +132,8 @@ class PhysicalInventory extends Controller
             $physicalServers = PhysicalServer::query()->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $physicalServers = PhysicalServer::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $physicalServers = PhysicalServer::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $physicalServers = PhysicalServer::query()->orderBy('name')->get();
+            $physicalServers = PhysicalServer::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($physicalServers as $physicalServer) {
@@ -142,12 +149,13 @@ class PhysicalInventory extends Controller
         }
 
         // Workstation;
-        if ($building != null) {
+        if ($bay != null) {
+            // Not located in a bay: already listed with the building
+            $workstations = [];
+        } elseif ($building != null) {
             $workstations = Workstation::query()->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $workstations = Workstation::query()->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $workstations = Workstation::query()->orderBy('name')->get();
+            $workstations = Workstation::query()->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($workstations as $workstation) {
@@ -167,10 +175,8 @@ class PhysicalInventory extends Controller
             $storageDevices = StorageDevice::query()->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $storageDevices = StorageDevice::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $storageDevices = StorageDevice::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $storageDevices = StorageDevice::query()->orderBy('name')->get();
+            $storageDevices = StorageDevice::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($storageDevices as $storageDevice) {
@@ -180,7 +186,7 @@ class PhysicalInventory extends Controller
                 'bay' => $bay->name ?? '',
                 'category' => 'Storage',
                 'name' => $storageDevice->name,
-                'type' => $storageDevice->name,
+                'type' => $storageDevice->type,
                 'description' => $storageDevice->description,
             ];
         }
@@ -191,10 +197,8 @@ class PhysicalInventory extends Controller
                 ->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $peripherals = Peripheral::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $peripherals = Peripheral::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $peripherals = Peripheral::query()->orderBy('name')->get();
+            $peripherals = Peripheral::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($peripherals as $peripheral) {
@@ -210,12 +214,13 @@ class PhysicalInventory extends Controller
         }
 
         // Phone
-        if ($building != null) {
+        if ($bay != null) {
+            // Not located in a bay: already listed with the building
+            $phones = [];
+        } elseif ($building != null) {
             $phones = Phone::query()->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $phones = Phone::query()->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $phones = Phone::query()->orderBy('name')->get();
+            $phones = Phone::query()->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($phones as $phone) {
@@ -235,10 +240,8 @@ class PhysicalInventory extends Controller
             $physicalSwitches = PhysicalSwitch::query()->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $physicalSwitches = PhysicalSwitch::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $physicalSwitches = PhysicalSwitch::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $physicalSwitches = PhysicalSwitch::query()->orderBy('name')->get();
+            $physicalSwitches = PhysicalSwitch::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($physicalSwitches as $physicalSwitch) {
@@ -258,10 +261,8 @@ class PhysicalInventory extends Controller
             $physicalRouters = PhysicalRouter::query()->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $physicalRouters = PhysicalRouter::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $physicalRouters = PhysicalRouter::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $physicalRouters = PhysicalRouter::query()->orderBy('name')->get();
+            $physicalRouters = PhysicalRouter::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($physicalRouters as $physicalRouter) {
@@ -277,12 +278,13 @@ class PhysicalInventory extends Controller
         }
 
         // WifiTerminal
-        if ($building != null) {
+        if ($bay != null) {
+            // Not located in a bay: already listed with the building
+            $wifiTerminals = [];
+        } elseif ($building != null) {
             $wifiTerminals = WifiTerminal::where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $wifiTerminals = WifiTerminal::where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $wifiTerminals = WifiTerminal::orderBy('name')->get();
+            $wifiTerminals = WifiTerminal::where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($wifiTerminals as $wifiTerminal) {
@@ -302,10 +304,8 @@ class PhysicalInventory extends Controller
             $physicalSecurityDevices = PhysicalSecurityDevice::query()->where('bay_id', '=', $bay->id)->orderBy('name')->get();
         } elseif ($building != null) {
             $physicalSecurityDevices = PhysicalSecurityDevice::query()->where('bay_id', '=', null)->where('building_id', '=', $building->id)->orderBy('name')->get();
-        } elseif ($site != null) {
-            $physicalSecurityDevices = PhysicalSecurityDevice::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         } else {
-            $physicalSecurityDevices = PhysicalSecurityDevice::query()->orderBy('name')->get();
+            $physicalSecurityDevices = PhysicalSecurityDevice::query()->where('bay_id', '=', null)->where('building_id', '=', null)->where('site_id', '=', $site->id)->orderBy('name')->get();
         }
 
         foreach ($physicalSecurityDevices as $physicalSecurityDevice) {

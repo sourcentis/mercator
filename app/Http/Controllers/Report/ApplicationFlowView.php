@@ -31,12 +31,8 @@ class ApplicationFlowView extends Controller
             $applicationBlocks = [];
             $request->session()->put('applicationBlocks', []);
         } else {
-            if ($request->applicationBlocks != null) {
-                $applicationBlocks = $request->applicationBlocks;
-                $request->session()->put('applicationBlocks', $applicationBlocks);
-            } else {
-                $applicationBlocks = $request->session()->get('applicationBlocks');
-            }
+            $applicationBlocks = $request->applicationBlocks;
+            $request->session()->put('applicationBlocks', $applicationBlocks);
         }
 
         // Applications
@@ -44,12 +40,8 @@ class ApplicationFlowView extends Controller
             $request->session()->put('applications', []);
             $applications = [];
         } else {
-            if ($request->applications != null) {
-                $applications = $request->applications;
-                $request->session()->put('applications', $applications);
-            } else {
-                $applications = $request->session()->get('applications');
-            }
+            $applications = $request->applications;
+            $request->session()->put('applications', $applications);
         }
 
         // Databases
@@ -57,12 +49,8 @@ class ApplicationFlowView extends Controller
             $request->session()->put('databases', []);
             $databases = [];
         } else {
-            if ($request->databases != null) {
-                $databases = $request->databases;
-                $request->session()->put('databases', $databases);
-            } else {
-                $databases = $request->session()->get('databases');
-            }
+            $databases = $request->databases;
+            $request->session()->put('databases', $databases);
         }
 
         // Get assets

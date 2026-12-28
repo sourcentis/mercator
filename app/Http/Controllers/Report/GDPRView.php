@@ -34,21 +34,15 @@ class GDPRView extends Controller
             $request->session()->put('process', null);
             $process = null;
         } else {
-            if ($request->macroprocess != null) {
-                $macroprocess = intval($request->macroprocess);
-                $request->session()->put('macroprocess', $macroprocess);
-            } else {
-                $macroprocess = $request->session()->get('macroprocess');
-            }
+            $macroprocess = intval($request->macroprocess);
+            $request->session()->put('macroprocess', $macroprocess);
 
             if ($request->process == null) {
                 $request->session()->put('process', null);
                 $process = null;
-            } elseif ($request->process != null) {
+            } else {
                 $process = intval($request->process);
                 $request->session()->put('process', $process);
-            } else {
-                $process = $request->session()->get('process');
             }
         }
 

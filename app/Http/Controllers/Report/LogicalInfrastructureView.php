@@ -66,21 +66,15 @@ class LogicalInfrastructureView extends Controller
                 $request->session()->put('subnetwork', null);
                 $subnetwork = null;
             } else {
-                if ($request->network != null) {
-                    $network = intval($request->network);
-                    $request->session()->put('network', $network);
-                } else {
-                    $network = $request->session()->get('network');
-                }
+                $network = intval($request->network);
+                $request->session()->put('network', $network);
 
                 if ($request->subnetwork == null) {
                     $request->session()->put('subnetwork', null);
                     $subnetwork = null;
-                } elseif ($request->subnetwork != null) {
+                } else {
                     $subnetwork = intval($request->subnetwork);
                     $request->session()->put('subnetwork', $subnetwork);
-                } else {
-                    $subnetwork = $request->session()->get('subnetwork');
                 }
             }
             if ($request->has('show_ip')) {

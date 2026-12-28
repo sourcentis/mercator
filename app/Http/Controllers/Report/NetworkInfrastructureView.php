@@ -95,21 +95,15 @@ class NetworkInfrastructureView extends Controller
             $request->session()->put('building', null);
             $building = null;
         } else {
-            if ($request->site != null) {
-                $siteId = intval($request->site);
-                $request->session()->put('site', $siteId);
-            } else {
-                $siteId = $request->session()->get('site');
-            }
+            $siteId = intval($request->site);
+            $request->session()->put('site', $siteId);
 
             if ($request->buildings == null) {
                 $request->session()->put('buildings', null);
                 $buildingIds = null;
-            } elseif ($request->buildings != null) {
+            } else {
                 $buildingIds = $request->buildings;
                 $request->session()->put('buildings', $buildingIds);
-            } else {
-                $buildingIds = $request->session()->get('buildings');
             }
         }
 

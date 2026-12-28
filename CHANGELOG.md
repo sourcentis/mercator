@@ -14,6 +14,16 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Physical infrastructure view: filtering by site no longer hides the servers
+  attached directly to the site, without building or bay.
+- Physical inventory export: workstations, phones and Wi-Fi terminals are no
+  longer repeated for each bay of their building, and the *Type* column of
+  storage devices contains their type instead of their name.
+- Physical inventory export: the equipment of the bays attached directly to a
+  site, without building, is no longer missing.
+
 ## [2026.12.28] - 2026-12-28
 
 ### Added
