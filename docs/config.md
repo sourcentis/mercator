@@ -252,7 +252,7 @@ API_RATE_LIMIT_DECAY=1
 APP_URL=https://mercator.example.com
 ```
 
-Used in links, notifications, export URLs, etc.
+Used in links, notifications, export URLs, etc. It must be the public address of Mercator: password reset links are always built from it.
 
 ### Debug Mode
 
@@ -424,6 +424,26 @@ volumes:
 
 ---
 
+## Reverse Proxy
+
+Behind a reverse proxy, Mercator sees the address of the proxy instead of the client's. The login and audit logs then all show the same address, and the password reset limit (10 requests per minute) is shared by all users. Declare the proxy in `.env`:
+
+```
+TRUSTED_PROXIES=10.0.0.2
+```
+
+| Value | Meaning |
+|---|---|
+| empty (default) | No proxy trusted: `X-Forwarded-For` is ignored |
+| `10.0.0.2`, `10.0.0.2,10.0.1.0/24` | Addresses or CIDR ranges of the proxies |
+| `*` | Whatever connects directly to Mercator, useful with Docker when the proxy address changes |
+
+The proxy must send the `X-Forwarded-For` header (Nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`).
+
+> ⚠️ Only use `*` if Mercator cannot be reached without going through the proxy. Otherwise, a client could choose the IP address it is seen with. For the same reason, do not declare a range that also contains users.
+
+---
+
 ## Tips for Production Deployment
 
 * Disable `APP_DEBUG`
@@ -462,6 +482,7 @@ volumes:
 | Session duration | `SESSION_LIFETIME` | 120 | Session duration in minutes |
 | Debug mode | `APP_DEBUG` | false | Enables or disables debug mode |
 | Application URL | `APP_URL` | https://mercator.example.com | Base URL used in links and exports |
+| Trusted proxies | `TRUSTED_PROXIES` | "" | Reverse proxies allowed to give the client IP (see [Reverse Proxy](#reverse-proxy)) |
 | Content Security Policy | `CSP_MODE` | enforce | `enforce`, `report-only` or `off` |
 | Instance environment | `APP_ENV` | Production | Defines the environment of this Mercator instance |
 | Application name | `APP_NAME` | Mercator | Displayed name, useful when running multiple instances |

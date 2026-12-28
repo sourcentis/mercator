@@ -24,7 +24,6 @@ config/ignition.php
 config/insights.php
 config/passport.php
 config/tinker.php
-config/trustedproxy.php
 database/migrations/2016_06_01_000001_create_oauth_auth_codes_table.php
 database/migrations/2016_06_01_000002_create_oauth_access_tokens_table.php
 database/migrations/2016_06_01_000003_create_oauth_refresh_tokens_table.php
