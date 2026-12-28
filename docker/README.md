@@ -183,7 +183,8 @@ docker logs -f mercator-app
 | Variable          | Valeur par défaut | Description                                                                   |
 |-------------------|-------------------|-------------------------------------------------------------------------------|
 | `APP_ENV`         | `production`      | Environnement Laravel (`production`, `local`)                                 |
-| `APP_URL`         | —                 | URL publique de l'application                                                 |
+| `APP_URL`         | —                 | URL publique de l'application, utilisée dans les liens de réinitialisation du mot de passe |
+| `TRUSTED_PROXIES` | —                 | Reverse proxys autorisés à fournir l'IP du client : adresses, plages CIDR ou `*` (voir ci-dessous) |
 | `APP_KEY`         | **obligatoire**   | Clé de chiffrement Laravel, une par instance : `echo "base64:$(openssl rand -base64 32)"` |
 | `APP_DEBUG`       | `false`           | Activer les messages d'erreur détaillés                                       |
 | `APP_FORCE_HTTPS` | `false`           | Forcer les redirections HTTPS                                                 |
@@ -197,6 +198,18 @@ docker logs -f mercator-app
 | `SEED_DATABASE`   | `0`               | Injecter les données initiales au premier démarrage (`1` pour activer)        |
 | `CACHE_DRIVER`    | `file`            | Driver de cache (`file`, `redis`, `database`)                                 |
 | `SESSION_DRIVER`  | `file`            | Driver de session (`file`, `redis`, `database`)                               |
+
+### Derrière un reverse proxy
+
+Sans `TRUSTED_PROXIES`, les journaux et les limites de requêtes utilisent l'adresse du proxy au lieu de celle du client. Avec Docker, l'adresse du proxy peut changer : utilisez `*`, **à condition** que Mercator soit inaccessible sans passer par le proxy. Retirez alors la publication du port (`ports: "8080:8080"`) et placez le proxy sur le même réseau Docker.
+
+```yaml
+    environment:
+      APP_URL: https://mercator.yourdomain.com
+      TRUSTED_PROXIES: "*"
+```
+
+Si le port 8080 reste publié, indiquez l'adresse exacte du proxy. Détails dans [docs/config.fr.md](../docs/config.fr.md#reverse-proxy).
 
 ---
 

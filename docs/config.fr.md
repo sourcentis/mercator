@@ -205,6 +205,17 @@ MAIL_FROM_ADDRESS=noreply@example.com
 MAIL_FROM_NAME="Mercator"
 ```
 
+### Réinitialisation du mot de passe
+
+Un utilisateur peut demander un nouveau mot de passe depuis la page de connexion, avec l'adresse e-mail de son compte Mercator :
+
+* le lien est envoyé à l'adresse enregistrée dans le compte, et construit à partir de [`APP_URL`](#url-de-lapplication) ;
+* il est valable 60 minutes et ne sert qu'une fois ;
+* un nouveau lien peut être demandé 15 minutes après le précédent : d'ici là, la page affiche le même message mais aucun e-mail n'est envoyé ;
+* chaque adresse IP est limitée à 10 requêtes par minute. Derrière un proxy, renseignez [`TRUSTED_PROXIES`](#reverse-proxy) pour que les utilisateurs ne partagent pas cette limite.
+
+Seul le mot de passe Mercator est modifié, jamais celui de l'annuaire LDAP ou de Keycloak.
+
 ---
 
 ## Paramètres applicatifs
