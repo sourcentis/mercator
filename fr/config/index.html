@@ -2487,6 +2487,11 @@ LDAP_TLS=false
 <td>Réduisez <code>LDAP_LOGIN_ATTRIBUTES</code> et restreignez <code>LDAP_USERS_BASE_DN</code></td>
 </tr>
 <tr>
+<td><code>LDAP entry does not exactly match the identifier (accents).</code></td>
+<td>L'annuaire ignore les accents et a trouvé une entrée dont les attributs de login diffèrent de l'identifiant saisi</td>
+<td>Saisissez l'identifiant exactement comme dans l'annuaire, accents compris</td>
+</tr>
+<tr>
 <td><code>LDAP bind refused for user.</code></td>
 <td>Mauvais mot de passe LDAP ; sur Active Directory, <code>ad_reason</code> précise la cause (compte verrouillé, expiré, désactivé…)</td>
 <td>Vérifiez le compte dans l'annuaire</td>

@@ -2487,6 +2487,11 @@ LDAP_TLS=false
 <td>Reduce <code>LDAP_LOGIN_ATTRIBUTES</code> and restrict <code>LDAP_USERS_BASE_DN</code></td>
 </tr>
 <tr>
+<td><code>LDAP entry does not exactly match the identifier (accents).</code></td>
+<td>The directory ignores accents and found an entry whose login attributes differ from the typed identifier</td>
+<td>Type the identifier exactly as in the directory, accents included</td>
+</tr>
+<tr>
 <td><code>LDAP bind refused for user.</code></td>
 <td>Wrong LDAP password; on Active Directory <code>ad_reason</code> gives the detail (locked, expired, disabled account…)</td>
 <td>Check the account in the directory</td>
