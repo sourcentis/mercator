@@ -38,9 +38,11 @@ Route::get('/logout', fn () => redirect('/'));
 
 // Forget password
 Route::get('forget-password', [ForgotPasswordController::class, 'showForgetPasswordForm'])->name('forget.password.get');
-Route::post('forget-password', [ForgotPasswordController::class, 'submitForgetPasswordForm'])->name('forget.password.post');
+Route::post('forget-password', [ForgotPasswordController::class, 'submitForgetPasswordForm'])->name('forget.password.post')
+    ->middleware('throttle:10,1,forget-password');
 Route::get('reset-password/{token}', [ForgotPasswordController::class, 'showResetPasswordForm'])->name('reset.password.get');
-Route::post('reset-password', [ForgotPasswordController::class, 'submitResetPasswordForm'])->name('reset.password.post');
+Route::post('reset-password', [ForgotPasswordController::class, 'submitResetPasswordForm'])->name('reset.password.post')
+    ->middleware('throttle:10,1,reset-password');
 
 // keycloak
 Route::get('login/keycloak', [SsoController::class, 'redirectToKeycloak'])->name('login.keycloak');

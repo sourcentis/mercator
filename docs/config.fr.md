@@ -179,6 +179,7 @@ Quelle que soit la cause, la page de connexion n'affiche qu'un message d'erreur 
 |---|---|---|
 | `LDAP user not found (or not member of LDAP_GROUP).` | Identifiant absent de `LDAP_USERS_BASE_DN` pour les `LDAP_LOGIN_ATTRIBUTES`, ou utilisateur non membre de `LDAP_GROUP` | Vérifiez la base de recherche, les attributs, et que `LDAP_GROUP` est le DN complet d'un groupe dont l'utilisateur est membre |
 | `LDAP identifier collision: multiple entries match.` | Plusieurs entrées correspondent à l'identifiant (utilisateur et contact partageant un `mail` ou un `cn`) | Réduisez `LDAP_LOGIN_ATTRIBUTES` et restreignez `LDAP_USERS_BASE_DN` |
+| `LDAP entry does not exactly match the identifier (accents).` | L'annuaire ignore les accents et a trouvé une entrée dont les attributs de login diffèrent de l'identifiant saisi | Saisissez l'identifiant exactement comme dans l'annuaire, accents compris |
 | `LDAP bind refused for user.` | Mauvais mot de passe LDAP ; sur Active Directory, `ad_reason` précise la cause (compte verrouillé, expiré, désactivé…) | Vérifiez le compte dans l'annuaire |
 | `LDAP service bind / connection failed.` | Compte de service `LDAP_USERNAME` / `LDAP_PASSWORD` erroné | Corrigez les identifiants du compte de service |
 | `LDAP error: … Can't contact LDAP server` | Serveur injoignable, mauvais port, certificat LDAPS non reconnu | Vérifiez `LDAP_HOST`, `LDAP_PORT`, le pare-feu et le certificat |
