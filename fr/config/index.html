@@ -1763,6 +1763,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#conseils-pour-le-deploiement-en-production" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2304,6 +2315,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#conseils-pour-le-deploiement-en-production" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2566,7 +2588,7 @@ API_RATE_LIMIT_DECAY=1
 <h3 id="url-de-lapplication">URL de l'application<a class="headerlink" href="#url-de-lapplication" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>APP_URL=https://mercator.example.com
 </code></pre></div>
-<p>Utilisée dans les liens, les notifications, les URL d'export, etc.</p>
+<p>Utilisée dans les liens, les notifications, les URL d'export, etc. Ce doit être l'adresse publique de Mercator : les liens de réinitialisation du mot de passe sont toujours construits à partir d'elle.</p>
 <h3 id="mode-debogage">Mode débogage<a class="headerlink" href="#mode-debogage" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>APP_DEBUG=false
 </code></pre></div>
@@ -2781,6 +2803,37 @@ API_RATE_LIMIT_DECAY=1
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./bootstrap/cache:/var/www/mercator/bootstrap/cache</span>
 </code></pre></div>
 <hr />
+<h2 id="reverse-proxy">Reverse proxy<a class="headerlink" href="#reverse-proxy" title="Permanent link">&para;</a></h2>
+<p>Derrière un reverse proxy, Mercator voit l'adresse du proxy au lieu de celle du client. Les journaux de connexion et d'audit affichent alors tous la même adresse, et la limite de réinitialisation de mot de passe (10 requêtes par minute) est commune à tous les utilisateurs. Déclarez le proxy dans <code>.env</code> :</p>
+<div class="highlight"><pre><span></span><code>TRUSTED_PROXIES=10.0.0.2
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vide (défaut)</td>
+<td>Aucun proxy de confiance : <code>X-Forwarded-For</code> est ignoré</td>
+</tr>
+<tr>
+<td><code>10.0.0.2</code>, <code>10.0.0.2,10.0.1.0/24</code></td>
+<td>Adresses ou plages CIDR des proxys</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Tout ce qui se connecte directement à Mercator, utile avec Docker quand l'adresse du proxy change</td>
+</tr>
+</tbody>
+</table>
+<p>Le proxy doit envoyer l'en-tête <code>X-Forwarded-For</code> (Nginx : <code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code>).</p>
+<blockquote>
+<p>⚠️ N'utilisez <code>*</code> que si Mercator est inaccessible sans passer par le proxy. Sinon, un client pourrait choisir l'adresse IP sous laquelle il est vu. Pour la même raison, ne déclarez pas une plage qui contient aussi des utilisateurs.</p>
+</blockquote>
+<hr />
 <h2 id="conseils-pour-le-deploiement-en-production">Conseils pour le déploiement en production<a class="headerlink" href="#conseils-pour-le-deploiement-en-production" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Désactiver <code>APP_DEBUG</code></li>
@@ -2934,6 +2987,12 @@ API_RATE_LIMIT_DECAY=1
 <td><code>APP_URL</code></td>
 <td>https://mercator.example.com</td>
 <td>URL de base utilisée dans les liens et les exports</td>
+</tr>
+<tr>
+<td>Proxys de confiance</td>
+<td><code>TRUSTED_PROXIES</code></td>
+<td>""</td>
+<td>Reverse proxys autorisés à fournir l'IP du client (voir <a href="#reverse-proxy">Reverse proxy</a>)</td>
 </tr>
 <tr>
 <td>Content Security Policy</td>

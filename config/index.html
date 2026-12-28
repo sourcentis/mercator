@@ -1763,6 +1763,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse Proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tips-for-production-deployment" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2304,6 +2315,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse Proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tips-for-production-deployment" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2566,7 +2588,7 @@ API_RATE_LIMIT_DECAY=1
 <h3 id="application-url">Application URL<a class="headerlink" href="#application-url" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>APP_URL=https://mercator.example.com
 </code></pre></div>
-<p>Used in links, notifications, export URLs, etc.</p>
+<p>Used in links, notifications, export URLs, etc. It must be the public address of Mercator: password reset links are always built from it.</p>
 <h3 id="debug-mode">Debug Mode<a class="headerlink" href="#debug-mode" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>APP_DEBUG=false
 </code></pre></div>
@@ -2781,6 +2803,37 @@ API_RATE_LIMIT_DECAY=1
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./bootstrap/cache:/var/www/mercator/bootstrap/cache</span>
 </code></pre></div>
 <hr />
+<h2 id="reverse-proxy">Reverse Proxy<a class="headerlink" href="#reverse-proxy" title="Permanent link">&para;</a></h2>
+<p>Behind a reverse proxy, Mercator sees the address of the proxy instead of the client's. The login and audit logs then all show the same address, and the password reset limit (10 requests per minute) is shared by all users. Declare the proxy in <code>.env</code>:</p>
+<div class="highlight"><pre><span></span><code>TRUSTED_PROXIES=10.0.0.2
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty (default)</td>
+<td>No proxy trusted: <code>X-Forwarded-For</code> is ignored</td>
+</tr>
+<tr>
+<td><code>10.0.0.2</code>, <code>10.0.0.2,10.0.1.0/24</code></td>
+<td>Addresses or CIDR ranges of the proxies</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Whatever connects directly to Mercator, useful with Docker when the proxy address changes</td>
+</tr>
+</tbody>
+</table>
+<p>The proxy must send the <code>X-Forwarded-For</code> header (Nginx: <code>proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</code>).</p>
+<blockquote>
+<p>⚠️ Only use <code>*</code> if Mercator cannot be reached without going through the proxy. Otherwise, a client could choose the IP address it is seen with. For the same reason, do not declare a range that also contains users.</p>
+</blockquote>
+<hr />
 <h2 id="tips-for-production-deployment">Tips for Production Deployment<a class="headerlink" href="#tips-for-production-deployment" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Disable <code>APP_DEBUG</code></li>
@@ -2934,6 +2987,12 @@ API_RATE_LIMIT_DECAY=1
 <td><code>APP_URL</code></td>
 <td>https://mercator.example.com</td>
 <td>Base URL used in links and exports</td>
+</tr>
+<tr>
+<td>Trusted proxies</td>
+<td><code>TRUSTED_PROXIES</code></td>
+<td>""</td>
+<td>Reverse proxies allowed to give the client IP (see <a href="#reverse-proxy">Reverse Proxy</a>)</td>
 </tr>
 <tr>
 <td>Content Security Policy</td>
