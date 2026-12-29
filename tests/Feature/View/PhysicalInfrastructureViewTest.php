@@ -70,6 +70,26 @@ describe('Physical Infrastructure View', function () {
         });
     });
 
+    test('a site filter keeps the servers attached directly to the site', function () {
+        $site = Site::factory()->create();
+        $otherSite = Site::factory()->create();
+        $location = ['bay_id' => null, 'building_id' => null];
+        $onSite = PhysicalServer::factory()->create($location + ['site_id' => $site->id]);
+        $elsewhere = PhysicalServer::factory()->create($location + ['site_id' => $otherSite->id]);
+
+        // With and without buildings on the site
+        foreach ([false, true] as $withBuilding) {
+            if ($withBuilding) {
+                Building::factory()->create(['site_id' => $site->id]);
+            }
+
+            $this->get(route('admin.report.view.physical-infrastructure', ['site' => $site->id]))
+                ->assertOk()
+                ->assertViewHas('physicalServers', fn ($servers) => $servers->contains('id', $onSite->id)
+                    && ! $servers->contains('id', $elsewhere->id));
+        }
+    });
+
     test('denies access without permission', function () {
         // New user without the reports_access permission
         $user = User::factory()->create();

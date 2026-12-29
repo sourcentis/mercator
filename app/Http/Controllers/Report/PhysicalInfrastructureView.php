@@ -43,21 +43,15 @@ class PhysicalInfrastructureView extends Controller
             $request->session()->put('building', null);
             $buildingId = null;
         } else {
-            if ($request->site != null) {
-                $site = intval($request->site);
-                $request->session()->put('site', $site);
-            } else {
-                $site = $request->session()->get('site');
-            }
+            $site = intval($request->site);
+            $request->session()->put('site', $site);
 
             if ($request->building == null) {
                 $request->session()->put('building', null);
                 $buildingId = null;
-            } elseif ($request->building != null) {
+            } else {
                 $buildingId = intval($request->building);
                 $request->session()->put('building', $buildingId);
-            } else {
-                $buildingId = $request->session()->get('building');
             }
         }
 
@@ -110,7 +104,9 @@ class PhysicalInfrastructureView extends Controller
 
             $physicalServers = Cartographer::scopedQuery(PhysicalServer::query())->orderBy('name')->get()
                 ->filter(function ($item) use ($site, $buildings, $bays) {
-                    if (($buildings == null) && ($item->site_id == $site)) {
+                    if (($item->bay_id === null) &&
+                        ($item->building_id === null) &&
+                        ($item->site_id === $site)) {
                         return true;
                     }
                     if ($item->bay_id === null) {
