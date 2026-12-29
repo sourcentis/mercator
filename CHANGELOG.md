@@ -14,6 +14,8 @@ bumps are not listed.
 
 ## [Unreleased]
 
+## [2026.12.29] - 2026-12-29
+
 ### Fixed
 
 - Physical infrastructure view: filtering by site no longer hides the servers
@@ -1252,7 +1254,8 @@ audit history keep empty author columns until their next modification.
 - CVE search (#977), notifications (#978), Keycloak provider name (#979),
   application modules in the explorer (#974), mail subject (#954).
 
-[Unreleased]: https://github.com/sourcentis/mercator/compare/2026.12.28...HEAD
+[Unreleased]: https://github.com/sourcentis/mercator/compare/2026.12.29...HEAD
+[2026.12.29]: https://github.com/sourcentis/mercator/compare/2026.12.28...2026.12.29
 [2026.12.28]: https://github.com/sourcentis/mercator/compare/2026.12.18...2026.12.28
 [2026.12.18]: https://github.com/sourcentis/mercator/compare/2026.12.13...2026.12.18
 [2026.12.13]: https://github.com/sourcentis/mercator/compare/2026.12.10...2026.12.13
