@@ -2559,6 +2559,8 @@ Si vous souhaitez également afficher les champs de cette relation dans <code>FI
 <li>Le bouton nécessite la permission <code>query_export</code> et le droit de lecture sur tous les types d'objets utilisés par la requête.</li>
 <li>Le lien est valable <strong>90 jours</strong> (variable d'environnement <code>QUERY_EXPORT_LINK_DAYS</code>) ; sa date d'expiration est affichée lors de sa génération.</li>
 <li>Chaque génération (<code>export_link_created</code>) et chaque téléchargement (<code>export_link_used</code>, avec l'adresse IP du consommateur) sont enregistrés dans les logs d'audit, rattachés à l'utilisateur qui a créé le lien.</li>
+<li>Chaque téléchargement s'exécute avec les <strong>droits actuels de l'utilisateur qui a créé le lien</strong> : il ne contient que les objets que cet utilisateur peut consulter, dans tous ses périmètres. Le lien cesse de fonctionner si cet utilisateur est supprimé ou perd les droits nécessaires.</li>
+<li>Modifier la requête invalide ses liens : il faut en générer un nouveau.</li>
 </ul>
 <h2 id="exemples">Exemples<a class="headerlink" href="#exemples" title="Permanent link">&para;</a></h2>
 <h3 id="serveurs-linux-en-production-avec-leurs-applications">Serveurs Linux en production avec leurs applications<a class="headerlink" href="#serveurs-linux-en-production-avec-leurs-applications" title="Permanent link">&para;</a></h3>
