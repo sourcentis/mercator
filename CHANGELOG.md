@@ -14,6 +14,8 @@ bumps are not listed.
 
 ## [Unreleased]
 
+## [2026.12.30] - 2026-12-30
+
 ### Security
 
 - Queries: a user who is only cartographer of some objects no longer gets all the
@@ -1269,7 +1271,8 @@ audit history keep empty author columns until their next modification.
 - CVE search (#977), notifications (#978), Keycloak provider name (#979),
   application modules in the explorer (#974), mail subject (#954).
 
-[Unreleased]: https://github.com/sourcentis/mercator/compare/2026.12.29...HEAD
+[Unreleased]: https://github.com/sourcentis/mercator/compare/2026.12.30...HEAD
+[2026.12.30]: https://github.com/sourcentis/mercator/compare/2026.12.29...2026.12.30
 [2026.12.29]: https://github.com/sourcentis/mercator/compare/2026.12.28...2026.12.29
 [2026.12.28]: https://github.com/sourcentis/mercator/compare/2026.12.18...2026.12.28
 [2026.12.18]: https://github.com/sourcentis/mercator/compare/2026.12.13...2026.12.18
