@@ -218,9 +218,10 @@ class Cartographer extends Model
      * @template T of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<T>  $query
+     * @param  string  $verb  permission qui ouvre l'accès à tous les objets : `access` (listes) ou `show`
      * @return Builder<T>
      */
-    public static function scopedQuery(Builder $query): Builder
+    public static function scopedQuery(Builder $query, string $verb = 'access'): Builder
     {
         $class = get_class($query->getModel());
         $user = auth()->user();
@@ -235,13 +236,13 @@ class Cartographer extends Model
 
         // Périmètres activés : chaque rôle n'ouvre l'accès que dans son propre périmètre.
         if (PerimeterSettings::isEnabled() && in_array(HasPerimeter::class, class_uses_recursive($class), true)) {
-            return self::perimeterScopedQuery($query, $user, $class, Str::snake(class_basename($class)).'_access');
+            return self::perimeterScopedQuery($query, $user, $class, Str::snake(class_basename($class)).'_'.$verb);
         }
 
         // Accès complet si l'utilisateur a la permission via son rôle.
         // On passe par userHasRolePermission() et non Gate::allows() car AuthServiceProvider
         // accorde _access via Gate aux cartographes (règle 2b), ce qui fausserait le filtre.
-        $permission = Str::snake(class_basename($class)).'_access';
+        $permission = Str::snake(class_basename($class)).'_'.$verb;
         if (self::userHasRolePermission($user, $permission)) {
             return $query;
         }
@@ -258,7 +259,7 @@ class Cartographer extends Model
     }
 
     /**
-     * Objets des périmètres où l'utilisateur a la permission `_access` (par le rôle de CE
+     * Objets des périmètres où l'utilisateur a la permission demandée (par le rôle de CE
      * périmètre), plus ceux dont il est cartographe, quel que soit leur périmètre.
      *
      * @template T of \Illuminate\Database\Eloquent\Model

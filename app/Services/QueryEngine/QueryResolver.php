@@ -6,6 +6,7 @@ use App\Contracts\HasIconContract;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 
 class QueryResolver
@@ -35,9 +36,7 @@ class QueryResolver
         $modelClass = QueryEngineIntrospector::resolveModelClass($dsl['from']);
         $builder = $modelClass::query();
 
-        foreach ($dsl['filters'] ?? [] as $filter) {
-            $this->applyFilter($builder, $filter);
-        }
+        $this->applyReadableFilters($builder, $dsl['filters'] ?? []);
 
         $traverse = $dsl['traverse'] ?? [];
         $fields = $dsl['fields'] ?? [];
@@ -126,6 +125,12 @@ class QueryResolver
     // Eager loads
     // ─────────────────────────────────────────────────────────────
 
+    /**
+     * Relations à charger, chacune limitée aux objets lisibles par l'utilisateur, segments
+     * intermédiaires compris.
+     *
+     * @return array<string, \Closure>
+     */
     protected function resolveEagerLoads(string $modelClass, array $traverse, array $fields): array
     {
         // Flatten les chemins traverse (ignore hidden/visible, on charge tout)
@@ -140,11 +145,17 @@ class QueryResolver
             }
         }
 
-        return $paths->unique()
-            ->map(fn ($path) => $this->resolveRelationPath($modelClass, $path))
-            ->sort()
-            ->values()
-            ->toArray();
+        $eagerLoads = [];
+        foreach ($paths->unique() as $path) {
+            $prefix = '';
+            foreach (explode('.', $this->resolveRelationPath($modelClass, $path)) as $method) {
+                $prefix = ltrim($prefix.'.'.$method, '.');
+                $eagerLoads[$prefix] = fn (Relation $relation) => QueryAccessChecker::restrictToReadable($relation->getQuery());
+            }
+        }
+        ksort($eagerLoads);
+
+        return $eagerLoads;
     }
 
     /**
@@ -177,6 +188,21 @@ class QueryResolver
     // Filtres — supporte a, a.b, a.b.c et groupes
     // ─────────────────────────────────────────────────────────────
 
+    /**
+     * Limite la requête aux objets lisibles, puis applique les filtres du DSL dans un groupe
+     * à part : un OR ne doit pas pouvoir contourner la restriction.
+     */
+    protected function applyReadableFilters(Builder $builder, array $filters): void
+    {
+        QueryAccessChecker::restrictToReadable($builder);
+
+        $builder->where(function (Builder $q) use ($filters) {
+            foreach ($filters as $filter) {
+                $this->applyFilter($q, $filter);
+            }
+        });
+    }
+
     protected function applyFilter(Builder $builder, array $filter): void
     {
         // EXISTS : { exists: 'backups', ?conditions: [...] }
@@ -186,11 +212,7 @@ class QueryResolver
             $boolean = strtolower($filter['boolean'] ?? 'and');
             $method = $boolean === 'or' ? 'orWhereHas' : 'whereHas';
 
-            $builder->$method($relation, function (Builder $q) use ($conditions) {
-                foreach ($conditions as $cond) {
-                    $this->applyFilter($q, $cond);
-                }
-            });
+            $builder->$method($relation, fn (Builder $q) => $this->applyReadableFilters($q, $conditions));
 
             return;
         }
@@ -202,15 +224,7 @@ class QueryResolver
             $boolean = strtolower($filter['boolean'] ?? 'and');
             $method = $boolean === 'or' ? 'orWhereDoesntHave' : 'whereDoesntHave';
 
-            if (empty($conditions)) {
-                $builder->$method($relation);
-            } else {
-                $builder->$method($relation, function (Builder $q) use ($conditions) {
-                    foreach ($conditions as $cond) {
-                        $this->applyFilter($q, $cond);
-                    }
-                });
-            }
+            $builder->$method($relation, fn (Builder $q) => $this->applyReadableFilters($q, $conditions));
 
             return;
         }
@@ -280,6 +294,8 @@ class QueryResolver
         $relMethod = QueryEngineIntrospector::resolveRelationMethod($modelClass, $relation);
 
         $builder->$method($relMethod, function (Builder $q) use ($relations, $field, $operator, $value) {
+            QueryAccessChecker::restrictToReadable($q);
+
             if (empty($relations)) {
                 $this->applyWhereOnBuilder($q, $field, $operator, $value);
             } else {

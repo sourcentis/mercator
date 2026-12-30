@@ -165,12 +165,12 @@ class QueryController extends Controller
 
         $expiresAt = now()->addDays(max(1, (int) config('mercator.query.export_link_days', 90)));
 
-        // « by » est couvert par la signature : il permet d'attribuer chaque
-        // téléchargement anonyme au créateur du lien.
+        // « by » et « dsl » sont couverts par la signature : le téléchargement s'exécute avec les
+        // droits du créateur du lien, et seulement tant que la requête n'a pas été modifiée.
         $url = URL::temporarySignedRoute(
             'queries.export.signed',
             $expiresAt,
-            ['query' => $query->id, 'by' => auth()->id()],
+            ['query' => $query->id, 'by' => auth()->id(), 'dsl' => $query->dslHash()],
         );
 
         AuditLog::query()->create([

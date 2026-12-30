@@ -5,6 +5,7 @@ namespace App\Services\QueryEngine;
 use App\Models\Cartographer;
 use App\Models\Permission;
 use Gate;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -32,12 +33,30 @@ final class QueryAccessChecker
         // propre : lus en relation, ils suivent leur objet parent.
         foreach (self::resolveFieldAndFilterModelClasses($dsl) as $modelClass => $displayName) {
             if (! self::canShowModel($modelClass)
-                && Permission::query()->where('title', self::showPermission($modelClass))->exists()) {
+                && self::showPermissionExists($modelClass)) {
                 $denied[] = $displayName;
             }
         }
 
         return array_values(array_unique($denied));
+    }
+
+    /**
+     * Limite une requête aux objets que l'utilisateur courant peut consulter : tous avec la
+     * permission _show (dans les périmètres où elle est détenue), sinon ceux dont il est
+     * cartographe. deniedModels() ne tranche que par type d'objet : chaque requête du moteur
+     * (objet racine, relations, filtres) doit aussi passer par ici.
+     *
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<T>  $query
+     */
+    public static function restrictToReadable(Builder $query): void
+    {
+        // Modèle sans droit propre : il suit son objet parent (voir deniedModels()).
+        if (self::showPermissionExists(get_class($query->getModel()))) {
+            Cartographer::scopedQuery($query, 'show');
+        }
     }
 
     public static function deniedMessage(array $denied): string
@@ -147,7 +166,8 @@ final class QueryAccessChecker
 
     /**
      * Vérifie si l'utilisateur courant peut consulter ce type de modèle,
-     * soit via une permission de rôle (_show), soit en tant que cartographe.
+     * soit via une permission de rôle (_show), soit en tant que cartographe d'au moins un
+     * objet : restrictToReadable() limite alors le résultat à ces objets.
      */
     private static function canShowModel(string $modelClass): bool
     {
@@ -156,6 +176,11 @@ final class QueryAccessChecker
         }
 
         return Cartographer::hasAnyFor(auth()->user(), $modelClass);
+    }
+
+    private static function showPermissionExists(string $modelClass): bool
+    {
+        return Permission::query()->where('title', self::showPermission($modelClass))->exists();
     }
 
     private static function showPermission(string $modelClass): string

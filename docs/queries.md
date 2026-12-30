@@ -240,6 +240,8 @@ On a saved `OUTPUT list` query, the **Copy URL** button generates a signed CSV d
 - The button requires the `query_export` permission and read access to every object type used by the query.
 - The link is valid for **90 days** (`QUERY_EXPORT_LINK_DAYS` environment variable); its expiry date is displayed when it is generated.
 - Each generation (`export_link_created`) and each download (`export_link_used`, with the consumer's IP address) is recorded in the audit logs, attributed to the user who created the link.
+- Each download runs with the **current rights of the user who created the link**: it only contains the objects this user can view, in all their perimeters. The link stops working if this user is deleted or loses the required rights.
+- Changing the query invalidates its links: generate a new one.
 
 ## Examples
 

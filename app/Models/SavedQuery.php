@@ -56,6 +56,24 @@ final class SavedQuery extends Model
     }
 
     /**
+     * Empreinte du DSL, liée aux liens d'export signés : modifier la requête les invalide.
+     * L'ordre des clés est ignoré, car il dépend du stockage JSON de la base.
+     */
+    public function dslHash(): string
+    {
+        return hash('sha256', (string) json_encode(self::sortKeys($this->query ?? [])));
+    }
+
+    private static function sortKeys(array $data): array
+    {
+        if (! array_is_list($data)) {
+            ksort($data);
+        }
+
+        return array_map(fn ($value) => is_array($value) ? self::sortKeys($value) : $value, $data);
+    }
+
+    /**
      * Retourne une copie du DSL avec un nouveau nom.
      * Utilisé pour la duplication.
      */

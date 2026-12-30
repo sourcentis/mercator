@@ -9,11 +9,13 @@ use App\Http\Requests\StoreSavedQueryRequest;
 use App\Http\Requests\UpdateSavedQueryRequest;
 use App\Models\AuditLog;
 use App\Models\SavedQuery;
+use App\Models\User;
 use App\Services\QueryEngine\GraphResult;
 use App\Services\QueryEngine\ListResult;
 use App\Services\QueryEngine\QueryAccessChecker;
 use App\Services\QueryEngine\QueryDslValidator;
 use App\Services\QueryEngine\QueryResolver;
+use App\Support\ActingUser;
 use Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -119,12 +121,16 @@ class QueryController extends APIController
     }
 
     /**
-     * Export CSV via URL signée (signature = autorisation).
-     * Pas de Gate ici : aucun utilisateur authentifié.
+     * Export CSV via URL signée, sans authentification : la requête s'exécute avec les droits
+     * actuels du créateur du lien (paramètre « by », couvert par la signature).
      */
     public function exportSigned(Request $request, SavedQuery $query): StreamedResponse|JsonResponse
     {
-        $response = $this->exportCsv($query);
+        $creator = User::query()->find($request->integer('by'));
+
+        $response = $creator === null
+            ? $this->linkRefused()
+            : ActingUser::run($creator, fn () => $this->exportAsCreator($request, $query, $creator));
 
         // Accès anonyme : l'entrée est rattachée au créateur du lien (paramètre
         // « by », couvert par la signature) et l'IP du consommateur est dans host.
@@ -145,6 +151,27 @@ class QueryController extends APIController
         ]);
 
         return $response;
+    }
+
+    private function exportAsCreator(Request $request, SavedQuery $query, User $creator): StreamedResponse|JsonResponse
+    {
+        // Mêmes conditions qu'à la création du lien (exportLink), sur le même DSL.
+        if (! hash_equals($query->dslHash(), (string) $request->query('dsl'))
+            || Gate::denies('query_export')
+            || ! $query->isVisibleBy($creator->id)
+            || QueryAccessChecker::deniedModels($query->query ?? []) !== []) {
+            return $this->linkRefused();
+        }
+
+        return $this->exportCsv($query);
+    }
+
+    private function linkRefused(): JsonResponse
+    {
+        return response()->json(
+            ['message' => 'Ce lien d\'export n\'est plus valable : la requête ou les droits de son créateur ont changé. Générez un nouveau lien.'],
+            Response::HTTP_FORBIDDEN
+        );
     }
 
     private function exportCsv(SavedQuery $query): StreamedResponse|JsonResponse
