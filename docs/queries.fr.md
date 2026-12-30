@@ -240,6 +240,8 @@ Sur une requête sauvegardée en `OUTPUT list`, le bouton **Copier l'URL** gén�
 - Le bouton nécessite la permission `query_export` et le droit de lecture sur tous les types d'objets utilisés par la requête.
 - Le lien est valable **90 jours** (variable d'environnement `QUERY_EXPORT_LINK_DAYS`) ; sa date d'expiration est affichée lors de sa génération.
 - Chaque génération (`export_link_created`) et chaque téléchargement (`export_link_used`, avec l'adresse IP du consommateur) sont enregistrés dans les logs d'audit, rattachés à l'utilisateur qui a créé le lien.
+- Chaque téléchargement s'exécute avec les **droits actuels de l'utilisateur qui a créé le lien** : il ne contient que les objets que cet utilisateur peut consulter, dans tous ses périmètres. Le lien cesse de fonctionner si cet utilisateur est supprimé ou perd les droits nécessaires.
+- Modifier la requête invalide ses liens : il faut en générer un nouveau.
 
 ## Exemples
 

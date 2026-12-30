@@ -14,6 +14,21 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Security
+
+- Queries: a user who is only cartographer of some objects no longer gets all the
+  objects of the same type, in results, relations and filters, on the web and
+  through the API. With perimeters enabled, results are also limited to the
+  perimeters where the user holds the `_show` permission. Reported by Peter
+  Wilfahrt (@p-w).
+- Signed CSV export links run with the current rights and perimeters of the user
+  who created them, and stop working when the query is modified.
+
+### Upgrade
+
+- **Breaking**: signed CSV export links created before this release are refused.
+  Generate them again with the *Copy URL* button of the query.
+
 ## [2026.12.29] - 2026-12-29
 
 ### Fixed

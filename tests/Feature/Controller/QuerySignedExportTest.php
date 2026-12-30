@@ -31,7 +31,7 @@ function makeSignedQuery(array $overrides = []): SavedQuery
         'name' => 'Test Query',
         'query' => ['from' => 'applications', 'output' => 'list'],
         'is_public' => false,
-        'user_id' => null,
+        'user_id' => User::query()->where('login', 'admin@admin.com')->value('id'),
     ], $overrides));
 }
 
@@ -42,7 +42,7 @@ it('exports csv via a valid signed url without authentication', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $response = $this->get($url);
@@ -58,7 +58,7 @@ it('forbids export when the signature is missing or tampered', function () {
     $signedUrl = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $unsignedUrl = strtok($signedUrl, '?');
@@ -74,7 +74,7 @@ it('forbids export when the signed url has expired', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->subMinute(),
-        ['query' => $query->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $this->get($url)->assertForbidden();
@@ -88,7 +88,7 @@ it('returns 422 when the saved query output is a graph', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $this->get($url)
@@ -106,7 +106,7 @@ it('returns 204 when the saved query has no result', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $this->get($url)->assertNoContent();
@@ -119,7 +119,7 @@ it('logs each signed download with ip and link creator', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id, 'by' => $this->user->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $this->get($url, ['REMOTE_ADDR' => '203.0.113.7'])->assertOk();
@@ -145,8 +145,25 @@ it('rejects a link whose creator was tampered with', function () {
     $url = URL::temporarySignedRoute(
         'queries.export.signed',
         now()->addDay(),
-        ['query' => $query->id, 'by' => $this->user->id],
+        ['query' => $query->id, 'by' => $this->user->id, 'dsl' => $query->fresh()->dslHash()],
     );
 
     $this->get(str_replace('by='.$this->user->id, 'by=999', $url))->assertForbidden();
 });
+
+it('refuses and logs a link generated without creator or query fingerprint', function (array $params) {
+    $query = makeSignedQuery();
+
+    $url = URL::temporarySignedRoute(
+        'queries.export.signed',
+        now()->addDay(),
+        ['query' => $query->id] + $params,
+    );
+
+    $this->get($url)->assertForbidden();
+
+    expect(AuditLog::query()->where('description', 'export_link_used')->sole()->properties['status'])->toBe(403);
+})->with([
+    'no creator' => [[]],
+    'no fingerprint' => [fn () => ['by' => $this->user->id]],
+]);
