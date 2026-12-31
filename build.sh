@@ -8,7 +8,6 @@ DOCKER_REGISTRY="ghcr.io/sourcentis"
 DOCKER_IMAGE="mercator"
 CHART_DIR="docs/_helm_chart/chart"
 CHART_INDEX_DIR="docs/_helm_chart/index"
-CHART_REPO_URL="https://github.com/sourcentis/mercator/releases/download"
 
 # ---------------------------------------------------------------------------
 # 0. Version
@@ -92,16 +91,16 @@ helm dependency update "$CHART_DIR"
 helm package "$CHART_DIR" --destination "$CHART_INDEX_DIR"
 CHART_TGZ="${CHART_INDEX_DIR}/${DOCKER_IMAGE}-${NEW_CHART_VERSION}.tgz"
 echo "[✔] Helm chart packaged: $CHART_TGZ"
-# Régénérer l'index en fusionnant avec l'existant
-helm repo index "$CHART_INDEX_DIR" \
-  --url "${CHART_REPO_URL}/mercator-${NEW_CHART_VERSION}" \
-  --merge "${CHART_INDEX_DIR}/index.yaml"
-echo "[✔] Helm index updated"
+# L'index Helm n'est pas généré ici : la CI le met à jour sur gh-pages quand le chart est publié.
 
-# Committer l'index mis à jour (sans le .tgz — il ira dans la release GitHub)
-git add "${CHART_INDEX_DIR}/index.yaml" "$CHART_YAML"
-git commit -m "helm: chart $NEW_CHART_VERSION (app $VERSION)"
-git push
+# Committer le chart (sans le .tgz : la CI le publie dans la release GitHub)
+git add "$CHART_YAML"
+if ! git diff --cached --quiet; then
+    git commit -m "helm: chart $NEW_CHART_VERSION (app $VERSION)"
+    git push
+else
+    echo "[✔] No chart changes to commit"
+fi
 
 exit
 

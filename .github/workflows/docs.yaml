@@ -37,36 +37,16 @@ jobs:
       - name: Build docs
         run: mkdocs build --clean
 
-      - name: Fetch gh-pages Helm index
+      # L'index Helm est tenu à jour sur gh-pages par update-chart.yaml (chart-releaser). Il est
+      # repris dans le site, avec les URL et empreintes des charts réellement publiés.
+      - name: Add Helm index to the site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git fetch origin gh-pages
-          git show origin/gh-pages:index.yaml > /tmp/ghpages-index.yaml 2>/dev/null || true
-
-      - name: Merge Helm indexes
-        shell: python
-        run: |
-          import yaml, os
-
-          def load(path):
-              if not os.path.exists(path) or os.path.getsize(path) == 0: return {}
-              with open(path) as f: return yaml.safe_load(f) or {}
-
-          ghpages = load('/tmp/ghpages-index.yaml')
-          local   = load('docs/_helm_chart/index/index.yaml')
-
-          entries = {}
-          for e in (ghpages.get('entries', {}).get('mercator') or []):
-              entries[e['version']] = e
-          for e in (local.get('entries', {}).get('mercator') or []):
-              entries[e['version']] = e
-
-          result = {
-              'apiVersion': 'v1',
-              'entries': {'mercator': sorted(entries.values(), key=lambda x: x['version'], reverse=True)},
-              'generated': max(ghpages.get('generated', ''), local.get('generated', ''))
-          }
-          with open('site/index.yaml', 'w') as f:
-              yaml.dump(result, f, default_flow_style=False, allow_unicode=True)
+          git show origin/gh-pages:index.yaml > /tmp/index.yaml
+          gh api --paginate --slurp "repos/${{ github.repository }}/releases?per_page=100" > /tmp/releases.json
+          python .github/scripts/helm_index.py /tmp/index.yaml /tmp/releases.json site/index.yaml
 
       - name: Deploy to GitHub Pages
         run: |
