@@ -14,6 +14,12 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Fixed
+
+- Helm repository: older chart versions can be installed again, and digests match
+  the published charts. Versions that were never published as a release are no
+  longer listed.
+
 ## [2026.12.30] - 2026-12-30
 
 ### Security
