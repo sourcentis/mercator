@@ -85,7 +85,7 @@ class LoginController extends Controller
             'properties' => [
                 'user_agent' => $request->userAgent(),
                 'method' => $request->method(),
-                'url' => $request->fullUrl(),
+                'url' => $request->url(),
             ],
             'host' => $request->ip(),
         ]);
@@ -443,7 +443,7 @@ class LoginController extends Controller
                 'properties' => [
                     'user_agent' => $request->userAgent(),
                     'method' => $request->method(),
-                    'url' => $request->fullUrl(),
+                    'url' => $request->url(),
                 ],
                 'host' => $request->ip(),
             ]);

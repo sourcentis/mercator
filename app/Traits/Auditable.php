@@ -4,6 +4,7 @@ namespace App\Traits;
 
 use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 trait Auditable
@@ -41,12 +42,15 @@ trait Auditable
      * array form is passed instead and measured via a single json_encode(), matching what
      * Eloquent will actually store.
      *
+     * Credentials are always removed, even if the model forgets to list them in `$hidden`:
+     * the audit log is readable by non-administrators.
+     *
      * @param  string  $description  A short description of the action to record (e.g., "created", "updated", "deleted").
      * @param  Model  $model  The Eloquent model instance being audited.
      */
     protected static function audit(string $description, Model $model): void
     {
-        $properties = $model->toArray();
+        $properties = Arr::except($model->toArray(), ['password', 'remember_token']);
         $encoded = json_encode($properties);
 
         AuditLog::query()->create([

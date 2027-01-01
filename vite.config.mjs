@@ -17,6 +17,27 @@ export default defineConfig({
     },
 
     plugins: [
+        // CKEditor 28 looks up the global object with `Function("return this")()`,
+        // which the CSP blocks (no 'unsafe-eval'). The error is caught, but every
+        // page load logs a violation (#2827). Padded to the same length so the
+        // source map stays exact.
+        {
+            name: 'ckeditor-no-eval',
+            transform(code, id) {
+                if (!id.includes('@ckeditor/ckeditor5-build-classic/')) {
+                    return null;
+                }
+                const patched = code.replace(
+                    /(?:new )?\bFunction\("return this"\)\(\)/g,
+                    (match) => 'globalThis'.padEnd(match.length)
+                );
+                if (patched === code) {
+                    this.warn('pattern not found in CKEditor: this plugin may no longer be needed');
+                    return null;
+                }
+                return {code: patched, map: null};
+            },
+        },
         laravel({
             input: [
                 // Core

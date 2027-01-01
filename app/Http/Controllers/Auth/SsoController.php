@@ -138,7 +138,7 @@ class SsoController extends Controller
                 'properties' => [
                     'user_agent' => request()->userAgent(),
                     'method' => request()->method(),
-                    'url' => request()->fullUrl(),
+                    'url' => request()->url(),
                     'keycloak_roles' => $keycloakRoles,
                 ],
                 'host' => request()->ip(),

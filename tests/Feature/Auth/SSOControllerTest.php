@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -372,7 +373,7 @@ it('creates audit log on successful sso login', function () {
 
     mockSocialiteKeycloak($keycloakUser);
 
-    $this->get(route('keycloak.callback'));
+    $this->get(route('keycloak.callback', ['code' => 'oauth-code', 'state' => 'oauth-state']));
 
     $user = User::where('login', 'audit.test')->first();
 
@@ -384,6 +385,10 @@ it('creates audit log on successful sso login', function () {
         'subject_type' => User::class,
         'subject_id' => $user->id,
     ]);
+
+    // Le code d'autorisation OAuth ne doit pas être conservé dans le journal
+    $log = AuditLog::query()->where('description', 'SSO Login (Keycloak)')->firstOrFail();
+    expect($log->properties['url'])->toBe(route('keycloak.callback'));
 });
 
 // ============================================================================

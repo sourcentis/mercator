@@ -14,11 +14,23 @@ bumps are not listed.
 
 ## [Unreleased]
 
+## [2027.01.01] - 2027-01-01
+
+### Security
+
+- Audit log: password hashes and session tokens are always removed from the
+  recorded properties, and login, logout and SSO entries no longer record the URL
+  query string (which contained the Keycloak authorization code). This is
+  hardening: no password hash was recorded before.
+
 ### Fixed
 
 - Helm repository: older chart versions can be installed again, and digests match
   the published charts. Versions that were never published as a release are no
   longer listed.
+- Content Security Policy: the rich text editor (CKEditor) no longer logs an
+  `eval` violation on every page. The violation had no functional effect
+  (reported in issue #2827).
 
 ## [2026.12.30] - 2026-12-30
 
@@ -1277,7 +1289,8 @@ audit history keep empty author columns until their next modification.
 - CVE search (#977), notifications (#978), Keycloak provider name (#979),
   application modules in the explorer (#974), mail subject (#954).
 
-[Unreleased]: https://github.com/sourcentis/mercator/compare/2026.12.30...HEAD
+[Unreleased]: https://github.com/sourcentis/mercator/compare/2027.01.01...HEAD
+[2027.01.01]: https://github.com/sourcentis/mercator/compare/2026.12.30...2027.01.01
 [2026.12.30]: https://github.com/sourcentis/mercator/compare/2026.12.29...2026.12.30
 [2026.12.29]: https://github.com/sourcentis/mercator/compare/2026.12.28...2026.12.29
 [2026.12.28]: https://github.com/sourcentis/mercator/compare/2026.12.18...2026.12.28
