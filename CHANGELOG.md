@@ -14,6 +14,13 @@ bumps are not listed.
 
 ## [Unreleased]
 
+### Security
+
+- Audit log: password hashes and session tokens are always removed from the
+  recorded properties, and login, logout and SSO entries no longer record the URL
+  query string (which contained the Keycloak authorization code). This is
+  hardening: no password hash was recorded before.
+
 ### Fixed
 
 - Helm repository: older chart versions can be installed again, and digests match
