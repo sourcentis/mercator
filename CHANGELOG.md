@@ -26,6 +26,9 @@ bumps are not listed.
 - Helm repository: older chart versions can be installed again, and digests match
   the published charts. Versions that were never published as a release are no
   longer listed.
+- Content Security Policy: the rich text editor (CKEditor) no longer logs an
+  `eval` violation on every page. The violation had no functional effect
+  (reported in issue #2827).
 
 ## [2026.12.30] - 2026-12-30
 
