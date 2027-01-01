@@ -3,7 +3,7 @@ entries:
   mercator:
   - apiVersion: v2
     appVersion: 2027.01.01
-    created: "2027-01-01T19:32:18.706551449Z"
+    created: '2027-01-01T19:32:18.706551449Z'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -29,7 +29,7 @@ entries:
     version: 2027.01.01
   - apiVersion: v2
     appVersion: 2026.12.30
-    created: "2026-12-30T20:05:45.527305758+01:00"
+    created: '2026-12-30T20:05:45.527305758+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -55,7 +55,7 @@ entries:
     version: 2026.12.30
   - apiVersion: v2
     appVersion: 2026.12.29
-    created: "2026-12-30T20:05:45.511764802+01:00"
+    created: '2026-12-30T20:05:45.511764802+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -81,7 +81,7 @@ entries:
     version: 2026.12.29
   - apiVersion: v2
     appVersion: 2026.12.28
-    created: "2026-12-30T20:05:45.495381415+01:00"
+    created: '2026-12-30T20:05:45.495381415+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -107,7 +107,7 @@ entries:
     version: 2026.12.28
   - apiVersion: v2
     appVersion: 2026.12.18
-    created: "2026-12-30T20:05:45.479155208+01:00"
+    created: '2026-12-30T20:05:45.479155208+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -133,7 +133,7 @@ entries:
     version: 2026.12.18
   - apiVersion: v2
     appVersion: 2026.12.13
-    created: "2026-12-30T20:05:45.464402866+01:00"
+    created: '2026-12-30T20:05:45.464402866+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -159,7 +159,7 @@ entries:
     version: 2026.12.13
   - apiVersion: v2
     appVersion: 2026.12.10
-    created: "2026-12-30T20:05:45.449168464+01:00"
+    created: '2026-12-30T20:05:45.449168464+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -185,7 +185,7 @@ entries:
     version: 2026.12.10
   - apiVersion: v2
     appVersion: 2026.12.09
-    created: "2026-12-30T20:05:45.433552746+01:00"
+    created: '2026-12-30T20:05:45.433552746+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -211,7 +211,7 @@ entries:
     version: 2026.12.09
   - apiVersion: v2
     appVersion: 2026.12.02
-    created: "2026-12-30T20:05:45.418615634+01:00"
+    created: '2026-12-30T20:05:45.418615634+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -237,7 +237,7 @@ entries:
     version: 2026.12.02
   - apiVersion: v2
     appVersion: 2026.11.30
-    created: "2026-12-30T20:05:45.403297047+01:00"
+    created: '2026-12-30T20:05:45.403297047+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -263,7 +263,7 @@ entries:
     version: 2026.11.30
   - apiVersion: v2
     appVersion: 2026.11.26
-    created: "2026-12-30T20:05:45.387611404+01:00"
+    created: '2026-12-30T20:05:45.387611404+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -289,7 +289,7 @@ entries:
     version: 2026.11.26
   - apiVersion: v2
     appVersion: 2026.11.15
-    created: "2026-12-30T20:05:45.372799513+01:00"
+    created: '2026-12-30T20:05:45.372799513+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -315,7 +315,7 @@ entries:
     version: 2026.11.15
   - apiVersion: v2
     appVersion: 2026.11.12
-    created: "2026-12-30T20:05:45.357225242+01:00"
+    created: '2026-12-30T20:05:45.357225242+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -341,7 +341,7 @@ entries:
     version: 2026.11.12
   - apiVersion: v2
     appVersion: 2026.11.10
-    created: "2026-12-30T20:05:45.340932008+01:00"
+    created: '2026-12-30T20:05:45.340932008+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -367,7 +367,7 @@ entries:
     version: 2026.11.10
   - apiVersion: v2
     appVersion: 2026.11.07
-    created: "2026-12-30T20:05:45.325396104+01:00"
+    created: '2026-12-30T20:05:45.325396104+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -393,7 +393,7 @@ entries:
     version: 2026.11.07
   - apiVersion: v2
     appVersion: 2026.11.03
-    created: "2026-12-30T20:05:45.308918589+01:00"
+    created: '2026-12-30T20:05:45.308918589+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -419,7 +419,7 @@ entries:
     version: 2026.11.03
   - apiVersion: v2
     appVersion: 2026.10.22
-    created: "2026-12-30T20:05:45.293858431+01:00"
+    created: '2026-12-30T20:05:45.293858431+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -445,7 +445,7 @@ entries:
     version: 2026.10.22
   - apiVersion: v2
     appVersion: 2026.10.11
-    created: "2026-12-30T20:05:45.278769001+01:00"
+    created: '2026-12-30T20:05:45.278769001+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -471,7 +471,7 @@ entries:
     version: 2026.10.11
   - apiVersion: v2
     appVersion: 2026.10.10
-    created: "2026-12-30T20:05:45.262147859+01:00"
+    created: '2026-12-30T20:05:45.262147859+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -497,7 +497,7 @@ entries:
     version: 2026.10.10
   - apiVersion: v2
     appVersion: 2026.10.09
-    created: "2026-12-30T20:05:45.24627769+01:00"
+    created: '2026-12-30T20:05:45.24627769+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -523,7 +523,7 @@ entries:
     version: 2026.10.09
   - apiVersion: v2
     appVersion: 2026.10.05
-    created: "2026-12-30T20:05:45.230838588+01:00"
+    created: '2026-12-30T20:05:45.230838588+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -549,7 +549,7 @@ entries:
     version: 2026.10.05
   - apiVersion: v2
     appVersion: 2026.10.03
-    created: "2026-12-30T20:05:45.214816595+01:00"
+    created: '2026-12-30T20:05:45.214816595+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -575,7 +575,7 @@ entries:
     version: 2026.10.03
   - apiVersion: v2
     appVersion: 2026.08.28
-    created: "2026-12-30T20:05:45.182779498+01:00"
+    created: '2026-12-30T20:05:45.182779498+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -601,7 +601,7 @@ entries:
     version: 2026.08.28
   - apiVersion: v2
     appVersion: 2026.08.18
-    created: "2026-12-30T20:05:45.169504964+01:00"
+    created: '2026-12-30T20:05:45.169504964+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -627,7 +627,7 @@ entries:
     version: 2026.08.18
   - apiVersion: v2
     appVersion: 2026.08.16
-    created: "2026-12-30T20:05:45.157233508+01:00"
+    created: '2026-12-30T20:05:45.157233508+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -653,7 +653,7 @@ entries:
     version: 2026.08.16
   - apiVersion: v2
     appVersion: 2026.08.14
-    created: "2026-12-30T20:05:45.144080088+01:00"
+    created: '2026-12-30T20:05:45.144080088+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -679,7 +679,7 @@ entries:
     version: 2026.08.14
   - apiVersion: v2
     appVersion: 2026.06.28
-    created: "2026-12-30T20:05:45.131599966+01:00"
+    created: '2026-12-30T20:05:45.131599966+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -705,7 +705,7 @@ entries:
     version: 2026.06.28
   - apiVersion: v2
     appVersion: 2026.06.19
-    created: "2026-12-30T20:05:45.119209558+01:00"
+    created: '2026-12-30T20:05:45.119209558+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -731,7 +731,7 @@ entries:
     version: 2026.06.19
   - apiVersion: v2
     appVersion: 2026.05.30
-    created: "2026-12-30T20:05:45.079481096+01:00"
+    created: '2026-12-30T20:05:45.079481096+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -757,7 +757,7 @@ entries:
     version: 2026.05.30
   - apiVersion: v2
     appVersion: 2026.05.25
-    created: "2026-12-30T20:05:45.066505709+01:00"
+    created: '2026-12-30T20:05:45.066505709+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -783,7 +783,7 @@ entries:
     version: 2026.05.25
   - apiVersion: v2
     appVersion: 2026.05.19
-    created: "2026-12-30T20:05:45.054577494+01:00"
+    created: '2026-12-30T20:05:45.054577494+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -809,7 +809,7 @@ entries:
     version: 2026.05.19
   - apiVersion: v2
     appVersion: 2026.05.12
-    created: "2026-12-30T20:05:45.041996482+01:00"
+    created: '2026-12-30T20:05:45.041996482+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -835,7 +835,7 @@ entries:
     version: 2026.05.12
   - apiVersion: v2
     appVersion: 2026.05.09
-    created: "2026-12-30T20:05:45.028313815+01:00"
+    created: '2026-12-30T20:05:45.028313815+01:00'
     dependencies:
     - condition: redis.enabled
       name: redis
@@ -859,4 +859,4 @@ entries:
     urls:
     - https://github.com/sourcentis/mercator/releases/download/mercator-2026.05.09/mercator-2026.05.09.tgz
     version: 2026.05.09
-generated: "2027-01-01T19:32:18.706748372Z"
+generated: '2027-01-01T19:32:18.706748372Z'
