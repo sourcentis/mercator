@@ -2,23 +2,13 @@
 
 use App\Models\AuditLog;
 use App\Models\User;
-use App\Traits\Auditable;
 use Database\Seeders\PermissionRoleTableSeeder;
 use Database\Seeders\PermissionsTableSeeder;
 use Database\Seeders\RolesTableSeeder;
 use Database\Seeders\RoleUserTableSeeder;
 use Database\Seeders\UsersTableSeeder;
 use Illuminate\Support\Facades\DB;
-
-/**
- * Modèle audité qui oublie de masquer ses secrets : cas que le trait doit couvrir seul.
- */
-class AuditedUserWithoutHidden extends User
-{
-    use Auditable;
-
-    protected $hidden = [];
-}
+use Tests\Support\AuditedUserWithoutHidden;
 
 beforeEach(function () {
     $this->seed([
